@@ -1,0 +1,33 @@
+# Local secrets & server details (never commit)
+.env.local
+.env.*.local
+.env.deploy.local
+server.local.md
+
+# Symfony
+/var/
+/vendor/
+/public/bundles/
+/public/app/
+
+# Frontend
+/frontend/node_modules/
+/frontend/dist/
+/frontend/coverage/
+/frontend/playwright-report/
+/frontend/test-results/
+/frontend/storybook-static/
+/node_modules/
+
+# QA caches
+/.php-cs-fixer.cache
+/.phpunit.cache/
+/coverage/
+/infection.log
+/.deptrac.cache
+
+# IDE / OS
+.idea/
+.vscode/*
+!.vscode/extensions.json
+.DS_Store

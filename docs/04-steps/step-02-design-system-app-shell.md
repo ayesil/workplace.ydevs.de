@@ -1,0 +1,184 @@
+# Step 02 — Design system & app shell
+
+> **Goal:** A token-driven, accessible component library documented in Storybook, a responsive app shell (sidebar, top bar, mobile bottom bar, context panel) and polished auth and error screens wired to the Step 01 API — in light, dark and high-contrast, in German and English.
+> **Why now:** Every later module renders inside the shell and is assembled from these components. If tokens, components, states and accessibility are not fixed now, each module invents its own and the "Calm Precision" quality bar is lost forever.
+> **Prerequisites:** Steps 00–01 ✅ · Master check passed
+> **Modules touched:** Shared (frontend `src/ui`, `src/styles/tokens`, `src/app/shell`), Identity (auth screens, frontend only), Tenant (accent colour + logo setting)
+> **Ideas included:** — (prepares I-02 kiosk density and I-03 `TranslationToggle` placement; the shell reserves slots for the Step 04 command palette, inbox and create button)
+> **Module spec:** baseline is [03-design/design-system.md](../03-design/design-system.md); no separate module spec. Decisions go into an ADR for the token pipeline and the [design system](../03-design/design-system.md) itself.
+
+---
+
+## Scope
+
+**In scope**
+
+- Token pipeline: W3C Design Tokens (`tokens.json`) → Style Dictionary → CSS variables for light, dark and high-contrast + Tailwind theme + Storybook theme
+- Tenant accent colour with an auto-generated accessible scale and a contrast guard; tenant logo
+- Self-hosted Inter (variable) and the decision on an optional display face
+- Component library per [design system §5](../03-design/design-system.md#5-components-built-in-step-02-extended-per-step): foundations, actions, basic inputs, feedback, overlays, navigation, plus the minimal data-display set the shell needs (`Card`, `Badge`, `Avatar`, `List`)
+- Storybook with a docs page, every variant/state, keyboard spec, axe test and visual baselines per component
+- App shell: collapsible sidebar, top bar (with reserved slots), mobile bottom tab bar, right context panel, page anatomy
+- Styled auth screens (login, MFA challenge, MFA enrolment, forgot/reset password, invite accept, session expired) wired to the Step 01 API
+- Error pages 403, 404, 500 and offline; global error boundary
+- i18n infrastructure (ICU messages, de-DE + en, formatting helpers, missing-key check)
+- Theme, density and reduced-motion handling (system default, stored locally until Step 04 persists preferences)
+- Lighthouse CI budgets and visual regression in CI
+- Illustration style guide and the first set of empty/error illustrations
+- "Sie" copy rules applied (decided 2026-12-11); address-sensitive strings isolated so that a later "du" variant is cheap
+
+**Out of scope (deferred)**
+
+- Advanced inputs `DatePicker`, `DateRangePicker`, `TimePicker`, `MoneyField`, `NumberField`, `FileDrop`, `MentionInput`, `AudiencePicker` → built in the step that first needs them (Step 03/04/05; each gets the same Storybook standard)
+- `RichTextEditor` (Tiptap, sanitised) → Step 05
+- `DataTable`, `Timeline`, `Calendar`, `Kanban`, `Chart`, `MetricTile` → Steps 03, 04, 12, 25
+- `CommandPalette` behaviour, notifications bell content, Unified Inbox, create menu content → Step 04 (Step 02 only reserves the slots)
+- AI components (`AiPanel`, `CitationChip`, …) → Step 05 (`AiBadge`, `TranslationToggle`) and Step 07 (the rest)
+- Persisting theme/density/language preferences server-side → Step 04
+- Invitation creation and accounts without email (personnel number + PIN login) → Step 03 (Step 02 builds the invite-accept screen against a stubbed contract)
+- Kiosk mode shell → Step 19; RTL layouts and Arabic UI → backlog (logical CSS properties now)
+- Branding beyond accent + logo, custom domains → Step 27
+
+## Deliverables
+
+1. `frontend/src/styles/tokens/tokens.json` + build script producing `tokens.css` (light, dark, high-contrast), the Tailwind preset and the Storybook theme; ADR "Token pipeline and theming".
+2. `frontend/src/ui` component library with Storybook deployed to staging (`/storybook`, basic-auth protected).
+3. App shell in `frontend/src/app/shell` used by every authenticated route, responsive from 360 px.
+4. Styled auth flows and error pages wired to Step 01 endpoints, E2E-tested.
+5. CI jobs: token contrast test, visual regression (light/dark/high-contrast × 360/1440), Lighthouse CI, Storybook axe run, i18n completeness check.
+6. Illustration style guide + first illustration set; updated [design system](../03-design/design-system.md) with all Step 02 decisions.
+
+---
+
+## Checklist
+
+### P — Product & spec
+
+- [ ] S02-P01 Design system baseline reviewed and extended: every open item in [design-system.md](../03-design/design-system.md) for Step 02 (display face, final accent and AI violet values, address form) decided or carried as `TODO(decision)` with a date.
+- [ ] S02-P02 Form of address **"Sie"** (decided 2026-12-11) applied in all copy. Address-sensitive strings are isolated in their own i18n namespace or key suffix so that a later tenant-level "du" variant needs no refactoring. Documented in design system §9.
+- [ ] S02-P03 Navigation information architecture defined: sidebar groups (Arbeiten, Wissen, Organisation, Verwaltung), order rules, which items are hidden by entitlement or permission, mobile bottom-bar items (Home, Inbox, Search, AI, Menu).
+- [ ] S02-P04 Auth flow copy written in de + en (login, MFA, reset, invite accept, session expired, locked out) and reviewed for B1-level clarity; generic login error never hints at account existence.
+- [ ] S02-P05 Error page copy (403, 404, 500, offline) written: what happened, why, what to do; 404 and cross-tenant 404 are indistinguishable.
+- [ ] S02-P06 Illustration style guide (monoline, two-tone neutral + accent, 24-unit grid, no robots/brains) approved and the first set (empty, not found, no permission, error, offline, success) commissioned or drawn.
+- [ ] S02-P07 Component inventory for Step 02 listed with owner, status and the step that adds each deferred component.
+
+### B — Backend
+
+- [ ] S02-B01 Tenant branding settings: `branding.accent_colour` (hex) and `branding.logo` (SVG/PNG, max 200 KB, stored via a temporary local storage adapter until Files in Step 04) with validation; `GET /api/v1/tenant/branding` (any member) and `PUT /api/v1/tenant/branding` (`tenant.branding.manage`).
+- [ ] S02-B02 Server-side contrast guard: an accent colour whose generated scale cannot reach 4.5:1 for text on accent and 3:1 for non-text against both light and dark backgrounds is rejected with a 422 Problem Details (`tenant.branding.accent_contrast_insufficient`) that suggests the nearest passing colour.
+- [ ] S02-B03 Uploaded SVG logos are sanitised (no scripts, no external references, no `foreignObject`) or rasterised; PNG dimensions limited; files served with `Content-Type` from detection, not the client.
+- [ ] S02-B04 `GET /api/v1/auth/invitations/{token}` (public, rate-limited) returns only tenant name, logo and inviter display name for a valid token, and a generic 404 otherwise; contract agreed with Step 03 and stubbed in fixtures.
+- [ ] S02-B05 `GET /api/v1/i18n/{locale}` is **not** added; translations are bundled at build time. Server Problem Details translation keys are listed in a generated file consumed by the SPA so every server error has de + en text.
+- [ ] S02-B06 Audit events for `branding.updated` (old/new accent colour, logo changed yes/no; no file content).
+
+### F — Frontend & design
+
+- [ ] S02-F01 `tokens.json` in W3C Design Tokens format holds every colour, type, space, radius, elevation, z-index, duration and easing token from the design system §2; Style Dictionary builds `tokens.css` with `[data-theme="light|dark|high-contrast"]` and `prefers-color-scheme` defaults.
+- [ ] S02-F02 Tailwind preset maps only token variables; arbitrary values (`[#…]`, `[13px]`) and raw colour utilities are blocked by a lint rule (stylelint + ESLint) and CI fails on a violation (G40).
+- [ ] S02-F03 Tenant accent: `generateAccentScale(hex)` produces the accent scale for light, dark and high-contrast; the same contrast algorithm as S02-B02 runs client-side for the live preview; the accent never overrides `--color-ai` or semantic colours.
+- [ ] S02-F04 Inter variable font self-hosted (WOFF2, latin + latin-ext subsets for Turkish/Polish names), `font-display: swap`, preloaded; no request to any third-party font CDN (checked in CI).
+- [ ] S02-F05 Foundations built: `Icon` (Lucide, 16/20/24, decorative vs. labelled), `Text`, `Heading` (balanced wrap), `VisuallyHidden`, `Stack`, `Grid`, `Divider`.
+- [ ] S02-F06 Actions built: `Button` (primary, secondary, ghost, danger, AI; s/m/l; loading keeps width and announces busy), `IconButton` (mandatory accessible label), `SplitButton`, `Link` (internal router link vs. external with indicator).
+- [ ] S02-F07 Basic inputs built with shared `Field` wrapper (label, description, error, required marker, `aria-describedby`): `TextField`, `TextArea`, `Select`, `Combobox`, `MultiSelect`, `Checkbox`, `Radio`, `Switch`, `PasswordField` (show/hide, strength hint without composition rules), `OtpField` (6 digits, paste support, `autocomplete="one-time-code"`).
+- [ ] S02-F08 Feedback built: `Toast` (polite live region, pause on hover/focus, max 3), `Banner`, `InlineAlert`, `Progress`, `Skeleton` (layout-accurate presets), `EmptyState`, `ErrorState` (with retry), `PermissionNotice`.
+- [ ] S02-F09 Overlays built on accessible primitives (focus trap, return focus, `Escape`, inert background): `Dialog`, `ConfirmDialog` (danger variant with typed confirmation option), `Drawer`, `Popover`, `Tooltip` (not for essential info), `DropdownMenu`, `ContextMenu`.
+- [ ] S02-F10 Navigation built: `Sidebar`, `TopBar`, `Tabs` (roving tabindex), `SegmentedControl`, `Breadcrumbs`, `Pagination`, `Stepper`; minimal data display for the shell: `Card`, `Badge`/`StatusBadge`, `Avatar`/`AvatarGroup` (initials fallback, no external image hosts), `List`.
+- [ ] S02-F11 Every component has a Storybook story for each variant and state, a docs page (usage, do/don't, keyboard spec, content guidelines), light/dark/high-contrast toggles and uses logical CSS properties only (`margin-inline`, `inset-inline`).
+- [ ] S02-F12 App shell: collapsible sidebar (state remembered locally, keyboard toggle, collapsed shows icons with tooltips), groups filtered by `can()` and enabled modules from `/api/v1/me`, active route marked with `aria-current="page"`.
+- [ ] S02-F13 Top bar: tenant logo/name, reserved slots for search/`⌘K`, create button, notifications, AI button (rendered disabled/hidden until their step), avatar menu (profile placeholder, security page from Step 01, theme switch, language switch, logout) and tenant switcher from Step 01.
+- [ ] S02-F14 Mobile (< 768 px): bottom tab bar with Home, Inbox, Search, AI, Menu (placeholders hidden until their step), floating create slot, safe-area insets, touch targets ≥ 44 × 44 px, no horizontal scroll at 360 px.
+- [ ] S02-F15 Right context panel: resizable on desktop (width within token bounds), full-screen sheet on mobile, opened via route state so it is linkable and survives reload, closes with `Escape` and returns focus.
+- [ ] S02-F16 Page anatomy component `PageLayout` (breadcrumb → title + one primary action + secondary actions menu → filters → content) and container widths (reading 720, form 640, fluid to 1440) used by every page.
+- [ ] S02-F17 Skip link ("Zum Inhalt springen"), landmark regions (`header`, `nav`, `main`, `aside`), route-change focus management and a polite route announcement for screen readers.
+- [ ] S02-F18 Auth screens restyled and wired to Step 01: login, MFA challenge (TOTP + recovery code), MFA enrolment (QR + manual key + recovery code download), forgot password, reset password, session expired; all with loading, error, rate-limited (429 with countdown from `Retry-After`) and success states.
+- [ ] S02-F19 Invite-accept screen: shows tenant name/logo, set display name and password, accept terms placeholder (to be reviewed), handles invalid/expired token with a generic message; works against the stubbed contract and the real endpoint once Step 03 ships.
+- [ ] S02-F20 Error pages: 403 (`PermissionNotice` + "Zur Startseite"), 404 (same for unknown and cross-tenant IDs), 500 (request ID shown for support, retry), offline (detected via `navigator.onLine` + failed fetch, auto-retry on reconnect); global React error boundary per route.
+- [ ] S02-F21 i18n: ICU MessageFormat with `de-DE` default and `en`; `Intl` helpers for dates, relative times (absolute in tooltip), numbers and currency; `lang` attribute follows the UI language; `hyphens: auto` for German; no hard-coded strings (lint rule).
+- [ ] S02-F22 Theme handling: system / light / dark / high-contrast, plus density comfortable/compact and reduced motion (`prefers-reduced-motion` → opacity fades only); applied before first paint (no flash of the wrong theme).
+- [ ] S02-F23 Every data view template (`ResourcePage` example in Storybook) demonstrates the five states — skeleton loading, helpful empty, recoverable error, success, permission-limited (G41).
+- [ ] S02-F24 Motion tokens used through a small `motion` helper; dialogs, drawers and toasts animate with `--duration-base`/`--ease-out`; no looping animation anywhere.
+
+### A — AI
+
+- [ ] S02-A01 `--color-ai` token, the sparkle glyph and `Button` AI variant exist and are documented as "AI-only" (never used for non-AI meaning) so AI is visibly labelled from Step 05 onward (G25).
+- [ ] S02-A02 N/A for AI behaviour — no AI calls in this step; the context panel reserves the slot for the assistant (Step 07).
+
+### S — Security & privacy
+
+- [ ] S02-S01 Cross-tenant tests for tenant branding (`GET/PUT /api/v1/tenant/branding` always resolves the active tenant; a TenantB logo URL from TenantA session → 404).
+- [ ] S02-S02 Permission tests: `PUT /api/v1/tenant/branding` → 403 without `tenant.branding.manage`, 401 without session; invitation lookup is rate-limited (429).
+- [ ] S02-S03 Content Security Policy tightened for the SPA: no `unsafe-inline` scripts, style hashes/nonces for the theme bootstrap script, `font-src 'self'`, `img-src 'self' data:`; CSP violations fail E2E tests.
+- [ ] S02-S04 Malicious SVG test set (script, `onload`, external `href`, XXE) is rejected or neutralised by the logo pipeline.
+- [ ] S02-S05 No personal data in Storybook, screenshots or visual baselines — only synthetic names from a fixed fixture list (G14); `returnTo` parameters accept only same-origin paths (open-redirect test).
+- [ ] S02-S06 Audit event for branding changes asserted in an API test; `PersonalData` registry unchanged or extended with justification (no new personal fields expected).
+
+### T — Tests
+
+- [ ] S02-T01 Token contrast test: every text/background and non-text pair defined in the token matrix meets the design-system thresholds in light, dark and high-contrast; runs in CI.
+- [ ] S02-T02 Component unit tests (Vitest + Testing Library) for behaviour and keyboard interaction of every interactive component; axe (via Storybook test runner) passes with zero violations on every story.
+- [ ] S02-T03 Visual regression (Playwright screenshots or Chromatic-equivalent self-hosted) for every story in light, dark and high-contrast and for the shell at 360/768/1024/1440 px; baselines changed only intentionally in the PR.
+- [ ] S02-T04 Lighthouse CI on login, shell home and 404: Performance ≥ 90 (mobile profile), Accessibility 100, Best Practices ≥ 95; JS budget from [frontend rules](../01-rules/03-frontend-rules.md#performance-budgets) enforced; CLS < 0.05.
+- [ ] S02-T05 i18n completeness check: every key exists in de and en, no unused keys, ICU syntax valid; pseudo-locale build (`en-XA`, +40 % length) renders the shell without truncation.
+- [ ] S02-T06 Playwright E2E `@step-02`: login → shell → open/close context panel → switch theme → switch language → logout; login with MFA; reset password via Mailpit; invite accept (stub); 403 and 404 pages; offline page via network emulation.
+- [ ] S02-T07 Keyboard-only E2E: the full login → navigate sidebar → open dialog → close path works without a mouse with visible focus at every step.
+- [ ] S02-T08 Manual screen-reader pass (VoiceOver macOS/iOS, NVDA) on auth screens, shell and error pages documented in the gate report.
+- [ ] S02-T09 Accent-colour tests: a list of known passing/failing colours is accepted/rejected identically by backend (PHPUnit) and frontend (Vitest).
+
+### O — Ops & DevOps
+
+- [ ] S02-O01 Token build runs in `npm run build` and in CI; a committed `tokens.css` that differs from the build output fails CI.
+- [ ] S02-O02 Storybook builds in CI and deploys to staging behind basic auth; build time and bundle size reported.
+- [ ] S02-O03 Static assets (fonts, illustrations) served with long-term immutable cache headers and content hashes on All-Inkl (`.htaccess` verified on staging).
+- [ ] S02-O04 Lighthouse CI and visual regression results stored as CI artefacts; flaky-screenshot rate tracked (fonts loaded and animations disabled before capture).
+
+### D — Docs
+
+- [ ] S02-D01 [Design system](../03-design/design-system.md) updated with final token values, display-face decision, address-form decision and the component inventory; [module map](../02-architecture/module-map.md) notes the frontend `ui` package boundary; [glossary](../00-product/glossary.md) extended (Context panel, Density, Tenant accent); `openapi.json` and `CHANGELOG.md` updated.
+- [ ] S02-D02 ADR "Token pipeline and theming" (W3C tokens, Style Dictionary, CSS variables, tenant accent algorithm) written and accepted.
+- [ ] S02-D03 Developer guide "How to add a component" (tokens only, story per state, docs page, keyboard spec, axe, visual baseline) linked from the [frontend rules](../01-rules/03-frontend-rules.md).
+- [ ] S02-D04 Content guide (voice, tone, address form, error message pattern, button verbs) with de + en examples added to the design system §9.
+- [ ] S02-D05 [PROGRESS.md](./PROGRESS.md) updated.
+
+---
+
+## R — Regression checks
+
+> These are carried into the [master check](./master-check.md) forever. Automate each one as a test tagged `@step-02`.
+
+- [ ] S02-R01 No literal colours, spacing, radii, shadows, z-index or durations in component code (lint rule green).
+- [ ] S02-R02 Token contrast test passes for light, dark and high-contrast.
+- [ ] S02-R03 Every Storybook story passes axe with zero violations.
+- [ ] S02-R04 Visual regression baselines match for all stories and the shell at 360 and 1440 px.
+- [ ] S02-R05 Lighthouse CI budgets (performance, accessibility 100, CLS) hold on login, home and 404.
+- [ ] S02-R06 Login, MFA challenge, password reset and invite accept work end to end in the styled UI.
+- [ ] S02-R07 The shell is fully keyboard-navigable (skip link, sidebar, dialogs return focus).
+- [ ] S02-R08 Every UI string exists in de and en; no hard-coded strings (i18n check green).
+- [ ] S02-R09 A tenant accent colour that fails contrast is rejected by the API.
+- [ ] S02-R10 No third-party font, icon or image requests leave the app origin.
+
+## Demo script
+
+1. Open Storybook → show `Button` docs page in light, dark and high-contrast; run the axe panel; show the keyboard spec.
+2. Sign in on a 360 px viewport → bottom bar, safe areas, no horizontal scroll → resize to 1440 px → sidebar and top bar.
+3. Collapse the sidebar, open the context panel via a link, reload → panel still open; press `Escape` → focus returns.
+4. As tenant admin, set the accent colour to a pale yellow → rejected with a suggested colour → accept the suggestion → shell updates.
+5. Switch language to English and theme to dark → no flash on reload; show German long-word hyphenation in German.
+6. Sign in with MFA, then trigger a 429 by repeated wrong codes → countdown shown.
+7. Open an unknown ID and a TenantB ID → identical 404 page; turn off the network → offline page → reconnect → auto-recovery.
+
+## Exit criteria
+
+- All checklist items are ticked or `N/A` with a reason.
+- The [master check](./master-check.md) passed.
+- Every Step 02 component has stories for all variants and states, a docs page, an axe pass and visual baselines.
+- Lighthouse accessibility score is 100 on all measured pages; screen-reader pass documented.
+- The display-face decision is recorded; all copy uses "Sie".
+
+## Open questions
+
+- `TODO(decision)` Later: offer a tenant-level "du" variant (backlog; isolation of address-sensitive strings is already required by S02-P02).
+- `TODO(decision)` Optional display face for marketing and empty-state headlines — which one (licence for self-hosting must allow web embedding) or none?
+- `TODO(decision)` Final accent (#0F6E8C) and AI violet (#6D5BD0) values after contrast tuning and a 5-second test.
+- `TODO(decision)` Illustration set: commission an illustrator (budget, licence incl. modification rights) or create in-house?
+- `TODO(decision)` Visual regression tool: self-hosted Playwright screenshots vs. a hosted service (hosted services would receive synthetic screenshots only; check data-processing terms).
+- `TODO(decision)` Terms/privacy acceptance on invite accept: which documents and wording (to be reviewed) — final texts arrive in Step 10.
