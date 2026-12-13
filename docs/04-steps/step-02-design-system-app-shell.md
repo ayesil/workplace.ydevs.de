@@ -31,13 +31,13 @@
 
 - Advanced inputs `DatePicker`, `DateRangePicker`, `TimePicker`, `MoneyField`, `NumberField`, `FileDrop`, `MentionInput`, `AudiencePicker` → built in the step that first needs them (Step 03/04/05; each gets the same Storybook standard)
 - `RichTextEditor` (Tiptap, sanitised) → Step 05
-- `DataTable`, `Timeline`, `Calendar`, `Kanban`, `Chart`, `MetricTile` → Steps 03, 04, 12, 25
+- `DataTable`, `Timeline`, `Calendar`, `Kanban`, `Chart`, `MetricTile` → Steps 03, 04, 12, 27
 - `CommandPalette` behaviour, notifications bell content, Unified Inbox, create menu content → Step 04 (Step 02 only reserves the slots)
 - AI components (`AiPanel`, `CitationChip`, …) → Step 05 (`AiBadge`, `TranslationToggle`) and Step 07 (the rest)
 - Persisting theme/density/language preferences server-side → Step 04
 - Invitation creation and accounts without email (personnel number + PIN login) → Step 03 (Step 02 builds the invite-accept screen against a stubbed contract)
-- Kiosk mode shell → Step 19; RTL layouts and Arabic UI → backlog (logical CSS properties now)
-- Branding beyond accent + logo, custom domains → Step 27
+- Kiosk mode shell → Step 21; RTL layouts and Arabic UI → backlog (logical CSS properties now)
+- Branding beyond accent + logo, custom domains → Step 29
 
 ## Deliverables
 

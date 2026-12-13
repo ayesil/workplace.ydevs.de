@@ -23,7 +23,7 @@ Consider these threats for every feature:
 ## 2. Authentication
 
 - Passwords are hashed with Symfony's `auto` hasher (argon2id where available). Require a minimum of 12 characters and check against breach lists (HIBP k-anonymity API, optional per tenant).
-- MFA uses TOTP from Step 01, plus WebAuthn/passkeys in Step 26. Tenants can enforce MFA for admins.
+- MFA uses TOTP from Step 01, plus WebAuthn/passkeys in Step 28. Tenants can enforce MFA for admins.
 - Sessions use an idle timeout and an absolute timeout (configurable per tenant) and are regenerated on login. Users can see and revoke their sessions.
 - Login responses never reveal whether an account exists.
 - Invitation and reset tokens are single-use, hashed at rest and expire (invitations after 7 days, resets after 30 minutes).
@@ -38,7 +38,7 @@ Consider these threats for every feature:
 - **Data subject rights:** export (JSON + PDF) and deletion/anonymisation tooling cover every `#[PersonalData]` field from Step 03 onward.
 - **Retention:** each entity with personal data has a retention rule that is executed by scheduled jobs and logged.
 - **Sub-processors:** list them in `docs/02-architecture/sub-processors.md` (created in Step 10). Require EU hosting or an adequate transfer mechanism.
-- **Special categories** (health, union membership and similar) are stored only where a module explicitly requires them (for example the sick-note flag in Step 17) and with minimal detail: no diagnosis, ever.
+- **Special categories** (health, union membership and similar) are stored only where a module explicitly requires them (for example the sick-note flag in Step 19) and with minimal detail: no diagnosis, ever.
 
 ## 5. Employee data and works council (Betriebsrat)
 
@@ -52,7 +52,13 @@ Consider these threats for every feature:
 - Per-environment credentials apply to the DB, mail, AI and storage. Production keys are never used locally.
 - Rotate keys on staff changes and at least yearly.
 
-## 7. Incident handling
+## 7. Identity provider and password vault
+
+- **Login identifiers:** e-mail (global) or personnel number (per tenant, resolved only from the tenant login URL or the remembered tenant). Both paths use the same hashing, rate limits, lockout and generic errors.
+- **Workplace as IdP (Step 14):** Authorization Code + PKCE only, exact redirect URI match, single-use codes, rotating refresh tokens with reuse detection, per-tenant signing keys encrypted at rest, back-channel logout on deactivation, OIDC conformance tests in CI ([ADR-0006](../02-architecture/adr/0006-workplace-identity-provider.md)).
+- **Password vault (Step 15):** zero-knowledge, libsodium only, separate vault passphrase, sealed collection keys per member, recovery kit held offline by the tenant owner, two-person recovery, strict CSP + SRI on vault routes, plaintext canary test in CI, external crypto review before release ([ADR-0007](../02-architecture/adr/0007-zero-knowledge-password-vault.md)).
+
+## 8. Incident handling
 
 - `docs/02-architecture/runbook.md` (Step 10) defines detection, containment, notification (72-hour GDPR timeline) and post-mortem steps.
 - Every security fix ships with a regression test and an entry in `SECURITY-LOG.md` (private repo section or a restricted location).

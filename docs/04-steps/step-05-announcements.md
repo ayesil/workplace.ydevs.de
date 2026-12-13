@@ -39,9 +39,9 @@ The full AI gateway, provider benchmark and DPA-backed production provider are b
 - Read aloud / text-to-speech (I-04) → Step 08
 - Policy acknowledgement with versioned diffs (I-17) → Step 06 (announcements acknowledge a single published version)
 - Comments and reactions on announcements → Step 11 (messaging primitives)
-- Kiosk display of announcements → Step 19; offline caching → Step 16
-- Push notifications → Step 16; Teams/Outlook distribution → Step 26
-- Approval workflow before publishing (four-eyes) → Step 25 automations (`TODO(decision)` whether a simple one is needed earlier)
+- Kiosk display of announcements → Step 21; offline caching → Step 18
+- Push notifications → Step 18; Teams/Outlook distribution → Step 28
+- Approval workflow before publishing (four-eyes) → Step 27 automations (`TODO(decision)` whether a simple one is needed earlier)
 
 ## Deliverables
 
@@ -191,5 +191,5 @@ The full AI gateway, provider benchmark and DPA-backed production provider are b
 - `TODO(decision)` Retention of acknowledgement evidence (proof value for safety instructions vs. data minimisation; to be reviewed).
 - `TODO(decision)` Pilot translation languages and whether tenants can restrict them.
 - `TODO(decision)` Do late joiners to a targeted unit automatically become recipients of active announcements?
-- `TODO(decision)` Is a simple four-eyes approval before company-wide publishing needed for the pilot, or does it wait for Step 25?
+- `TODO(decision)` Is a simple four-eyes approval before company-wide publishing needed for the pilot, or does it wait for Step 27?
 - `TODO(decision)` Can the AI features be demoed to pilot customers with a real EU provider before Step 07 (would require pulling the provider/DPA decision forward)?

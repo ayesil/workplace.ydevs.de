@@ -43,6 +43,7 @@
 - Do not train on customer data. Choose providers and contracts that guarantee this.
 - Store prompts and outputs only in the user's conversation history (tenant-scoped, user-deletable, with a retention rule). Never store them in logs.
 - PII redaction is **optional** before sending to the provider (tenant setting) for the HR and Service modules.
+- Password-vault data is **never** available to AI in any form: no RAG source, no tool, no context (golden rule G18).
 - HR, health and salary data are **excluded** from RAG indexes unless a dedicated HR-scoped skill explicitly needs them and the user has HR permission.
 
 ## 5. Cost and reliability

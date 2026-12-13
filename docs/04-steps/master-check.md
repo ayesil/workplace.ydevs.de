@@ -63,7 +63,7 @@
 ### A7. Operations (from Step 00 staging / Step 10 production)
 
 - [ ] Staging deployment of the gate commit succeeded through the standard pipeline (no manual hotfixes on the server).
-- [ ] Rollback was tested (symlink switch back to the previous release) — at least at every **phase end** (Steps 04, 10, 12, 13, 15, 19, 22, 25, 27).
+- [ ] Rollback was tested (symlink switch back to the previous release) — at least at every **phase end** (Steps 04, 10, 12, 13, 15, 17, 21, 24, 27, 29).
 - [ ] Backup + **restore test** passed on a scratch database — from Step 10, at every gate.
 - [ ] Health endpoints green; error tracking shows no new unresolved errors from the gate test run.
 - [ ] Cron/scheduler and queue workers are running; no messages in the failed transport.
@@ -96,20 +96,22 @@ For **every** step marked ✅ in [PROGRESS.md](./PROGRESS.md), re-verify its **s
 | 11 | [R](./step-11-messaging.md#r--regression-checks) | `@step-11` | ☐ |
 | 12 | [R](./step-12-work-calendar-surveys.md#r--regression-checks) | `@step-12` | ☐ |
 | 13 | [R](./step-13-infrastructure-upgrade.md#r--regression-checks) | `@step-13` | ☐ |
-| 14 | [R](./step-14-service-desk.md#r--regression-checks) | `@step-14` | ☐ |
-| 15 | [R](./step-15-customer-portal.md#r--regression-checks) | `@step-15` | ☐ |
-| 16 | [R](./step-16-time-tracking.md#r--regression-checks) | `@step-16` | ☐ |
-| 17 | [R](./step-17-absence-attendance.md#r--regression-checks) | `@step-17` | ☐ |
-| 18 | [R](./step-18-workplace-resources.md#r--regression-checks) | `@step-18` | ☐ |
-| 19 | [R](./step-19-shifts-kiosk.md#r--regression-checks) | `@step-19` | ☐ |
-| 20 | [R](./step-20-people-hr.md#r--regression-checks) | `@step-20` | ☐ |
-| 21 | [R](./step-21-careers.md#r--regression-checks) | `@step-21` | ☐ |
-| 22 | [R](./step-22-voice.md#r--regression-checks) | `@step-22` | ☐ |
-| 23 | [R](./step-23-finance-invoicing.md#r--regression-checks) | `@step-23` | ☐ |
-| 24 | [R](./step-24-expenses-travel.md#r--regression-checks) | `@step-24` | ☐ |
-| 25 | [R](./step-25-reporting-automation.md#r--regression-checks) | `@step-25` | ☐ |
-| 26 | [R](./step-26-integrations-api-sso.md#r--regression-checks) | `@step-26` | ☐ |
-| 27 | [R](./step-27-saas-enterprise.md#r--regression-checks) | `@step-27` | ☐ |
+| 14 | [R](./step-14-identity-provider-sso.md#r--regression-checks) | `@step-14` | ☐ |
+| 15 | [R](./step-15-password-vault.md#r--regression-checks) | `@step-15` | ☐ |
+| 16 | [R](./step-16-service-desk.md#r--regression-checks) | `@step-16` | ☐ |
+| 17 | [R](./step-17-customer-portal.md#r--regression-checks) | `@step-17` | ☐ |
+| 18 | [R](./step-18-time-tracking.md#r--regression-checks) | `@step-18` | ☐ |
+| 19 | [R](./step-19-absence-attendance.md#r--regression-checks) | `@step-19` | ☐ |
+| 20 | [R](./step-20-workplace-resources.md#r--regression-checks) | `@step-20` | ☐ |
+| 21 | [R](./step-21-shifts-kiosk.md#r--regression-checks) | `@step-21` | ☐ |
+| 22 | [R](./step-22-people-hr.md#r--regression-checks) | `@step-22` | ☐ |
+| 23 | [R](./step-23-careers.md#r--regression-checks) | `@step-23` | ☐ |
+| 24 | [R](./step-24-voice.md#r--regression-checks) | `@step-24` | ☐ |
+| 25 | [R](./step-25-finance-invoicing.md#r--regression-checks) | `@step-25` | ☐ |
+| 26 | [R](./step-26-expenses-travel.md#r--regression-checks) | `@step-26` | ☐ |
+| 27 | [R](./step-27-reporting-automation.md#r--regression-checks) | `@step-27` | ☐ |
+| 28 | [R](./step-28-integrations-api-sso.md#r--regression-checks) | `@step-28` | ☐ |
+| 29 | [R](./step-29-saas-enterprise.md#r--regression-checks) | `@step-29` | ☐ |
 
 Rows for steps that are not completed yet are left empty.
 

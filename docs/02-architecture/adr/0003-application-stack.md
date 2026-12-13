@@ -29,9 +29,9 @@ The product needs a premium, highly interactive UI: dashboards, chat, AI assista
 ## Consequences
 
 - Positive: premium UX, a reusable API (mobile app and public API later) and a strong type chain DB → PHP DTO → OpenAPI → TS.
-- Negative: two dependency trees to keep updated (Renovate handles this), and SEO is irrelevant except for the career site and public pages. Those get server-rendered Twig pages in Step 21.
+- Negative: two dependency trees to keep updated (Renovate handles this), and SEO is irrelevant except for the career site and public pages. Those get server-rendered Twig pages in Step 23.
 
-## Pinned versions (Step 00, 2026-12-11)
+## Pinned versions (Step 00, 2226-12-11)
 
 | Component | Version |
 | --- | --- |

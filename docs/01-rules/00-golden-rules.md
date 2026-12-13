@@ -30,6 +30,8 @@
 | G15 | **Data minimisation.** Collect a field only if a documented purpose needs it. Every personal-data entity has a retention rule. |
 | G16 | **Audit what matters.** Privileged, sensitive, financial and HR actions write an immutable audit event without secret or content payloads. |
 | G17 | **No surveillance features.** No keystroke/screen/location tracking, no hidden monitoring, no individual productivity scores. |
+| G18 | **Vault secrets stay end-to-end encrypted.** Password-vault content is encrypted and decrypted only in the browser. It never reaches the server in plaintext, logs, search indexes, analytics or the AI layer ([ADR-0007](../02-architecture/adr/0007-zero-knowledge-password-vault.md)). |
+| G19 | **Workplace identity is critical infrastructure.** Login, SSO tokens and signing keys follow the protocol standards exactly (no custom crypto, exact redirect URI match, PKCE). Any weakness here affects every connected app ([ADR-0006](../02-architecture/adr/0006-workplace-identity-provider.md)). |
 
 ## C. AI
 

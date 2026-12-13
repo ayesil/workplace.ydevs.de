@@ -30,11 +30,11 @@
 
 - Exams, question banks, scored quizzes, pass marks → Step 09 (Step 08 knowledge checks are unscored self-checks only)
 - Video upload, transcoding and self-hosted streaming; server-side TTS voices; AI streaming → Step 13
-- Full HR qualification records, medical-check workflows, contracts → Step 20 (Step 08 stores validity dates only)
-- Qualification requirements per shift position → Step 19
-- Customer/external learners in the portal → Step 15
-- SCORM/xAPI import/export → TODO(decision), not before Step 26
-- Automation rules on learning events and custom report builder → Step 25
+- Full HR qualification records, medical-check workflows, contracts → Step 22 (Step 08 stores validity dates only)
+- Qualification requirements per shift position → Step 21
+- Customer/external learners in the portal → Step 17
+- SCORM/xAPI import/export → TODO(decision), not before Step 28
+- Automation rules on learning events and custom report builder → Step 27
 
 ## Deliverables
 

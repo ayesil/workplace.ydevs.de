@@ -6,7 +6,7 @@
 
 ## Current step
 
-**Step 00 — Project bootstrap & quality toolchain** · Status: 🟡 In progress (local part done: 49 / 70 items; open items need GitHub and the All-Inkl server) · [interim report](./gate-reports/step-00.md)
+**Step 00 — Project bootstrap & quality toolchain** · Status: 🟡 In progress (local part done: 50 / 70 items; open items need GitHub and the All-Inkl server) · [interim report](./gate-reports/step-00.md)
 
 ## Steps
 
@@ -26,20 +26,22 @@
 | 11 | Messaging & channels | ⬜ | | | | |
 | 12 | Tasks, projects, calendar & surveys | ⬜ | | | | |
 | 13 | Infrastructure upgrade (VPS) | ⬜ | | | | |
-| 14 | Service desk | ⬜ | | | | |
-| 15 | Customer portal | ⬜ | | | | |
-| 16 | Time tracking | ⬜ | | | | |
-| 17 | Absence & attendance | ⬜ | | | | |
-| 18 | Workplace resources | ⬜ | | | | |
-| 19 | Shift planning & kiosk mode | ⬜ | | | | |
-| 20 | People & HR core | ⬜ | | | | |
-| 21 | Careers & recruitment | ⬜ | | | | |
-| 22 | Voice: whistleblowing, ideas, kudos | ⬜ | | | | |
-| 23 | Finance: offers & invoices | ⬜ | | | | |
-| 24 | Expenses & travel | ⬜ | | | | |
-| 25 | Reporting & automation | ⬜ | | | | |
-| 26 | Integrations, API & SSO | ⬜ | | | | |
-| 27 | SaaS & enterprise readiness | ⬜ | | | | |
+| 14 | Workplace SSO: identity provider & app launcher | ⬜ | | | | |
+| 15 | Team password vault (zero-knowledge) | ⬜ | | | | |
+| 16 | Service desk | ⬜ | | | | |
+| 17 | Customer portal | ⬜ | | | | |
+| 18 | Time tracking | ⬜ | | | | |
+| 19 | Absence & attendance | ⬜ | | | | |
+| 20 | Workplace resources | ⬜ | | | | |
+| 21 | Shift planning & kiosk mode | ⬜ | | | | |
+| 22 | People & HR core | ⬜ | | | | |
+| 23 | Careers & recruitment | ⬜ | | | | |
+| 24 | Voice: whistleblowing, ideas, kudos | ⬜ | | | | |
+| 25 | Finance: offers & invoices | ⬜ | | | | |
+| 26 | Expenses & travel | ⬜ | | | | |
+| 27 | Reporting & automation | ⬜ | | | | |
+| 28 | Integrations, API & SSO | ⬜ | | | | |
+| 29 | SaaS & enterprise readiness | ⬜ | | | | |
 
 ## Decision log
 
@@ -51,6 +53,10 @@
 | 2026-12-11 | All-Inkl: SSH available, PHP 8.5, MariaDB 10.11.19 | Product owner | [ADR-0002](../02-architecture/adr/0002-hosting-allinkl-first.md) |
 | 2026-12-11 | UI form of address "Sie"; "du" possibly later as a tenant option | Product owner | [design-system §9](../03-design/design-system.md#9-voice-tone-and-micro-copy) |
 | 2026-12-13 | Linter: Oxlint (type-aware) instead of ESLint, because the scaffold uses TypeScript 7 | Developer | [ADR-0003 amendments](../02-architecture/adr/0003-application-stack.md#amendments-step-00) |
+| 2026-12-13 | Login with e-mail **or** personnel number + password (PIN only on kiosk terminals) | Product owner | [Step 01](./step-01-platform-kernel.md), [Step 03](./step-03-organisation-admin.md) |
+| 2026-12-13 | New Step 14: Workplace as SSO identity provider (OIDC first, SAML second); old Steps 14–27 renumbered to 16–29 | Product owner | [ADR-0006](../02-architecture/adr/0006-workplace-identity-provider.md) |
+| 2026-12-13 | New Step 15: team password vault with zero-knowledge encryption | Product owner | [ADR-0007](../02-architecture/adr/0007-zero-knowledge-password-vault.md) |
+| 2026-12-13 | Storybook 11 with the project cockpit (`https://workplace.ddev.site:6006`) | Developer | [Step 00](./step-00-project-bootstrap.md) |
 | 2026-12-11 | Disk quota freed; deploy via Deployer 8 + GitHub Actions, copying the proven ID-project pattern | Product owner | [architecture-overview §7](../02-architecture/architecture-overview.md#7-deployment-phase-1) |
 
 ## Open decisions (global)

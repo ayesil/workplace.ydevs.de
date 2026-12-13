@@ -83,7 +83,7 @@ Tokens are defined once (`tokens.json`, W3C Design Tokens format), compiled to C
 5. **Empty states that teach:** a custom line illustration (one consistent style), one sentence and one primary action.
 6. **Skeletons, not spinners:** layout-accurate skeletons, optimistic updates and zero layout shift.
 7. **Thoughtful details:** relative times with an absolute tooltip, tabular numbers, smart defaults, undo instead of "are you sure?" where safe, and celebratory but subtle confirmation micro-animations (for example a course completed or an inbox emptied).
-8. **Light and dark themes**, a high-contrast mode, and a kiosk mode (large hit targets, Step 19).
+8. **Light and dark themes**, a high-contrast mode, and a kiosk mode (large hit targets, Step 21).
 
 ## 5. Components (built in Step 02, extended per step)
 
@@ -92,7 +92,7 @@ Actions: `Button` (primary / secondary / ghost / danger / AI; sizes s/m/l; loadi
 Inputs: `TextField`, `TextArea`, `Select`, `Combobox`, `MultiSelect`, `Checkbox`, `Radio`, `Switch`, `DatePicker`, `DateRangePicker`, `TimePicker`, `NumberField`, `MoneyField`, `FileDrop`, `RichTextEditor` (Tiptap, sanitised), `MentionInput`, `AudiencePicker` (users/teams/departments/locations).
 Feedback: `Toast`, `Banner`, `InlineAlert`, `Progress`, `Skeleton`, `EmptyState`, `ErrorState`, `PermissionNotice`.
 Overlays: `Dialog`, `ConfirmDialog`, `Drawer`, `Popover`, `Tooltip`, `DropdownMenu`, `ContextMenu`, `CommandPalette`.
-Data display: `DataTable` (sort, filter, column chooser, virtualisation, bulk actions), `List`, `Card`, `MetricTile`, `Badge` / `StatusBadge`, `Avatar` / `AvatarGroup`, `Timeline`, `Calendar`, `Kanban`, `Chart` (accessible, with a table fallback), `FloorPlan` (Step 18).
+Data display: `DataTable` (sort, filter, column chooser, virtualisation, bulk actions), `List`, `Card`, `MetricTile`, `Badge` / `StatusBadge`, `Avatar` / `AvatarGroup`, `Timeline`, `Calendar`, `Kanban`, `Chart` (accessible, with a table fallback), `FloorPlan` (Step 20).
 Navigation: `Sidebar`, `TopBar`, `Tabs`, `SegmentedControl`, `Breadcrumbs`, `Pagination`, `Stepper`.
 AI: `AiPanel`, `AiMessage`, `CitationChip`, `SourceCard`, `ProposedActionCard`, `AiBadge`, `TranslationToggle`.
 

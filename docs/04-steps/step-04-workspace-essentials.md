@@ -29,10 +29,10 @@
 
 - AI "Mein Tag" briefing → Step 07 (Step 04 ships the deterministic version)
 - AI/natural-language search (I-25) and vector search → Step 07
-- Web push (PWA) notifications → Step 16 (with the PWA); Teams/Outlook notifications → Step 26
+- Web push (PWA) notifications → Step 18 (with the PWA); Teams/Outlook notifications → Step 28
 - Real malware scanning (ClamAV), S3 storage, Mercure real-time → Step 13
 - Channel-level live messaging intervals → Step 11 (reuses `useLiveChannel`)
-- Qualification-based skills matrix → Step 20; attendance-based reachability → Step 17
+- Qualification-based skills matrix → Step 22; attendance-based reachability → Step 19
 - "My data" self-service → Step 10
 
 ## Deliverables

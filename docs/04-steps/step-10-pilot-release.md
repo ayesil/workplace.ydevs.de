@@ -29,9 +29,9 @@
 **Out of scope (deferred)**
 
 - VPS, Redis, workers, real-time, S3, ClamAV, zero-downtime deploys → Step 13
-- External penetration test, trust centre, ISO 27001/BSI C5 preparation → Step 27
-- Self-service signup and billing → Step 27 (pilot tenants are created by us)
-- Public API, SSO, SCIM → Step 26
+- External penetration test, trust centre, ISO 27001/BSI C5 preparation → Step 29
+- Self-service signup and billing → Step 29 (pilot tenants are created by us)
+- Public API, SSO, SCIM → Step 28
 - Final legal texts — produced by external counsel, not by this project (G50)
 
 ## Deliverables
@@ -53,7 +53,7 @@
 - [ ] S10-P01 Pilot success metrics defined from [spec §16](../00-product/WORKPLACE_PRODUCT_SPEC.md#16-product-validation-before-expanding-scope) with targets marked `TODO(decision)`: weekly active users / invited users (central dashboard use), announcements published per manager per month, search-to-open success rate and median time to find a policy, AI answer helpfulness (👍 rate) and citation click rate, trainer time to publish and assign a course, willingness-to-pay interview outcome.
 - [ ] S10-P02 Pilot programme documented: pilot size (target 2–3 tenants), duration, onboarding steps, weekly check-in, exit interview guide, success/failure criteria.
 - [ ] S10-P03 "Meine Daten" content model: per data category the purpose, legal-basis placeholder, retention and recipients, generated from `#[PersonalData]` metadata and the GDPR registry (no hand-maintained copy).
-- [ ] S10-P04 Support process defined: channels (support mail + in-app feedback), pilot response targets marked `TODO(decision)`, severity levels S1–S4, escalation path, ticket handling in a simple tracker until Step 14.
+- [ ] S10-P04 Support process defined: channels (support mail + in-app feedback), pilot response targets marked `TODO(decision)`, severity levels S1–S4, escalation path, ticket handling in a simple tracker until Step 16.
 - [ ] S10-P05 Release scope frozen: feature list of 1.0, known limitations list, entitlements per pilot tenant.
 
 ### B — Backend

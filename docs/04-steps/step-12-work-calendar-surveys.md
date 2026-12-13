@@ -1,7 +1,7 @@
 # Step 12 — Tasks, projects, calendar & surveys
 
 > **Goal:** Teams coordinate everyday work in one place — tasks, projects and accessible kanban boards, a company calendar with subscribable iCal feeds, quick polls and truly anonymous pulse surveys — and turn meeting notes into confirmed tasks with AI help.
-> **Why now:** The pilot (Step 10) and messaging (Step 11) show where coordination happens; tasks, events and surveys are the next most requested collaboration features and are prerequisites for time booking on tasks (Step 16), absence in the calendar (Step 17) and resource booking (Step 18).
+> **Why now:** The pilot (Step 10) and messaging (Step 11) show where coordination happens; tasks, events and surveys are the next most requested collaboration features and are prerequisites for time booking on tasks (Step 18), absence in the calendar (Step 19) and resource booking (Step 20).
 > **Prerequisites:** Steps 00–11 ✅ · Master check passed
 > **Modules touched:** Work (new), Calendar (new), Surveys (new), AI (new skill), Messaging (share/link tasks), Organisation (audiences, teams), Notification, Dashboard (Unified Inbox, widgets), Search, Files, Audit
 > **Ideas included:** I-24 (meeting notes → task proposals) · I-42 (anonymous pulse surveys, k ≥ 5) · I-15 (works-council sheets for Work and Surveys)
@@ -26,11 +26,11 @@
 **Out of scope (deferred)**
 
 - Real-time board updates via Mercure (Step 12 uses polling with ETags) → Step 13
-- Time booking on tasks → Step 16; absences in the calendar → Step 17; room booking from events → Step 18
+- Time booking on tasks → Step 18; absences in the calendar → Step 19; room booking from events → Step 20
 - Subtask dependencies with Gantt view, sprints, releases, custom workflows → TODO(decision), not in 1.x ([spec §3.8 scope boundary](../00-product/WORKPLACE_PRODUCT_SPEC.md#38-tasks-projects-and-internal-work-management))
-- Two-way calendar sync with Microsoft 365 / Google → Step 26
+- Two-way calendar sync with Microsoft 365 / Google → Step 28
 - Meeting transcription from audio → TODO(decision), after Step 13
-- Survey/poll automations and custom report builder → Step 25
+- Survey/poll automations and custom report builder → Step 27
 
 ## Deliverables
 

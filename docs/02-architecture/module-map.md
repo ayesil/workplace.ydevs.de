@@ -15,10 +15,13 @@ flowchart TB
   subgraph Core["Core workplace (Step 05–12)"]
     Dashboard --- Communication --- Messaging --- Knowledge --- Learning --- Assessment --- Work --- Calendar --- Surveys
   end
-  subgraph Business["Business modules (Step 14–25)"]
+  subgraph Trust["Identity & secrets (Step 14–15)"]
+    IdentityProvider --- Vault
+  end
+  subgraph Business["Business modules (Step 16–27)"]
     ServiceDesk --- CustomerPortal --- TimeTracking --- Absence --- Resources --- Shifts --- People --- Careers --- Voice --- Finance --- Expenses --- Reporting --- Automation
   end
-  subgraph Ecosystem["Ecosystem (Step 26–27)"]
+  subgraph Ecosystem["Ecosystem (Step 28–29)"]
     Integration --- PublicApi --- Billing
   end
   Core --> Kernel
@@ -28,6 +31,8 @@ flowchart TB
   Business -. events .-> Core
   AIL --> Kernel
   Ecosystem --> Kernel
+  Trust --> Kernel
+  Dashboard -. app launcher .-> IdentityProvider
 ```
 
 ## 2. Module catalogue
@@ -52,21 +57,23 @@ flowchart TB
 | Work | `src/Work` | Tasks, projects, boards | Organisation, Notification | 12 |
 | Calendar | `src/Calendar` | Company calendar, events, iCal feeds | Organisation | 12 |
 | Surveys | `src/Surveys` | Polls, pulse surveys (anonymous, k ≥ 5) | Organisation | 12 |
-| ServiceDesk | `src/ServiceDesk` | Tickets, queues, workflows, SLAs, macros | Organisation, Files, AI, Notification | 14 |
-| CustomerPortal | `src/CustomerPortal` | External customers, portal UI, email-to-ticket | ServiceDesk | 15 |
-| TimeTracking | `src/TimeTracking` | Working time (Arbeitszeit), project/ticket bookings, approvals | Organisation, Work, ServiceDesk | 16 |
-| Absence | `src/Absence` | Leave, sickness flag, holidays, attendance status | Organisation, Calendar | 17 |
-| Resources | `src/Resources` | Desks, rooms, parking, equipment, visitors, floor plans | Organisation, Calendar | 18 |
-| Shifts | `src/Shifts` | Shift planning, swaps, kiosk/terminal mode | Organisation, Absence, TimeTracking | 19 |
-| People | `src/People` | HR records, contracts, lifecycle, onboarding/offboarding, qualifications | Organisation, Files, Learning | 20 |
-| Careers | `src/Careers` | Jobs, career site, applications, pipeline, internal mobility | Organisation, Files | 21 |
-| Voice | `src/Voice` | Whistleblowing (HinSchG), ideas (Vorschlagswesen), kudos | Organisation | 22 |
-| Finance | `src/Finance` | Customers, offers, invoices, e-invoicing, payments | ServiceDesk, TimeTracking | 23 |
-| Expenses | `src/Expenses` | Expense claims, travel costs (Reisekosten), receipts OCR | Finance, Organisation | 24 |
-| Reporting | `src/Reporting` | Reports, KPIs, exports, scheduled reports | Read facades | 25 |
-| Automation | `src/Automation` | No-code workflows (trigger → condition → action), forms builder | Events from all modules | 25 |
-| Integration | `src/Integration` | Webhooks, public API keys, SSO (OIDC/SAML), SCIM, DATEV, calendar sync | Tenant, Identity | 26 |
-| Billing | `src/Billing` | Plans, subscriptions, metering, invoices to tenants | Tenant | 27 |
+| IdentityProvider | `src/IdentityProvider` | Workplace as OIDC/SAML identity provider for company apps (e.g. WordPress), connected apps, signing keys, App Launcher | Identity, Organisation, Audit | 14 |
+| Vault | `src/Vault` | Zero-knowledge team password vault: collections, encrypted items, key grants, recovery, metadata audit. **Never** a source for AI or search. | Identity, Organisation, Audit, Files | 15 |
+| ServiceDesk | `src/ServiceDesk` | Tickets, queues, workflows, SLAs, macros | Organisation, Files, AI, Notification | 16 |
+| CustomerPortal | `src/CustomerPortal` | External customers, portal UI, email-to-ticket | ServiceDesk | 17 |
+| TimeTracking | `src/TimeTracking` | Working time (Arbeitszeit), project/ticket bookings, approvals | Organisation, Work, ServiceDesk | 18 |
+| Absence | `src/Absence` | Leave, sickness flag, holidays, attendance status | Organisation, Calendar | 19 |
+| Resources | `src/Resources` | Desks, rooms, parking, equipment, visitors, floor plans | Organisation, Calendar | 20 |
+| Shifts | `src/Shifts` | Shift planning, swaps, kiosk/terminal mode | Organisation, Absence, TimeTracking | 21 |
+| People | `src/People` | HR records, contracts, lifecycle, onboarding/offboarding, qualifications | Organisation, Files, Learning | 22 |
+| Careers | `src/Careers` | Jobs, career site, applications, pipeline, internal mobility | Organisation, Files | 23 |
+| Voice | `src/Voice` | Whistleblowing (HinSchG), ideas (Vorschlagswesen), kudos | Organisation | 24 |
+| Finance | `src/Finance` | Customers, offers, invoices, e-invoicing, payments | ServiceDesk, TimeTracking | 25 |
+| Expenses | `src/Expenses` | Expense claims, travel costs (Reisekosten), receipts OCR | Finance, Organisation | 26 |
+| Reporting | `src/Reporting` | Reports, KPIs, exports, scheduled reports | Read facades | 27 |
+| Automation | `src/Automation` | No-code workflows (trigger → condition → action), forms builder | Events from all modules | 27 |
+| Integration | `src/Integration` | Webhooks, public API keys, SSO as relying party of Entra ID/Google (OIDC/SAML), SCIM, DATEV, calendar sync | Tenant, Identity | 28 |
+| Billing | `src/Billing` | Plans, subscriptions, metering, invoices to tenants | Tenant | 29 |
 
 ## 3. Rules
 

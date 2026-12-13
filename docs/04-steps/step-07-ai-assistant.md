@@ -31,12 +31,12 @@
 - Streaming SSE responses as default, self-hosted open-weight model → Step 13
 - Course-from-document (I-22) and learning skills → Step 08
 - AI question drafting → Step 09
-- Ticket co-pilot (I-23) → Step 14
+- Ticket co-pilot (I-23) → Step 16
 - Meeting notes → tasks (I-24) → Step 12
-- Admin copilot (I-27) and tool use across modules → Step 26
+- Admin copilot (I-27) and tool use across modules → Step 28
 - Transcription (`Transcriber` port) → Step 13
-- Usage-based AI packages and billing (I-67) → Step 27
-- "Mein Tag" contributors for shifts, desks and rooms → Steps 18 and 19 (they register when the modules exist)
+- Usage-based AI packages and billing (I-67) → Step 29
+- "Mein Tag" contributors for shifts, desks and rooms → Steps 20 and 21 (they register when the modules exist)
 
 ## Deliverables
 

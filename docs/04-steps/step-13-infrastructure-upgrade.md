@@ -1,7 +1,7 @@
 # Step 13 — Infrastructure upgrade (VPS)
 
 > **Goal:** Workplace runs on a German VPS (or EU PaaS) with Redis, long-running Messenger workers, Mercure real-time, S3-compatible EU storage, ClamAV and streamed AI — migrated from All-Inkl with zero data loss, a short announced maintenance window at most, and **no domain-code changes** (only adapters and configuration).
-> **Why now:** Messaging (Step 11) and calendar/tasks (Step 12) pushed polling to its limits, and the Service desk (Step 14) and Customer portal (Step 15) need workers, real-time and **external uploads with malware scanning**. ADR-0002 planned this switch here; the triggers (queue lag, real-time, external uploads) are now due.
+> **Why now:** Messaging (Step 11) and calendar/tasks (Step 12) pushed polling to its limits, and the Service desk (Step 16) and Customer portal (Step 17) need workers, real-time and **external uploads with malware scanning**. ADR-0002 planned this switch here; the triggers (queue lag, real-time, external uploads) are now due.
 > **Prerequisites:** Steps 00–12 ✅ · Master check passed
 > **Modules touched:** Platform/Infrastructure (adapters only), Files (storage + scanner adapters), Messaging/Notification (realtime adapter), AI (streaming adapter), Ops tooling — no domain layer of any module
 > **Ideas included:** —
@@ -20,7 +20,7 @@
 - Messenger workers and Scheduler as long-running processes under supervisor (or Compose restart policies)
 - Mercure hub behind the existing `RealtimePublisher` port; `useLiveChannel` switches from polling to SSE with polling fallback
 - S3-compatible EU object storage via Flysystem; migration of all existing files with checksum verification
-- ClamAV daemon behind `FileScanner`; quarantine flow; **external uploads become possible** (used from Step 15)
+- ClamAV daemon behind `FileScanner`; quarantine flow; **external uploads become possible** (used from Step 17)
 - Streaming AI answers via SSE through `LanguageModel::stream()`
 - MySQL migration (managed EU MySQL or self-hosted container, same major version) with verified dump/restore
 - Backups (DB + object storage), restore drill, monitoring, alerting, log shipping
@@ -30,11 +30,11 @@
 **Out of scope (deferred)**
 
 - Any feature or domain change → feature steps (14+)
-- External search engine (Meilisearch/OpenSearch) or vector database → ADR when a measured need exists (Step 25 reporting or later)
+- External search engine (Meilisearch/OpenSearch) or vector database → ADR when a measured need exists (Step 27 reporting or later)
 - Multi-region / high-availability database cluster → backlog (`TODO(decision)` after first paying tenants)
 - Kubernetes → not planned
-- Public status page for customers → Step 27 (SaaS & billing)
-- Email-to-ticket inbound mail processing → Step 15 (only the worker capacity is prepared here)
+- Public status page for customers → Step 29 (SaaS & billing)
+- Email-to-ticket inbound mail processing → Step 17 (only the worker capacity is prepared here)
 
 ## Deliverables
 

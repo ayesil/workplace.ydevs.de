@@ -9,3 +9,5 @@
 | [0003](./0003-application-stack.md) | Symfony API + React/TypeScript SPA | Accepted | 00 |
 | [0004](./0004-ai-platform.md) | AI platform: gateway, skills, RAG | Accepted (provider open until Step 07) | 00 / 07 |
 | [0005](./0005-tenant-isolation.md) | Tenant isolation: shared schema + enforced `tenant_id` | Accepted | 01 |
+| [0006](./0006-workplace-identity-provider.md) | Workplace as identity provider (SSO for company apps) | Accepted (library at Step 14 kickoff) | 14 |
+| [0007](./0007-zero-knowledge-password-vault.md) | Team password vault with zero-knowledge encryption | Accepted (crypto review before release) | 15 |

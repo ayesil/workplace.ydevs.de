@@ -4,7 +4,7 @@
 > **Why now:** Tenant isolation, authorisation and auditability cannot be retrofitted. Every later module builds on `TenantContext`, voters, the outbox and the audit log, so they must exist, be tested and be boring before the first feature.
 > **Prerequisites:** Step 00 ✅ · Master check passed
 > **Modules touched:** Shared, Identity, Tenant, Audit
-> **Ideas included:** — (prepares I-01: the account model allows accounts without an email address; the flows are built in Step 03)
+> **Ideas included:** I-72 (one login field for e-mail **or** personnel number + password; the personnel-number path is completed in Step 03) · prepares I-01 (accounts without an e-mail address)
 > **Module spec:** [05-modules/platform-kernel.md](../05-modules/platform-kernel.md) (written at kickoff)
 
 ---
@@ -28,8 +28,8 @@
 - Styled auth screens, design tokens and app shell → Step 02
 - Invitations, user administration UI, departments/teams/locations, accounts without email (personnel number + PIN), audit viewer UI, GDPR export/deletion tooling → Step 03
 - Notifications (in-app), profile page, files → Step 04
-- Self-service tenant signup and billing → Step 27
-- Passkeys/WebAuthn, SSO (OIDC/SAML), SCIM → Step 26
+- Self-service tenant signup and billing → Step 29
+- Passkeys/WebAuthn, SSO (OIDC/SAML), SCIM → Step 28
 - Redis-backed rate limiter and session store → Step 13
 
 ## Deliverables
@@ -67,9 +67,9 @@
 - [ ] S01-B08 `#[PersonalData(category: …, retention: …)]` attribute and a `PersonalDataRegistry` that builds a machine-readable map (`app:personal-data:map --format=json`) of every tagged field.
 - [ ] S01-B09 `Tenant` aggregate (platform-scoped): name, slug (unique, lowercase, immutable after creation), country (default `DE`), default locale `de-DE`, timezone (default `Europe/Berlin`), status (`active`, `suspended`), created via `app:tenant:create` only.
 - [ ] S01-B10 `TenantSetting` storage for opaque settings (security policy: MFA required for admins yes/no, session timeouts, optional breach-password check) with typed accessors and validation.
-- [ ] S01-B11 `User` account (platform-scoped): optional unique email (nullable to prepare I-01), display name, password hash (Symfony `auto`, argon2id where available), locale, status, `#[PersonalData]` tags on every personal field.
+- [ ] S01-B11 `User` account (platform-scoped): optional unique email (nullable to prepare I-01), display name, password hash (Symfony `auto`, argon2id where available), locale, status, `#[PersonalData]` tags on every personal field. Login identifiers: the e-mail address (globally unique) or the personnel number (unique per tenant, owned by Organisation from Step 03); both use the same password.
 - [ ] S01-B12 `Membership` (tenant-owned): user, tenant, status, joined at; unique `(tenant_id, user_id)`; a user may hold memberships in several tenants but has exactly one **active** membership per session.
-- [ ] S01-B13 `POST /api/v1/auth/login`: generic error for unknown account, wrong password, inactive membership and suspended tenant (same response body and comparable timing); session ID regenerated on success.
+- [ ] S01-B13 `POST /api/v1/auth/login` with `{identifier, password, tenant?}`: an identifier containing `@` is treated as an e-mail address; any other identifier is a personnel number and needs a tenant, resolved from the tenant login URL `/{tenantSlug}/login` or the tenant remembered on the device (never from a free-text field). Generic error for unknown account, wrong password, inactive membership and suspended tenant (same response body and comparable timing); session ID regenerated on success.
 - [ ] S01-B14 `POST /api/v1/auth/logout` invalidates the server session and the `user_session` record; `GET /api/v1/auth/csrf` returns a CSRF token; every state-changing request without a valid token returns 403 Problem Details.
 - [ ] S01-B15 DB-backed sessions (PDO session handler) + `user_session` metadata (created at, last seen, user agent family, coarse IP prefix, MFA passed yes/no); idle and absolute timeouts enforced server-side from the tenant policy.
 - [ ] S01-B16 `GET /api/v1/me/sessions` lists own sessions (current one marked); `DELETE /api/v1/me/sessions/{id}` and "sign out all other sessions" revoke immediately (next request returns 401).
@@ -99,7 +99,7 @@
 
 - [ ] S01-F01 Fetch wrapper: sends the CSRF header, refreshes the CSRF token once on a 403 CSRF error, maps 401 to the login route with a `returnTo` (path only, no personal data) and parses Problem Details into typed errors.
 - [ ] S01-F02 `useSession()` (TanStack Query on `/api/v1/me`) and `can('module.resource.action')` helper for **display only**; route guards for authenticated and permission-limited routes.
-- [ ] S01-F03 Unstyled but accessible screens: login, MFA challenge (TOTP + "use recovery code"), forgot password, reset password, MFA enrolment with QR + manual key, recovery code display with "copy" and "download as .txt".
+- [ ] S01-F03 Unstyled but accessible screens: login with one field "E-Mail-Adresse oder Personalnummer" + password (tenant name shown when the tenant login URL is used), MFA challenge (TOTP + "use recovery code"), forgot password, reset password, MFA enrolment with QR + manual key, recovery code display with "copy" and "download as .txt".
 - [ ] S01-F04 "Security" page: own sessions list (current session marked), revoke one, sign out all others, change password, enable/disable MFA (with re-authentication dialog).
 - [ ] S01-F05 Tenant switcher (only rendered when the user has more than one active membership); switching clears the TanStack Query cache completely.
 - [ ] S01-F06 Session-expired handling: a 401 during use shows a non-destructive "Sitzung abgelaufen" message, keeps unsaved form input in memory and returns to the same route after re-login.
@@ -160,7 +160,7 @@
 
 > These are carried into the [master check](./master-check.md) forever. Automate each one as a test tagged `@step-01`.
 
-- [ ] S01-R01 Login, MFA challenge, logout and password reset work end to end; login errors never reveal whether an account exists.
+- [ ] S01-R01 Login, MFA challenge, logout and password reset work end to end; login errors never reveal whether an account exists. Login works with an e-mail address and (from Step 03) with a personnel number.
 - [ ] S01-R02 For every `TenantOwned` resource, another tenant's ID returns 404 and lists never contain other tenants' rows (cross-tenant suite + coverage report green).
 - [ ] S01-R03 Every endpoint returns 401 without a session and 403 without its permission (generated route test).
 - [ ] S01-R04 State-changing requests without a valid CSRF token are rejected.

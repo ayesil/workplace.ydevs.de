@@ -15,17 +15,19 @@
 | Assessment | `assessment.md` | 09 | ⬜ |
 | Messaging | `messaging.md` | 11 | ⬜ |
 | Work, Calendar, Surveys | `work-calendar-surveys.md` | 12 | ⬜ |
-| ServiceDesk | `service-desk.md` | 14 | ⬜ |
-| CustomerPortal | `customer-portal.md` | 15 | ⬜ |
-| TimeTracking | `time-tracking.md` | 16 | ⬜ |
-| Absence | `absence.md` | 17 | ⬜ |
-| Resources | `workplace-resources.md` | 18 | ⬜ |
-| Shifts & kiosk | `shifts-kiosk.md` | 19 | ⬜ |
-| People | `people-hr.md` | 20 | ⬜ |
-| Careers | `careers.md` | 21 | ⬜ |
-| Voice | `voice.md` | 22 | ⬜ |
-| Finance | `finance.md` | 23 | ⬜ |
-| Expenses | `expenses.md` | 24 | ⬜ |
-| Reporting & Automation | `reporting-automation.md` | 25 | ⬜ |
-| Integration | `integrations.md` | 26 | ⬜ |
-| Billing & SaaS | `saas-billing.md` | 27 | ⬜ |
+| IdentityProvider (SSO for company apps) | `identity-provider.md` | 14 | ⬜ |
+| Vault (team password vault) | `password-vault.md` + `password-vault-threat-model.md` | 15 | ⬜ |
+| ServiceDesk | `service-desk.md` | 16 | ⬜ |
+| CustomerPortal | `customer-portal.md` | 17 | ⬜ |
+| TimeTracking | `time-tracking.md` | 18 | ⬜ |
+| Absence | `absence.md` | 19 | ⬜ |
+| Resources | `workplace-resources.md` | 20 | ⬜ |
+| Shifts & kiosk | `shifts-kiosk.md` | 21 | ⬜ |
+| People | `people-hr.md` | 22 | ⬜ |
+| Careers | `careers.md` | 23 | ⬜ |
+| Voice | `voice.md` | 24 | ⬜ |
+| Finance | `finance.md` | 25 | ⬜ |
+| Expenses | `expenses.md` | 26 | ⬜ |
+| Reporting & Automation | `reporting-automation.md` | 27 | ⬜ |
+| Integration | `integrations.md` | 28 | ⬜ |
+| Billing & SaaS | `saas-billing.md` | 29 | ⬜ |

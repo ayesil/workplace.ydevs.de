@@ -46,6 +46,14 @@
 | Idea management | Ideenmanagement / Vorschlagswesen | Ideas | Öneri sistemi | Improvement suggestions |
 | Kudos | Anerkennung | Kudos | Teşekkür / takdir | Recognition |
 | Works council | Betriebsrat | Works council | İşçi temsilciliği | Employee representation (co-determination) |
+| Personnel number | Personalnummer | Personnel number | Personel numarası | Employee number, unique per tenant; can be used as the login identifier |
+| Identity provider (IdP) | Identitätsanbieter (SSO) | Identity provider | Kimlik sağlayıcı (SSO) | Workplace signs users in to other company apps (OIDC/SAML) |
+| Connected app | Verbundene App | Connected app | Bağlı uygulama | An app (e.g. WordPress) that uses Workplace for login |
+| App Launcher | App-Starter | App launcher | Uygulama başlatıcı | List of apps a user may open |
+| Vault | Passwort-Tresor | Password vault | Şifre kasası | End-to-end encrypted store for company credentials |
+| Collection | Sammlung | Collection | Koleksiyon | Group of vault items shared with users or groups |
+| Vault passphrase | Tresor-Passphrase | Vault passphrase | Kasa parolası | Secret that unlocks the vault; never sent to the server |
+| Recovery kit | Wiederherstellungs-Kit | Recovery kit | Kurtarma kiti | Printed tenant recovery key held by the owner |
 | Audit log | Protokoll | Audit log | Denetim kaydı | Immutable record of sensitive actions |
 | Entitlement | Modulfreischaltung | Module access | Modül yetkisi | Which modules a tenant has |
 | Permission | Berechtigung | Permission | Yetki | `module.resource.action` |

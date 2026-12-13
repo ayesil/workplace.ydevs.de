@@ -35,9 +35,9 @@
 - OCR for scanned PDFs and images, XLSX/PPTX text extraction, DOCX/Office preview rendering (needs LibreOffice/Tesseract) → Step 13
 - Real malware scanning (ClamAV) → Step 13 (Step 06 uses the `NullScanner` + strict allowlist from Step 04)
 - Real-time co-editing of wiki pages → Step 13 (Step 06 uses optimistic locking + conflict dialog)
-- Customer-facing knowledge base in the portal → Step 15
-- Automation rules on document events → Step 25
-- Microsoft 365 / Google Drive file pickers and sync → Step 26
+- Customer-facing knowledge base in the portal → Step 17
+- Automation rules on document events → Step 27
+- Microsoft 365 / Google Drive file pickers and sync → Step 28
 
 ## Deliverables
 

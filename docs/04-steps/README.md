@@ -1,6 +1,6 @@
 # Delivery Steps — how we move forward
 
-> Workplace is built in **28 sequential steps**. Each step has a large checklist. A step is finished only when its checklist **and** the cumulative [master check](./master-check.md) pass. Only then does the next step start (golden rule G1).
+> Workplace is built in **30 sequential steps**. Each step has a large checklist. A step is finished only when its checklist **and** the cumulative [master check](./master-check.md) pass. Only then does the next step start (golden rule G1).
 
 ---
 
@@ -73,19 +73,21 @@ flowchart LR
 | **C. Collaboration** | [11](./step-11-messaging.md) | Messaging & channels | DMs, groups, channels, threads, reactions, attachments (polling real-time) |
 | | [12](./step-12-work-calendar-surveys.md) | Tasks, projects, calendar & surveys | Tasks/boards, company calendar, polls & anonymous pulse surveys, meeting notes → tasks |
 | **D. Scale-up** | [13](./step-13-infrastructure-upgrade.md) | Infrastructure upgrade (VPS) | Redis, workers, Mercure real-time, S3, ClamAV, streaming AI, zero-downtime migration |
-| **E. Service** | [14](./step-14-service-desk.md) | Service desk | Tickets, queues, workflows, SLAs, macros, AI ticket co-pilot |
-| | [15](./step-15-customer-portal.md) | Customer portal | External customers, portal, email-to-ticket, CSAT, knowledge base for customers |
-| **F. Time & place** | [16](./step-16-time-tracking.md) | Time tracking | Arbeitszeit, project/ticket booking, approval engine, ArbZG rules, offline PWA clock-in |
-| | [17](./step-17-absence-attendance.md) | Absence & attendance | Leave, sickness flag, holidays per Bundesland, team calendar, attendance status |
-| | [18](./step-18-workplace-resources.md) | Workplace resources | Floor plans, desk/room/parking booking, visitors, equipment lending |
-| | [19](./step-19-shifts-kiosk.md) | Shift planning & kiosk mode | Shift plans, swaps, terminal mode with badge + PIN |
-| **G. People** | [20](./step-20-people-hr.md) | People & HR core | HR records, contracts, onboarding/offboarding journeys, qualification matrix |
-| | [21](./step-21-careers.md) | Careers & recruitment | Career site, job postings, applications, pipeline, internal job market |
-| | [22](./step-22-voice.md) | Voice: whistleblowing, ideas, kudos | HinSchG channel, ideas management, recognition |
-| **H. Business** | [23](./step-23-finance-invoicing.md) | Finance: offers & invoices | Customers, offers, invoices, XRechnung/ZUGFeRD, time-to-invoice |
-| | [24](./step-24-expenses-travel.md) | Expenses & travel | Expense claims, receipt OCR, Reisekosten rules |
-| | [25](./step-25-reporting-automation.md) | Reporting & automation | Reports, KPI dashboards, no-code automations, forms builder |
-| **I. Ecosystem** | [26](./step-26-integrations-api-sso.md) | Integrations, API & SSO | Public API, webhooks, OIDC/SAML SSO, SCIM, M365/Google, DATEV, passkeys |
-| | [27](./step-27-saas-enterprise.md) | SaaS & enterprise readiness | Self-service signup, billing, branding, custom domains, template gallery, trust centre, pen test |
+| **E. Identity & secrets** | [14](./step-14-identity-provider-sso.md) | Workplace SSO: identity provider & app launcher | OIDC/SAML login for company apps (e.g. WordPress), connected-apps admin, App Launcher |
+| | [15](./step-15-password-vault.md) | Team password vault (zero-knowledge) | End-to-end encrypted credentials shared by group, recovery kit, metadata audit |
+| **F. Service** | [16](./step-16-service-desk.md) | Service desk | Tickets, queues, workflows, SLAs, macros, AI ticket co-pilot |
+| | [17](./step-17-customer-portal.md) | Customer portal | External customers, portal, email-to-ticket, CSAT, knowledge base for customers |
+| **G. Time & place** | [18](./step-18-time-tracking.md) | Time tracking | Arbeitszeit, project/ticket booking, approval engine, ArbZG rules, offline PWA clock-in |
+| | [19](./step-19-absence-attendance.md) | Absence & attendance | Leave, sickness flag, holidays per Bundesland, team calendar, attendance status |
+| | [20](./step-20-workplace-resources.md) | Workplace resources | Floor plans, desk/room/parking booking, visitors, equipment lending |
+| | [21](./step-21-shifts-kiosk.md) | Shift planning & kiosk mode | Shift plans, swaps, terminal mode with badge + PIN |
+| **H. People** | [22](./step-22-people-hr.md) | People & HR core | HR records, contracts, onboarding/offboarding journeys, qualification matrix |
+| | [23](./step-23-careers.md) | Careers & recruitment | Career site, job postings, applications, pipeline, internal job market |
+| | [24](./step-24-voice.md) | Voice: whistleblowing, ideas, kudos | HinSchG channel, ideas management, recognition |
+| **I. Business** | [25](./step-25-finance-invoicing.md) | Finance: offers & invoices | Customers, offers, invoices, XRechnung/ZUGFeRD, time-to-invoice |
+| | [26](./step-26-expenses-travel.md) | Expenses & travel | Expense claims, receipt OCR, Reisekosten rules |
+| | [27](./step-27-reporting-automation.md) | Reporting & automation | Reports, KPI dashboards, no-code automations, forms builder |
+| **J. Ecosystem** | [28](./step-28-integrations-api-sso.md) | Integrations, API & SSO | Public API, webhooks, OIDC/SAML SSO, SCIM, M365/Google, DATEV, passkeys |
+| | [29](./step-29-saas-enterprise.md) | SaaS & enterprise readiness | Self-service signup, billing, branding, custom domains, template gallery, trust centre, pen test |
 
 > Reordering steps is allowed only through a recorded product-owner decision in [PROGRESS.md](./PROGRESS.md) (decision log). Step 13 may be pulled forward if a migration trigger from [ADR-0002](../02-architecture/adr/0002-hosting-allinkl-first.md) fires.

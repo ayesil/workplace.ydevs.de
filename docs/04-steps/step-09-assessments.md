@@ -27,12 +27,12 @@
 
 **Out of scope (deferred)**
 
-- Free-text / short-answer questions with manual grading → TODO(decision), earliest Step 25 (forms) or a later Assessment iteration
+- Free-text / short-answer questions with manual grading → TODO(decision), earliest Step 27 (forms) or a later Assessment iteration
 - AI grading or AI evaluation of learning outcomes — not planned (EU AI Act classification required first, [spec §3.7](../00-product/WORKPLACE_PRODUCT_SPEC.md#37-exams-quizzes-and-assessments))
 - Proctoring, webcam, microphone, screen or tab-switch tracking — never (G17)
-- Offline exams on kiosk terminals → Step 19
-- Exams for external customers → Step 15
-- QTI import/export → TODO(decision), not before Step 26
+- Offline exams on kiosk terminals → Step 21
+- Exams for external customers → Step 17
+- QTI import/export → TODO(decision), not before Step 28
 
 ## Deliverables
 

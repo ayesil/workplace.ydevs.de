@@ -31,9 +31,9 @@
 - Mercure real-time (server push) → Step 13 (only the adapter changes)
 - Attachment malware scanning with ClamAV → Step 13
 - Audio/video calls, screen sharing and voice messages → backlog (not planned)
-- Message-based automations ("when a message in #x contains…") → Step 25
-- External guests / customers in channels → not planned (customers use the portal in Step 15)
-- Microsoft Teams / Slack bridges → Step 26
+- Message-based automations ("when a message in #x contains…") → Step 27
+- External guests / customers in channels → not planned (customers use the portal in Step 17)
+- Microsoft Teams / Slack bridges → Step 28
 - AI summaries of channels → backlog (needs a separate privacy review; see open questions)
 
 ## Deliverables

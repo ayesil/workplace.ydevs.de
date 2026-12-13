@@ -29,4 +29,4 @@ We build a **modular monolith**. Each module in `src/<Module>` has Domain/Applic
 
 ## Verification
 
-Deptrac runs in CI with zero violations. Review at Step 13 (VPS migration) and Step 27.
+Deptrac runs in CI with zero violations. Review at Step 13 (VPS migration) and Step 29.
