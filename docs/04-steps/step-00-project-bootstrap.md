@@ -123,7 +123,7 @@
 - [ ] S00-D01 ADR-0002 verification results and ADR-0003 pinned versions filled in. _Status: Partly: ADR-0003 versions pinned; ADR-0002 has open verification items (see S00-O05)._
 - [x] S00-D02 `docs/02-architecture/runbook.md` started: how to deploy, roll back, read logs and run cron manually.
 - [ ] S00-D03 `CHANGELOG.md` initialised (Conventional Commits generator configured). _Status: Partly: `CHANGELOG.md` exists; a generator is not configured yet._
-- [ ] S00-D04 [PROGRESS.md](./PROGRESS.md) updated. _Status: Updated: status "in progress", gate not passed._
+- [x] S00-D04 [PROGRESS.md](./PROGRESS.md) updated. _Done: current checklist count, CI evidence and external hosting blockers are recorded._
 
 ---
 

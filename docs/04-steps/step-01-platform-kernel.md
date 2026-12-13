@@ -75,7 +75,7 @@
 - [ ] S01-B16 `GET /api/v1/me/sessions` lists own sessions (current one marked); `DELETE /api/v1/me/sessions/{id}` and "sign out all other sessions" revoke immediately (next request returns 401).
 - [ ] S01-B17 Password reset: `POST /api/v1/auth/password/forgot` always returns 202; token is random (≥ 256 bit), stored hashed, single-use, expires after 30 minutes; `POST /api/v1/auth/password/reset` revokes all other sessions and writes an audit event.
 - [ ] S01-B18 Password policy: minimum 12 characters, maximum 128, no composition rules, optional HIBP k-anonymity check per tenant setting with a graceful fallback when the API is unreachable.
-- [ ] S01-B19 TOTP MFA enrolment: `POST /api/v1/me/mfa/totp` returns a provisioning URI + QR (secret encrypted at rest with sodium, key from the secrets vault); `POST /api/v1/me/mfa/totp/confirm` activates only after a valid code.
+- [ ] S01-B19 TOTP MFA enrolment: `POST /api/v1/me/mfa/totp` returns a provisioning URI + QR (secret encrypted at rest with sodium, key from the environment secret source defined in ADR-0002); `POST /api/v1/me/mfa/totp/confirm` activates only after a valid code.
 - [ ] S01-B20 MFA challenge on login: `POST /api/v1/auth/mfa/verify` accepts TOTP (±1 time step, replay of the same code rejected) or a recovery code; 10 single-use recovery codes, stored hashed, regenerable with re-authentication.
 - [ ] S01-B21 Tenant policy "MFA required for admin roles": a member with an admin permission and no MFA gets a restricted session that can only enrol MFA or log out.
 - [ ] S01-B22 Re-authentication (`POST /api/v1/auth/reauthenticate`, valid for 10 minutes) is required for disabling MFA, regenerating recovery codes, changing the password and changing security policy.
