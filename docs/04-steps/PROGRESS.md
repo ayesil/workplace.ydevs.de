@@ -6,7 +6,7 @@
 
 ## Current step
 
-**Step 00 — Project bootstrap & quality toolchain** · Status: 🟡 In progress (50 / 70 checklist items checked; latest main CI failed schema validation and gitleaks; hosting verification remains open) · [interim report](./gate-reports/step-00.md)
+**Step 00 — Project bootstrap & quality toolchain** · Status: 🟡 In progress (50 / 70 checklist items checked; schema validation failure diagnosed and CI adjusted; the prior gitleaks job failure still needs an authenticated GitHub log review; hosting verification remains open) · [interim report](./gate-reports/step-00.md)
 
 ## Steps
 

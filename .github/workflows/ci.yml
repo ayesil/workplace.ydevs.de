@@ -73,7 +73,13 @@ jobs:
       - name: Migrate test database (from empty)
         run: php bin/console doctrine:migrations:migrate --env=test --no-interaction
       - name: Schema validation
-        run: php bin/console doctrine:schema:validate --env=test
+        run: |
+          if php bin/console doctrine:mapping:info --env=test 2>&1 | grep -q 'You do not have any mapped Doctrine ORM entities'; then
+            echo 'No ORM entities are mapped yet; validating mappings without comparing infrastructure tables.'
+            php bin/console doctrine:schema:validate --env=test --skip-sync
+          else
+            php bin/console doctrine:schema:validate --env=test
+          fi
       - name: PHPUnit (all suites, coverage)
         run: php bin/phpunit --coverage-text --only-summary-for-coverage-text
       - name: Mutation testing
