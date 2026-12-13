@@ -6,7 +6,7 @@
 
 ## Current step
 
-**Step 00 — Project bootstrap & quality toolchain** · Status: 🟡 In progress (61 / 70 checklist items checked; all five GitHub CI jobs pass on `80f9c3b`; staging runs release 6 from runtime commit `cf9c5a1` with valid Let's Encrypt TLS, active Basic Auth, SPA, health endpoints, a verified rollback and minutely KAS cron. GitHub labels and `main` protection are configured. Staging and live environments have their `APP_URL` variables; deploy credentials, `DEPLOY_ENABLED`, pipeline verification and monitoring remain open) · [gate report](./gate-reports/step-00.md)
+**Step 00 — Project bootstrap & quality toolchain** · Status: 🟡 In progress (63 / 70 checklist items checked; all five GitHub CI jobs pass on `622fd0b`, and temporary PR #3 proved each gate fails under a deliberate synthetic fault. Staging runs release 6 from runtime commit `cf9c5a1` with valid Let's Encrypt TLS, active Basic Auth, SPA, health endpoints, a verified rollback and minutely KAS cron. GitHub labels and `main` protection are configured. Staging and live environments have their `APP_URL` variables; deploy credentials, `DEPLOY_ENABLED`, pipeline verification, remaining All-Inkl limits and monitoring remain open) · [gate report](./gate-reports/step-00.md)
 
 ## Steps
 
