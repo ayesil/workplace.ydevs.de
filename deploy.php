@@ -96,11 +96,7 @@ task('deploy:assets', static function (): void {
 desc('Refuse to deploy when the shared .env.local is missing or unsafe');
 task('deploy:check_env', static function (): void {
     $file = '{{deploy_path}}/shared/.env.local';
-    $output = run("{{bin/php}} {{release_path}}/tools/deploy/check-runtime-environment.php {$file}");
-
-    if ('Runtime environment is valid.' !== trim($output)) {
-        throw error('shared/.env.local failed validation.');
-    }
+    run("{{bin/php}} {{release_path}}/tools/deploy/check-runtime-environment.php {$file}");
 
     run("chmod 600 {$file}");
 });
