@@ -39,7 +39,7 @@ The project owner already has All-Inkl hosting and wants to start there with **M
 - [x] The document root can point to `current/public` (symlink) for atomic deploys. The owner set the live root to `/live/current/public`; the `current` directory is empty and must be replaced with a Deployer symlink during the first release.
 - [x] PHP CLI extensions: `intl`, `pdo_mysql`, `sodium`, `gd`, `imagick`, `zip`, `opcache`, `mbstring` are loaded. `gd` is available; Imagick emits an ImageMagick version mismatch warning during CLI startup.
 - [ ] Output buffering and proxy behaviour: SSE/streaming possible? (yes/no)
-- [ ] Let's Encrypt TLS for `workplace.ydevs.de` and `staging.workplace.ydevs.de`. The owner reports SSL active for `workplace.ydevs.de`; staging remains to be configured and verified.
+- [ ] Let's Encrypt TLS for `workplace.ydevs.de` and `staging.workplace.ydevs.de`. Staging's Let's Encrypt certificate was verified on 2026-12-13; the owner reports SSL active for the live domain, which was not independently checked.
 - [ ] SMTP limits (mails per hour) recorded. Notification digests respect them.
 
 Runtime secrets use the ignored `shared/.env.local` file with mode 600. The Symfony secrets vault is not used for All-Inkl deployment; see decision 2 above.
