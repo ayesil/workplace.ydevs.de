@@ -81,8 +81,8 @@
 ### S — Security & privacy
 
 - [x] S00-S01 `.gitignore` covers `.env.local`, `.env.*.local`, `.env.deploy.local`, `server.local.md`, `var/`, `vendor/`, `node_modules/`, `public/app/`, storage and IDE files.
-- [ ] S00-S02 `.env` contains only non-secret defaults. Symfony secrets vault is set up for staging and prod. _Status: Partly: `.env` holds only defaults (verified by gitleaks). Remote secrets live in `shared/.env.local` (mode 600, checked by `deploy:check_env`); the Symfony vault is not used. Decide: keep `.env.local` (ADR note) or add the vault._
-- [ ] S00-S03 gitleaks runs in CI on every branch push and pull request (full history). _Status: Configured in `ci.yml`; a local gitleaks scan of the full history found no leaks. Verify the GitHub job on this branch._
+- [x] S00-S02 `.env` contains only non-secret defaults. Runtime secrets use ignored `.env.local` files in DDEV and `shared/.env.local` (mode 600, outside the document root) on All-Inkl; GitHub Environment secrets hold deployment credentials. The Symfony secrets vault is not used (ADR-0002). _Done: `deploy:check_env` validates required keys and file permissions._
+- [x] S00-S03 gitleaks runs in CI on every branch push and pull request (full history). _Done: `Secret scan (gitleaks)` passed on branch `chatgpt-codex` at `815b59f`._
 - [x] S00-S04 Dependabot or Renovate configured for Composer, npm and GitHub Actions (weekly, grouped).
 - [x] S00-S05 `composer audit` and `npm audit` are in CI.
 - [ ] S00-S06 Staging is protected with HTTP basic auth or an IP allowlist until Step 10, and `robots.txt` contains `Disallow: /`. _Status: Partly: `robots.txt` disallows all. Basic auth/IP allowlist for staging is open (KAS directory protection)._
@@ -98,7 +98,7 @@
 - [x] S00-T07 ESLint (typescript-eslint strict-type-checked, react-hooks, jsx-a11y, boundaries, import order) + Prettier, both clean. _Done: Done with **Oxlint** (type-aware, react, jsx-a11y, import, vitest) instead of ESLint, see ADR-0003 amendments._
 - [x] S00-T08 Playwright with Chromium, WebKit and a mobile project + axe. A smoke test (`@step-00`) checks the placeholder page and `/health`. _Done: 15 tests pass (3 projects)._
 - [x] S00-T09 `size-limit` configured with the budgets from [frontend rules §5](../01-rules/03-frontend-rules.md#5-performance-budgets). _Done: 121 kB of 200 kB._
-- [ ] S00-T10 Translation check script (de = en keys, no unused keys) in CI. _Status: Partly: de = en key parity is enforced. Unused-key detection is open._
+- [ ] S00-T10 Translation check script (de = en keys, no unused keys) in CI. _Status: Implemented locally: checks locale parity, missing keys and unused static keys, including template-literal keys. Frontend QA passed locally; confirm this version in GitHub CI._
 - [ ] S00-T11 Factories/fixtures framework installed (Foundry) with a `TenantA/TenantB` placeholder plan documented. _Status: Partly: Foundry is installed. The TenantA/TenantB plan is written in Step 01 together with the first tenant entities._
 - [x] S00-T12 Pre-commit hooks (CaptainHook or Husky + lint-staged) run fast checks: CS-Fixer, ESLint and Prettier on staged files. _Done: CaptainHook installed: commit-msg (Conventional Commits) and pre-commit (CS-Fixer, Oxlint, Prettier)._
 

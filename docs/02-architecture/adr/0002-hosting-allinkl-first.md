@@ -19,8 +19,9 @@ The project owner already has All-Inkl hosting and wants to start there with **M
    - Cache, locks and rate limiter: filesystem/PDO adapters.
    - Search: MySQL FULLTEXT. Vectors: MySQL table + PHP similarity, prefiltered by tenant and permissions.
    - External (customer) uploads stay disabled until a malware scanner exists.
-2. **Phase 2 (Step 13): migrate to a German VPS** with Redis, workers, Mercure, S3-compatible storage and ClamAV. Only adapters change; no domain code changes.
-3. **Migration triggers.** Pull Step 13 earlier if any of these occur: queue lag > 2 min at p95, messaging needs real-time, hosting CPU/time limits are hit, an external upload is needed, or a pilot customer requires it.
+2. **Secrets.** Use ignored `.env.local` files as the runtime secret source: a local file for DDEV and `<base>/<stage>/shared/.env.local` (mode 600, outside the document root) on All-Inkl. GitHub Environment secrets hold deployment credentials only. Do not enable the Symfony secrets vault for these environments; it adds a second secret mechanism without improving protection when the host still needs the decryption key. Feature-specific encryption keys remain environment secrets, with rotation documented by the feature that introduces them. Revisit this decision if hosting moves to a managed secret store.
+3. **Phase 2 (Step 13): migrate to a German VPS** with Redis, workers, Mercure, S3-compatible storage and ClamAV. Only adapters change; no domain code changes.
+4. **Migration triggers.** Pull Step 13 earlier if any of these occur: queue lag > 2 min at p95, messaging needs real-time, hosting CPU/time limits are hit, an external upload is needed, or a pilot customer requires it.
 
 ## Verification checklist (Step 00)
 
@@ -41,6 +42,8 @@ The project owner already has All-Inkl hosting and wants to start there with **M
 - [ ] Output buffering and proxy behaviour: SSE/streaming possible? (yes/no)
 - [ ] Let's Encrypt TLS for `workplace.ydevs.de` and `staging.workplace.ydevs.de`.
 - [ ] SMTP limits (mails per hour) recorded. Notification digests respect them.
+
+Runtime secrets use the ignored `shared/.env.local` file with mode 600. The Symfony secrets vault is not used for All-Inkl deployment; see decision 2 above.
 
 ## Consequences
 

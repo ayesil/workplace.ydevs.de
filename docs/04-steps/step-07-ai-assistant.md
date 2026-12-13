@@ -63,7 +63,7 @@
 ### B — Backend
 
 - [ ] S07-B01 Ports in `AI/Application/Port`: `LanguageModel` (`complete()`, `stream()`), `EmbeddingModel` (`embed()` batch), `Reranker` (optional), `ModerationModel` (optional); no vendor SDK is imported outside `AI/Infrastructure/Provider` (Deptrac rule).
-- [ ] S07-B02 Provider adapters: production provider (chosen in S07-A01), `MockLanguageModel` (deterministic) and `RecordedLanguageModel` (cassette replay) for CI; per-tenant provider/model policy in `AiProviderConfiguration` with API keys in the secrets vault, never in the DB in plain text.
+- [ ] S07-B02 Provider adapters: production provider (chosen in S07-A01), `MockLanguageModel` (deterministic) and `RecordedLanguageModel` (cassette replay) for CI; per-tenant provider/model policy in `AiProviderConfiguration` with API keys in the environment secret source, never in the DB in plain text.
 - [ ] S07-B03 `AiGateway` applies to every call: entitlement check, skill permission check, budget check, timeout (15 s chat, 60 s jobs), retry with jitter (max 2), metering, safe audit metadata, and maps provider errors to a typed `AiUnavailable` result.
 - [ ] S07-B04 Skills registry: each skill declares ID, version, prompt template path (`src/<Module>/Infrastructure/Ai/Prompts/<skill>/vN.md`), input/output JSON schema, permission, cost class, risk class and allowed tools; startup validation fails on a missing eval set.
 - [ ] S07-B05 Structured outputs are validated against the skill schema; invalid output is retried once and then returns a graceful error (never raw model text).
@@ -147,7 +147,7 @@
 
 ### O — Ops & DevOps
 
-- [ ] S07-O01 Provider credentials per environment (local mock, CI recorded, staging and production keys separate) stored in the secrets vault; production keys never used locally.
+- [ ] S07-O01 Provider credentials per environment (local mock, CI recorded, staging and production keys separate) stored in the environment secret source; production keys never used locally.
 - [ ] S07-O02 ADR-0002 streaming check result applied: `AI_STREAMING_ENABLED` set per environment and documented.
 - [ ] S07-O03 Indexing backlog and embedding job lag visible in `/health/ready` metrics; alert when lag exceeds 10 minutes on staging.
 - [ ] S07-O04 Nightly metrics log includes AI calls, errors, latency p95 and cost per tenant (aggregated, no content).

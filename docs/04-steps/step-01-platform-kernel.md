@@ -140,7 +140,7 @@
 
 ### O — Ops & DevOps
 
-- [ ] S01-O01 Secrets added to the vault for staging and prod: TOTP encryption key, app secret, mailer DSN; documented key rotation procedure for the TOTP key (re-encryption command).
+- [ ] S01-O01 TOTP encryption key, app secret and mailer DSN are supplied through the environment secret source defined in ADR-0002; document and test TOTP key rotation with the re-encryption command.
 - [ ] S01-O02 `app:cron:tick` runs the outbox relay and the cleanup jobs; queue lag and outbox backlog visible in `/health/ready`.
 - [ ] S01-O03 Seed command creates the demo tenant "Muster Maschinenbau GmbH" with synthetic users per role template; idempotent; never runs in production.
 - [ ] S01-O04 Password reset and break-glass emails delivered on staging via SMTP (Mailpit locally); SMTP hourly limit from ADR-0002 respected.

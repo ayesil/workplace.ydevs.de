@@ -1,21 +1,18 @@
-// Fails when de and en translation files differ in keys (golden rule G43).
+// Checks translation parity, missing keys and unused static translation keys.
 import { readFileSync, readdirSync, statSync } from 'node:fs';
-import { join, relative } from 'node:path';
+import { basename, join, relative } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const root = new URL('../src', import.meta.url).pathname;
+const root = fileURLToPath(new URL('../src', import.meta.url));
 
-function findI18nDirs(dir: string): string[] {
-  const result: string[] = [];
-  for (const entry of readdirSync(dir)) {
+function findFiles(dir: string, predicate: (path: string) => boolean): string[] {
+  return readdirSync(dir).flatMap((entry) => {
     const path = join(dir, entry);
     if (statSync(path).isDirectory()) {
-      if (entry === 'i18n') {
-        result.push(path);
-      }
-      result.push(...findI18nDirs(path));
+      return findFiles(path, predicate);
     }
-  }
-  return result;
+    return predicate(path) ? [path] : [];
+  });
 }
 
 function flatten(value: unknown, prefix = ''): string[] {
@@ -30,19 +27,150 @@ function keys(file: string): Set<string> {
   return new Set(flatten(parsed));
 }
 
+function namespaceForResource(path: string): string {
+  const parts = relative(root, path).split('/');
+  const first = parts[0];
+  const second = parts[1];
+  if (first === undefined || second === undefined) {
+    throw new Error(`Invalid translation path: ${relative(root, path)}`);
+  }
+  return first === 'lib' ? 'translation' : second === 'i18n' ? basename(first) : basename(second);
+}
+
+const resources = new Map<string, Set<string>>();
+for (const file of findFiles(root, (path) => /\/i18n\/(de|en)\.json$/.test(path))) {
+  const namespace = namespaceForResource(file);
+  const locale = basename(file, '.json');
+  const existing = resources.get(`${namespace}:${locale}`);
+  const current = keys(file);
+  if (existing) {
+    for (const key of current) {
+      existing.add(key);
+    }
+  } else {
+    resources.set(`${namespace}:${locale}`, current);
+  }
+}
+
+const namespaces = new Set<string>();
+for (const resource of resources.keys()) {
+  namespaces.add(resource.slice(0, resource.indexOf(':')));
+}
+
 let errors = 0;
-for (const dir of findI18nDirs(root)) {
-  const de = keys(join(dir, 'de.json'));
-  const en = keys(join(dir, 'en.json'));
+for (const namespace of namespaces) {
+  const de = resources.get(`${namespace}:de`) ?? new Set<string>();
+  const en = resources.get(`${namespace}:en`) ?? new Set<string>();
   for (const key of de) {
     if (!en.has(key)) {
-      process.stderr.write(`${relative(root, dir)}: missing in en: ${key}\n`);
+      process.stderr.write(`${namespace}: missing in en: ${key}\n`);
       errors++;
     }
   }
   for (const key of en) {
     if (!de.has(key)) {
-      process.stderr.write(`${relative(root, dir)}: missing in de: ${key}\n`);
+      process.stderr.write(`${namespace}: missing in de: ${key}\n`);
+      errors++;
+    }
+  }
+}
+
+function escapeRegex(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function keyPattern(value: string): RegExp {
+  const pattern = value
+    .split(/\$\{[^}]+\}/g)
+    .map(escapeRegex)
+    .join('.*');
+  return new RegExp(`^${pattern}$`);
+}
+
+const used = new Map<string, Set<string>>();
+for (const namespace of namespaces) {
+  used.set(namespace, new Set());
+}
+
+const sourceFiles = findFiles(
+  root,
+  (path) => /\.(ts|tsx)$/.test(path) && !/\.(test|stories)\.(ts|tsx)$/.test(path),
+);
+for (const path of sourceFiles) {
+  const source = readFileSync(path, 'utf8');
+  const translationHooks = [...source.matchAll(/\buseTranslation\s*\(([^)]*)\)/g)];
+  const candidateNamespaces = new Set<string>();
+  for (const [, argument] of translationHooks) {
+    const namespace = argument?.trim() ?? '';
+    if (namespace === '') {
+      candidateNamespaces.add('translation');
+    } else if (/^(['"])[^'"]+\1$/.test(namespace)) {
+      candidateNamespaces.add(namespace.slice(1, -1));
+    } else {
+      process.stderr.write(
+        `${relative(root, path)}: useTranslation namespace must be a string literal.\n`,
+      );
+      errors++;
+    }
+  }
+  if (candidateNamespaces.size === 0) {
+    candidateNamespaces.add('translation');
+  }
+  if (candidateNamespaces.size > 1) {
+    process.stderr.write(
+      `${relative(root, path)}: use one translation namespace per source file.\n`,
+    );
+    errors++;
+  }
+
+  const translationCalls = [...source.matchAll(/\bt\s*\(\s*(['"`])((?:\\.|[\s\S])*?)\1\s*[,)]/g)];
+  const allTranslationCalls = [...source.matchAll(/\bt\s*\(/g)];
+  if (translationCalls.length !== allTranslationCalls.length) {
+    process.stderr.write(
+      `${relative(root, path)}: translation keys must be string or template literals.\n`,
+    );
+    errors++;
+  }
+
+  for (const [, , value] of translationCalls) {
+    if (value === undefined) {
+      errors++;
+      continue;
+    }
+    const pattern = keyPattern(value);
+    let matched = false;
+    for (const namespace of candidateNamespaces) {
+      const known = resources.get(`${namespace}:de`);
+      if (!known) {
+        process.stderr.write(
+          `${relative(root, path)}: unknown translation namespace: ${namespace}.\n`,
+        );
+        errors++;
+        continue;
+      }
+      const matches = [...known].filter((key) => pattern.test(key));
+      if (matches.length === 0) {
+        process.stderr.write(
+          `${relative(root, path)}: missing ${namespace} translation for ${value}.\n`,
+        );
+        errors++;
+        continue;
+      }
+      matched = true;
+      for (const key of matches) {
+        used.get(namespace)?.add(key);
+      }
+    }
+    if (!matched) {
+      errors++;
+    }
+  }
+}
+
+for (const namespace of namespaces) {
+  for (const key of resources.get(`${namespace}:de`) ?? []) {
+    if (!used.get(namespace)?.has(key)) {
+      process.stderr.write(`${namespace}: unused translation key: ${key}\n`);
       errors++;
     }
   }
@@ -52,4 +180,4 @@ if (errors > 0) {
   process.stderr.write(`i18n check failed: ${String(errors)} problem(s).\n`);
   process.exit(1);
 }
-process.stdout.write('i18n check passed: de and en have identical keys.\n');
+process.stdout.write('i18n check passed: locales match and all translation keys are used.\n');
