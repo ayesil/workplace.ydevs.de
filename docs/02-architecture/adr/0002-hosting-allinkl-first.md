@@ -36,7 +36,7 @@ The project owner already has All-Inkl hosting and wants to start there with **M
 - [x] Disk quota: the owner reported 25.894 / 50.000 GB used on 2026-12-13 (24.106 GB free). Keep ≥ 5 GB headroom and monitor disk usage.
 - [x] Deployment pattern: **Deployer 8 + GitHub Actions**, proven on the sibling project "ayesil ID" on the same All-Inkl setup. Workplace copies it ([architecture-overview §7](../architecture-overview.md#7-deployment-phase-1)).
 - [ ] `max_execution_time`, `memory_limit`, `upload_max_filesize` and `post_max_size` values recorded. CLI reports `0`, `512M`, `512M` and `512M`; the KAS/PHP-FPM values remain unverified.
-- [ ] The document root can point to `current/public` (symlink) for atomic deploys. KAS currently reports `/live/public`; change it to `/live/current/public` before deploying with Deployer.
+- [x] The document root can point to `current/public` (symlink) for atomic deploys. The owner set the live root to `/live/current/public`; the `current` directory is empty and must be replaced with a Deployer symlink during the first release.
 - [x] PHP CLI extensions: `intl`, `pdo_mysql`, `sodium`, `gd`, `imagick`, `zip`, `opcache`, `mbstring` are loaded. `gd` is available; Imagick emits an ImageMagick version mismatch warning during CLI startup.
 - [ ] Output buffering and proxy behaviour: SSE/streaming possible? (yes/no)
 - [ ] Let's Encrypt TLS for `workplace.ydevs.de` and `staging.workplace.ydevs.de`. The owner reports SSL active for `workplace.ydevs.de`; staging remains to be configured and verified.

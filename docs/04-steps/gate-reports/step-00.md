@@ -1,13 +1,13 @@
 # Gate Report — Step 00: Project bootstrap & quality toolchain
 
 - **Date:** 2026-12-13 (interim report, reconciled during review)
-- **Reviewed CI commit:** `4fa9390` (`chatgpt-codex`)
+- **Reviewed CI commit:** `943a7a7` (`chatgpt-codex`)
 - **Tag:** not yet (`step-00-done` after the remaining items)
-- **Result:** ☐ PASSED ☒ NOT YET: local checks and all five GitHub CI jobs pass on `4fa9390`; GitHub repository settings and server items remain open.
+- **Result:** ☐ PASSED ☒ NOT YET: local checks and all five GitHub CI jobs pass on `943a7a7`; GitHub repository settings and release preparation remain open.
 
 ## 1. Summary
 
-The local platform works end to end. Symfony 8.2.1 on PHP 8.5 and MariaDB 10.11 serves a JSON API (health, Problem Details, security headers, request IDs, PII-safe logs) and the built React 19 / TypeScript 7 SPA. A cron tick runs the scheduler and the queue. GitHub Actions run `49147434014` passed all five jobs on `4fa9390`: backend QA, backend tests (25 tests, 95 assertions), frontend, gitleaks and E2E/accessibility. The earlier PHPUnit error was caused by `tests/Application` existing locally as an empty directory, which Git does not track. A tracked `tests/Application/README.md` preserves the suite path in clean checkouts. The earlier schema failure was reproduced: there are no mapped ORM entities yet, while the Doctrine Messenger migration creates an infrastructure table, so full schema synchronization reports a mismatch. CI validates mappings and skips only that synchronization comparison while no ORM entities exist; it performs full validation as soon as a mapped entity is added. CI runs on every branch push and pull request. Staging and branch-protection settings remain unverified.
+The local platform works end to end. Symfony 8.2.1 on PHP 8.5 and MariaDB 10.11 serves a JSON API (health, Problem Details, security headers, request IDs, PII-safe logs) and the built React 19 / TypeScript 7 SPA. A cron tick runs the scheduler and the queue. GitHub Actions run `49149738195` passed all five jobs on `943a7a7`: backend QA, backend tests (25 tests, 95 assertions), frontend, gitleaks and E2E/accessibility. The earlier PHPUnit error was caused by `tests/Application` existing locally as an empty directory, which Git does not track. A tracked `tests/Application/README.md` preserves the suite path in clean checkouts. The earlier schema failure was reproduced: there are no mapped ORM entities yet, while the Doctrine Messenger migration creates an infrastructure table, so full schema synchronization reports a mismatch. CI validates mappings and skips only that synchronization comparison while no ORM entities exist; it performs full validation as soon as a mapped entity is added. CI runs on every branch push and pull request. SSH access, PHP CLI, Composer and CLI extensions were verified on All-Inkl. The owner says the product is not live and has not configured staging; no deployment was run. GitHub branch protection and staging remain open.
 
 Deviations from the plan: Oxlint instead of ESLint (TypeScript 7), CSP without nonce (no inline scripts), and environment files instead of the Symfony secrets vault (accepted in ADR-0002). Storybook was added after the original interim report.
 
@@ -23,7 +23,7 @@ Deviations from the plan: Oxlint instead of ESLint (TypeScript 7), CSP without n
 | Composer validate + audit | `composer validate --strict`, `composer audit --locked` | ✅ (fixed advisory PKSA-s9y9-sdrj-61sj: `colinodell/json5` 3.0.0 → 3.1.1) |
 | Backend static | `composer qa`: CS-Fixer, Rector, lint:container, lint:yaml, PHPStan **max**, Deptrac, OpenAPI drift | ✅ 0 errors, 0 violations |
 | Schema | `doctrine:mapping:info` conditional + `doctrine:schema:validate --skip-sync --env=test` when no mapped entities exist | ✅ mapping validation passes; synchronization is intentionally deferred until entity mappings exist |
-| Backend tests | Exact CI PHPUnit command (`--coverage-text --only-summary-for-coverage-text`) | ✅ GitHub run `49147434014`: 25 tests, 95 assertions |
+| Backend tests | Exact CI PHPUnit command (`--coverage-text --only-summary-for-coverage-text`) | ✅ GitHub run `49149738195`: 25 tests, 95 assertions |
 | Regression group | `bin/phpunit --group regression` | ✅ |
 | Mutation | `infection` | ✅ runs; 82 mutants, 57 killed (threshold starts in Step 01) |
 | npm audit | `npm audit --audit-level=high` | ✅ |
@@ -31,19 +31,19 @@ Deviations from the plan: Oxlint instead of ESLint (TypeScript 7), CSP without n
 | API types drift | `npm run api:generate` + `git diff` | ✅ |
 | Frontend tests | `npm run test:coverage` | ✅ 7 tests, 96 % lines |
 | Build + size | `npm run build`, `npm run size` | ✅ 121 kB of 200 kB (gzip) |
-| E2E + axe | Playwright, Chromium + WebKit + mobile | ✅ GitHub run `49147434014` |
+| E2E + axe | Playwright, Chromium + WebKit + mobile | ✅ GitHub run `49149738195` |
 | Prod boot | `APP_ENV=prod cache:clear`, `about` | ✅ |
 | Cron + heartbeat | `app:cron:tick`, then `/health/ready` | ✅ database, storage, heartbeat true |
-| Secrets | full-history gitleaks scan | ✅ local scan found no leaks; GitHub `Secret scan (gitleaks)` passed in run `49147434014` |
+| Secrets | full-history gitleaks scan | ✅ local scan found no leaks; GitHub `Secret scan (gitleaks)` passed in run `49149738195` |
 | Deploy config | `dep tree deploy` | ✅ task order correct (not run against a server) |
-| All-Inkl SSH probe | Read-only SSH checks for PHP, Composer, extensions, limits and live paths | ✅ local key authenticates; PHP CLI 8.5.13, Composer 2.11.3 and required extensions are present. CLI startup emits an Imagick/ImageMagick version warning. KAS live document root is `/live/public`; Deployer expects `/live/current/public`. |
+| All-Inkl SSH probe | Read-only SSH checks for PHP, Composer, extensions, limits, cron and live paths | ✅ local Ed25519 key authenticates; PHP CLI 8.5.13, Composer 2.11.3 and required extensions are present. CLI startup emits an Imagick/ImageMagick version warning. No SSH-user crontab is available. The owner set KAS to `/live/current/public`; remote `current` is an empty directory and `current/public` does not exist until the first release. |
 
 ## 4. Commands that could not be run
 
 | Command / check | Reason | Follow-up |
 | --- | --- | --- |
-| GitHub Actions CI, required checks, labels | All five jobs pass on `4fa9390` in run `49147434014`. GitHub CLI/authenticated write access is unavailable in this environment, so repository branch protection and project label settings could not be verified or changed. | Configure labels and `main` protection in GitHub; verify required status checks and deliberate-failure behavior, then update S00-P07, S00-O04 and S00-R06 |
-| `dep deploy staging`, rollback, smoke test | SSH key access works for a read-only probe, but the staging subdomain, dedicated CI key/secrets, app runtime secrets and matching Deployer document root are not ready. The current live path is not a staging target. | Create and protect staging, align the document root, provide runtime configuration and CI secrets, then run the staging deployment and rollback gate (runbook §2) |
+| GitHub Actions CI, required checks, labels | All five jobs pass on `943a7a7` in run `49149738195`. GitHub CLI/authenticated write access is unavailable in this environment, so repository branch protection and project label settings could not be verified or changed. | Configure labels and `main` protection in GitHub; verify required status checks and deliberate-failure behavior, then update S00-P07, S00-O04 and S00-R06 |
+| `dep deploy staging`, rollback, smoke test | Not run by design: the product is not live and staging has not been configured. The local SSH key is not confirmed as the dedicated CI key. | Configure a protected staging environment when release preparation starts; provide runtime configuration and CI secrets, then run deployment, smoke test and rollback (runbook §2) |
 | Cron on All-Inkl, uptime monitor, error tracking | Not verified in this review; the earlier report records these as open | Verify cron and monitoring on staging; decide Sentry EU or GlitchTip |
 | securityheaders.com, Lighthouse | Need a public staging URL; Lighthouse CI starts in Step 02 | After staging is live |
 | Manual screen-reader pass | Placeholder page only; axe is clean | Step 02 |
@@ -51,7 +51,7 @@ Deviations from the plan: Oxlint instead of ESLint (TypeScript 7), CSP without n
 ## 5. Reconciliation notes
 
 - The Step 00 checklist has 70 items: 55 checked and 15 unchecked. The prior review had 54 checked and 16 unchecked.
-- The schema check is aligned with the current bootstrap state. The PHPUnit failure was caused by an untracked empty test suite directory and is fixed with a tracked README; all five jobs passed on `4fa9390`. Branch protection still needs authenticated verification.
+- The schema check is aligned with the current bootstrap state. The PHPUnit failure was caused by an untracked empty test suite directory and is fixed with a tracked README; all five jobs passed on `943a7a7`. Branch protection still needs authenticated verification.
 - Storybook is now present and its setup is described in the Step 00 checklist and Progress decision log.
 
 ## 6. Bugs
