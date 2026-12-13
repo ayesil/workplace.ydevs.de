@@ -6,7 +6,7 @@
 
 ## Current step
 
-**Step 00 — Project bootstrap & quality toolchain** · Status: 🟡 In progress (55 / 70 checklist items checked; the PHPUnit CI failure is diagnosed and fixed locally, with a tracked `tests/Application` directory; awaiting a fresh GitHub run. Hosting and repository protection checks remain open) · [interim report](./gate-reports/step-00.md)
+**Step 00 — Project bootstrap & quality toolchain** · Status: 🟡 In progress (55 / 70 checklist items checked; all five GitHub CI jobs pass on `4fa9390`, including PHPUnit. Hosting and repository protection checks remain open) · [interim report](./gate-reports/step-00.md)
 
 ## Steps
 
