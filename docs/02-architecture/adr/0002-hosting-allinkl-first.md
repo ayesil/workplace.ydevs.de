@@ -25,20 +25,19 @@ The project owner already has All-Inkl hosting and wants to start there with **M
 
 ## Verification checklist (Step 00)
 
-> Account-specific values (server hostname, IP, KAS account ID, absolute home path, SSH user) are **not** recorded here. They live in the GitHub `staging` and `production` environment secrets and in a local, git-ignored `deploy/hosts.local.yml`. Never paste KAS session links (`?l=…`) anywhere.
+> Account-specific values (server hostname, IP, KAS account ID, absolute home path, SSH user) are **not** recorded here. They live in the GitHub `staging` and `production` environment secrets and in the local, git-ignored `.env.deploy.local`. Never paste KAS session links (`?l=…`) anywhere.
 
 - [x] All-Inkl tariff supports **SSH** access (confirmed by the product owner on 2026-12-11). Set up key-based login for a deploy key; no password auth in CI.
 - [x] PHP **8.5** is offered by the tariff (KAS PHP version selector: 5.6 … 8.5). Select 8.5 for the domain and subdomain.
-- [ ] **PHP 8.5 CLI** binary path over SSH confirmed (expected `/usr/bin/php85`, as on the ID project). The default `php` may be an older version.
+- [x] **PHP 8.5 CLI** binary path over SSH confirmed: `/usr/bin/php85` reports PHP 8.5.13; `/usr/bin/composer` reports Composer 2.11.3 (2026-12-13).
 - [ ] **Cron type:** CLI command or URL call. If URL only, implement `/_internal/cron/{secret}` with a constant-time token check, IP allowlist where possible, and a 50 s time box.
 - [ ] Shortest cron interval: ______
 - [x] Database engine and version: **MariaDB 10.11.19**. DDEV: `database: {type: mariadb, version: "10.11"}`.
 - [x] Disk quota: the owner reported 25.894 / 50.000 GB used on 2026-12-13 (24.106 GB free). Keep ≥ 5 GB headroom and monitor disk usage.
 - [x] Deployment pattern: **Deployer 8 + GitHub Actions**, proven on the sibling project "ayesil ID" on the same All-Inkl setup. Workplace copies it ([architecture-overview §7](../architecture-overview.md#7-deployment-phase-1)).
-- [ ] PHP CLI `/usr/bin/php85` and Composer `/usr/bin/composer` exist on the Workplace host (they do on the ID project's host; confirm with `ssh … /usr/bin/php85 -v`).
-- [ ] `max_execution_time`, `memory_limit`, `upload_max_filesize` and `post_max_size` values recorded.
-- [ ] The document root can point to `current/public` (symlink) for atomic deploys.
-- [ ] PHP extensions: `intl`, `pdo_mysql`, `sodium`, `gd` or `imagick`, `zip`, `opcache`, `mbstring`.
+- [ ] `max_execution_time`, `memory_limit`, `upload_max_filesize` and `post_max_size` values recorded. CLI reports `0`, `512M`, `512M` and `512M`; the KAS/PHP-FPM values remain unverified.
+- [ ] The document root can point to `current/public` (symlink) for atomic deploys. KAS currently reports `/live/public`; change it to `/live/current/public` before deploying with Deployer.
+- [x] PHP CLI extensions: `intl`, `pdo_mysql`, `sodium`, `gd`, `imagick`, `zip`, `opcache`, `mbstring` are loaded. `gd` is available; Imagick emits an ImageMagick version mismatch warning during CLI startup.
 - [ ] Output buffering and proxy behaviour: SSE/streaming possible? (yes/no)
 - [ ] Let's Encrypt TLS for `workplace.ydevs.de` and `staging.workplace.ydevs.de`. The owner reports SSL active for `workplace.ydevs.de`; staging remains to be configured and verified.
 - [ ] SMTP limits (mails per hour) recorded. Notification digests respect them.

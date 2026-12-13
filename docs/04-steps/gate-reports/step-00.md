@@ -36,13 +36,14 @@ Deviations from the plan: Oxlint instead of ESLint (TypeScript 7), CSP without n
 | Cron + heartbeat | `app:cron:tick`, then `/health/ready` | ✅ database, storage, heartbeat true |
 | Secrets | full-history gitleaks scan | ✅ local scan found no leaks; GitHub `Secret scan (gitleaks)` passed in run `49147434014` |
 | Deploy config | `dep tree deploy` | ✅ task order correct (not run against a server) |
+| All-Inkl SSH probe | Read-only SSH checks for PHP, Composer, extensions, limits and live paths | ✅ local key authenticates; PHP CLI 8.5.13, Composer 2.11.3 and required extensions are present. CLI startup emits an Imagick/ImageMagick version warning. KAS live document root is `/live/public`; Deployer expects `/live/current/public`. |
 
 ## 4. Commands that could not be run
 
 | Command / check | Reason | Follow-up |
 | --- | --- | --- |
 | GitHub Actions CI, required checks, labels | All five jobs pass on `4fa9390` in run `49147434014`. GitHub CLI/authenticated write access is unavailable in this environment, so repository branch protection and project label settings could not be verified or changed. | Configure labels and `main` protection in GitHub; verify required status checks and deliberate-failure behavior, then update S00-P07, S00-O04 and S00-R06 |
-| `dep deploy staging`, rollback, smoke test | Not verified in this review; the earlier report records missing staging host, deploy key and secrets | Check KAS and GitHub environment settings, then run the staging deployment and rollback gate (runbook §2) |
+| `dep deploy staging`, rollback, smoke test | SSH key access works for a read-only probe, but the staging subdomain, dedicated CI key/secrets, app runtime secrets and matching Deployer document root are not ready. The current live path is not a staging target. | Create and protect staging, align the document root, provide runtime configuration and CI secrets, then run the staging deployment and rollback gate (runbook §2) |
 | Cron on All-Inkl, uptime monitor, error tracking | Not verified in this review; the earlier report records these as open | Verify cron and monitoring on staging; decide Sentry EU or GlitchTip |
 | securityheaders.com, Lighthouse | Need a public staging URL; Lighthouse CI starts in Step 02 | After staging is live |
 | Manual screen-reader pass | Placeholder page only; axe is clean | Step 02 |
