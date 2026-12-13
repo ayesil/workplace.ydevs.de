@@ -19,7 +19,8 @@
     "tools/**",
     "dist/**",
     "playwright-report/**",
-    "test-results/**"
+    "test-results/**",
+    "storybook-static/**"
   ],
   "rules": {
     "react/rules-of-hooks": "error",

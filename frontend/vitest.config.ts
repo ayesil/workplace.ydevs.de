@@ -12,11 +12,13 @@ export default defineConfig({
     globals: true,
     setupFiles: ['./src/test-setup.ts'],
     include: ['src/**/*.test.{ts,tsx}'],
+    server: { deps: { inline: [/storybook/] } },
     coverage: {
       provider: 'v8',
       include: ['src/**/*.{ts,tsx}'],
       exclude: [
         'src/**/*.test.{ts,tsx}',
+        'src/**/*.stories.tsx',
         'src/main.tsx',
         'src/lib/api/schema.d.ts',
         'src/test-setup.ts',

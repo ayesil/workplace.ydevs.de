@@ -4,3 +4,4 @@ tools/openapi-codegen/node_modules
 playwright-report
 test-results
 coverage
+storybook-static

@@ -71,7 +71,7 @@
 - [x] S00-F03 Generated API client from `openapi.json` (`npm run api:generate`) and a typed fetch wrapper with CSRF header and Problem Details parsing. _Done: `openapi-fetch` client with CSRF and Problem Details middleware (unit-tested). Types from an isolated generator (ADR-0003 amendments)._
 - [x] S00-F04 Vite build outputs to `public/app/` with hashed assets and a manifest. Dev server proxies `/api` through DDEV. _Done: Dev server proxy is configured; the default local flow serves the built app through Symfony._
 - [x] S00-F05 Placeholder page "Workplace — coming soon" with translation keys, `lang="de"` and a correct `<title>`.
-- [ ] S00-F06 Storybook initialised (empty) with the a11y addon and interaction tests enabled. _Status: Open: Storybook is not initialised yet. Move to the first Step 02 PR together with the first `ui/` component, or do it before the gate._
+- [x] S00-F06 Storybook initialised (empty) with the a11y addon and interaction tests enabled. _Done: Storybook 11 with the a11y addon (`a11y.test: 'error'`), play-function interaction tests run in Vitest through portable stories, and the project cockpit (overview + document browser). Runs as a DDEV daemon at `https://workplace.ddev.site:6006`._
 - [x] S00-F07 PWA manifest + icons placeholder (the service worker comes later).
 
 ### A — AI

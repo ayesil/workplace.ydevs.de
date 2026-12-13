@@ -309,6 +309,18 @@ webimage_extra_packages: ["php${DDEV_PHP_VERSION}-pcov"]
 #    post-start:
 #    - exec: symfony run --daemon --watch=config,src,templates,vendor bin/console messenger:consume async -vv
 
+# Storybook dev server (project cockpit + component workshop): https://workplace.ddev.site:6006
+web_extra_exposed_ports:
+    - name: storybook
+      container_port: 6006
+      http_port: 6005
+      https_port: 6006
+
+web_extra_daemons:
+    - name: storybook
+      command: "npm run storybook"
+      directory: /var/www/html/frontend
+
 # Test database for PHPUnit (doctrine dbname_suffix "_test").
 hooks:
     post-start:

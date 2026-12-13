@@ -24,6 +24,7 @@ open https://workplace.ddev.site
 | Apply code style fixes | `ddev composer fix` |
 | Frontend checks | `ddev exec -d /var/www/html/frontend npm run qa` |
 | Frontend unit tests | `ddev exec -d /var/www/html/frontend npm test` |
+| Storybook (project cockpit + components) | runs automatically with `ddev start`: <https://workplace.ddev.site:6006> |
 | E2E + accessibility | `ddev exec -d /var/www/html/frontend "E2E_BASE_URL=http://localhost npm run test:e2e"` |
 | Regenerate API contract + TS types | `ddev composer api:dump && ddev exec -d /var/www/html/frontend npm run api:generate` |
 | Run the cron tick by hand | `ddev exec php bin/console app:cron:tick --time-limit=55` |
