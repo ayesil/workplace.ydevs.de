@@ -8,8 +8,8 @@
 > **Primary market:** Germany and the DACH region  
 > **Primary UI language:** German (`de-DE`)  
 > **Secondary UI language:** English (`en`)  
-> **Document status:** Initial product vision and implementation baseline — decisions may evolve  
-> **Last updated:** 11 December 2026
+> **Document status:** Product vision and implementation baseline; entry-focus hypothesis is provisional and must be validated before pilot scope is fixed.
+> **Last updated:** 13 December 2026
 > git: git@github.com:ayesil/workplace.ydevs.de.git
 > server allinkl
 > db mysql
@@ -119,6 +119,21 @@ Potential early customer groups:
 - Companies with mixed office, field and production staff.
 
 These organisations may have communication spread across email and chat, documents on shared drives, training in spreadsheets, ticket requests in email and time bookings in separate tools. Workplace should reduce this fragmentation without demanding a risky all-at-once migration.
+
+### Initial product focus hypothesis
+
+The first product hypothesis is a German-first workplace for frontline-heavy manufacturing, logistics and technical-service SMEs. The initial customer problem to validate is that employees cannot reliably find company updates, instructions, training and the right route for internal requests, especially when they do not have a personal work e-mail account or desktop computer.
+
+The candidate first-use bundle is:
+
+- Tenant and membership administration, with department, team and location targeting.
+- A mobile-friendly employee home, notifications and a people directory.
+- Announcements and searchable, permission-aware work instructions.
+- Required learning and acknowledgement flows where a customer has a defined need.
+
+This bundle is a discovery hypothesis, not a promise that every listed module belongs in the Step 10 pilot. Before fixing pilot scope, validate the target roles, current workaround, frequency and cost of the problem, adoption constraints for shared devices, buying owner and required integrations with prospective users. Keep the product modular and release one complete workflow at a time. Internal service requests are a later candidate for Step 16, after the platform foundation and pilot gates pass.
+
+External customer ticketing is a separate expansion for companies that provide ongoing services to their own customers. It should follow the internal service desk and a demonstrated customer need. Workplace should not try to replace Jira, Microsoft Teams, HRIS, ERP or payroll as a whole in its first release.
 
 ## 2.2 User personas
 
@@ -472,6 +487,30 @@ Allow reopening according to tenant policy. Status transitions must be validated
 - Suggest a response draft based on approved knowledge.
 - Find related tickets for an authorised agent.
 - Never send an external response without an agent confirming it.
+
+### Internal and customer ticket boundaries
+
+Internal requests and external customer tickets can use a shared ticket workflow, but their identities and access boundaries remain distinct:
+
+- An internal requester is an active membership of the tenant. A customer contact is an external portal identity and is not a tenant member.
+- An external ticket belongs to one customer organisation and is visible only to authorised agents and contacts allowed by that organisation's contact role. An internal ticket belongs to the tenant and follows its requester and queue permissions.
+- Each ticket records its requester kind and intake channel, such as the employee app, customer portal or inbound e-mail. A channel never grants access by itself.
+- Ticket messages have explicit visibility. Internal notes, internal attachments and internal-only metadata are excluded from every customer-facing response, notification, search result, export and AI context.
+- Customer-facing replies are distinct from internal notes in the user interface and require an explicit visibility choice before sending.
+- A customer organisation and a tenant are different concepts. A tenant can support many customer organisations; a customer contact cannot switch into the tenant's employee application.
+
+The service-desk specification at Step 16 and the portal specification at Step 17 will define the final contracts and tests before implementation. This section records product boundaries, not a final database schema.
+
+### Grouping and routing terms
+
+Use separate concepts for organisational structure, ticket routing and customer ownership:
+
+- **Department, team and location** describe the tenant's organisation and can be used to target announcements, training and internal audiences. Membership in an organisational team does not automatically grant access to restricted records.
+- **Queue** is a service-desk work route with explicitly managed agents and permissions. A queue can serve a department, but it is not the department itself.
+- **Customer organisation** groups external contacts and customer tickets under one tenant. It is not a tenant, department or internal team.
+- **Ticket type** describes the request form and required information. **Category** describes the topic. **Queue** determines where authorised agents handle the request. These dimensions should not be collapsed into one generic group field.
+
+Reports must not rank individual agents or expose individual productivity scores. Aggregate service metrics by queue, type and time period with access controls and safeguards against identifying individuals in small groups. A minimum group-size threshold is one safeguard, not a guarantee of anonymity.
 
 ## 3.10 Time tracking — Arbeitszeit and project time booking
 
@@ -926,13 +965,18 @@ This is a domain map, not a final database schema. Inspect the existing project 
 - `Task`
 - `TaskComment`
 - `Ticket`
-- `TicketComment`
+- `TicketMessage` (explicit `public` or `internal` visibility)
 - `TicketAttachment`
 - `TicketStatusHistory`
 - `TicketSlaPolicy`
+- `TicketType`
+- `Queue` and queue membership
+- `TicketLink` (related, parent/child, blocks)
 - `TicketTimeEntry`
 - `CustomerOrganisation`
 - `CustomerContact`
+
+This is a conceptual map only. Step 16/17 module specifications must settle ownership, retention, visibility projections, indexes and cross-module APIs before migrations are written.
 
 ### Time and attendance
 

@@ -57,6 +57,8 @@
 | 2026-12-13 | New Step 14: Workplace as SSO identity provider (OIDC first, SAML second); old Steps 14–27 renumbered to 16–29 | Product owner | [ADR-0006](../02-architecture/adr/0006-workplace-identity-provider.md) |
 | 2026-12-13 | New Step 15: team password vault with zero-knowledge encryption | Product owner | [ADR-0007](../02-architecture/adr/0007-zero-knowledge-password-vault.md) |
 | 2026-12-13 | Storybook 11 with the project cockpit (`https://workplace.ddev.site:6006`) | Developer | [Step 00](./step-00-project-bootstrap.md) |
+| 2026-12-13 | Initial product focus: validate a frontline-first German SME workplace; start with connected employee communication, knowledge, learning and internal requests. External customer ticketing is a later expansion. This is a product hypothesis, not a change to the step order. | Product owner | [Product spec §2.1](../00-product/WORKPLACE_PRODUCT_SPEC.md#21-initial-ideal-customer-profile) |
+| 2026-12-13 | Ticketing terminology distinguishes organisational teams, service queues and external customer organisations. Internal memberships and customer portal identities have separate access boundaries. Final contracts belong to the Step 16/17 kickoffs. | Product owner | [Product spec §3.9](../00-product/WORKPLACE_PRODUCT_SPEC.md#39-service-desk-and-customer-ticket-portal-jira-like) |
 | 2026-12-11 | Disk quota freed; deploy via Deployer 8 + GitHub Actions, copying the proven ID-project pattern | Product owner | [architecture-overview §7](../02-architecture/architecture-overview.md#7-deployment-phase-1) |
 
 ## Open decisions (global)

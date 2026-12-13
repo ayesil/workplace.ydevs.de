@@ -47,7 +47,7 @@
 - [x] S00-P04 `.github/pull_request_template.md` copied from [templates/pull-request-template.md](../templates/pull-request-template.md).
 - [x] S00-P05 Issue templates: bug (with severity S1–S4), feature, decision.
 - [x] S00-P06 `CODEOWNERS`, `LICENSE` (proprietary notice), `SECURITY.md` (how to report vulnerabilities).
-- [ ] S00-P07 GitHub labels: `step:NN`, `severity:S1–S4`, `module:<name>`, `type:*`. _Status: Open: needs the GitHub repository (after the first push)._
+- [ ] S00-P07 GitHub labels: `step:NN`, `severity:S1–S4`, `module:<name>`, `type:*`. _Status: Open: verify the labels in the GitHub repository._
 
 ### B — Backend skeleton
 

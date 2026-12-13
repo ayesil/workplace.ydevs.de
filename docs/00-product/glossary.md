@@ -9,6 +9,14 @@
 | Department | Abteilung | Department | Departman | Organisational unit |
 | Team | Team | Team | Ekip | Group inside or across departments |
 | Location | Standort | Location | Lokasyon / şube | Office, plant, branch |
+| Queue | Warteschlange | Queue | Ticket kuyruğu | Service-desk route with explicit agent membership and access rules; it is not an organisational department or team |
+| Ticket type | Anfrageart | Ticket type | Ticket türü | Request form and required fields, such as incident, service request or question |
+| Category | Kategorie | Category | Kategori | Subject classification used to describe and report on a request |
+| Customer organisation | Kundenorganisation | Customer organisation | Müşteri kuruluşu | External customer represented inside a tenant; it is not a Workplace tenant or employee group |
+| Customer contact | Kundenkontakt | Customer contact | Müşteri kişisi | External person linked to a customer organisation and portal identity |
+| Internal note | Interne Notiz | Internal note | İç not | Ticket message for authorised tenant staff only; never returned to a customer surface |
+| Public reply | Öffentliche Antwort | Public reply | Müşteriye açık yanıt | Ticket message explicitly visible to its customer contact |
+| Intake channel | Eingangskanal | Intake channel | Talep kanalı | Origin of a ticket, such as employee app, customer portal or e-mail; it grants no access |
 | Announcement | Ankündigung | Announcement | Duyuru | Company news with audience and optional acknowledgement |
 | Acknowledgement | Lesebestätigung | Acknowledgement | Okundu onayı | "I have read and understood" |
 | Document | Dokument | Document | Doküman | File with versions and permissions |
@@ -20,7 +28,6 @@
 | Assessment / Exam | Prüfung / Quiz | Exam / Quiz | Sınav | Scored test |
 | Qualification | Qualifikation / Nachweis | Qualification | Yeterlilik belgesi | Certificate with a validity date |
 | Ticket | Ticket / Anfrage | Ticket | Destek talebi | Service request |
-| Queue | Warteschlange | Queue | Kuyruk | Group of tickets handled by a team |
 | SLA | Servicezeit (SLA) | SLA | Hizmet süresi taahhüdü | Response/resolution time target |
 | Customer portal | Kundenportal | Customer portal | Müşteri portalı | External access for customers |
 | Working time | Arbeitszeit | Working time | Çalışma süresi | Legal working-time record |
