@@ -6,7 +6,7 @@
 
 ## Current step
 
-**Step 00 — Project bootstrap & quality toolchain** · Status: 🟡 In progress (60 / 70 checklist items checked; all five GitHub CI jobs pass on `80f9c3b`; staging runs release 6 from runtime commit `cf9c5a1` with valid Let's Encrypt TLS, active Basic Auth, SPA, health endpoints, a verified rollback and minutely KAS cron. Conventional Changelog generation and manual pipeline rollback are configured. GitHub settings, deployment secrets and monitoring remain open) · [gate report](./gate-reports/step-00.md)
+**Step 00 — Project bootstrap & quality toolchain** · Status: 🟡 In progress (61 / 70 checklist items checked; all five GitHub CI jobs pass on `80f9c3b`; staging runs release 6 from runtime commit `cf9c5a1` with valid Let's Encrypt TLS, active Basic Auth, SPA, health endpoints, a verified rollback and minutely KAS cron. GitHub labels and `main` protection are configured. Staging and live environments have their `APP_URL` variables; deploy credentials, `DEPLOY_ENABLED`, pipeline verification and monitoring remain open) · [gate report](./gate-reports/step-00.md)
 
 ## Steps
 
