@@ -6,13 +6,13 @@
 
 ## Current step
 
-**Step 00 — Project bootstrap & quality toolchain** · Status: ⬜ Not started
+**Step 00 — Project bootstrap & quality toolchain** · Status: 🟡 In progress (local part done: 49 / 70 items; open items need GitHub and the All-Inkl server) · [interim report](./gate-reports/step-00.md)
 
 ## Steps
 
 | Step | Title | Status | Kickoff | Gate passed | Tag | Gate report |
 | --- | --- | --- | --- | --- | --- | --- |
-| 00 | Project bootstrap & quality toolchain | ⬜ | | | | |
+| 00 | Project bootstrap & quality toolchain | 🟡 | 2026-12-11 | | | [interim](./gate-reports/step-00.md) |
 | 01 | Platform kernel | ⬜ | | | | |
 | 02 | Design system & app shell | ⬜ | | | | |
 | 03 | Organisation administration | ⬜ | | | | |
@@ -50,6 +50,7 @@
 | 2026-12-11 | Symfony JSON API + React/TS SPA | Product owner | [ADR-0003](../02-architecture/adr/0003-application-stack.md) |
 | 2026-12-11 | All-Inkl: SSH available, PHP 8.5, MariaDB 10.11.19 | Product owner | [ADR-0002](../02-architecture/adr/0002-hosting-allinkl-first.md) |
 | 2026-12-11 | UI form of address "Sie"; "du" possibly later as a tenant option | Product owner | [design-system §9](../03-design/design-system.md#9-voice-tone-and-micro-copy) |
+| 2026-12-13 | Linter: Oxlint (type-aware) instead of ESLint, because the scaffold uses TypeScript 7 | Developer | [ADR-0003 amendments](../02-architecture/adr/0003-application-stack.md#amendments-step-00) |
 | 2026-12-11 | Disk quota freed; deploy via Deployer 8 + GitHub Actions, copying the proven ID-project pattern | Product owner | [architecture-overview §7](../02-architecture/architecture-overview.md#7-deployment-phase-1) |
 
 ## Open decisions (global)

@@ -41,102 +41,102 @@
 
 ### P — Product & governance
 
-- [ ] S00-P01 The `docs/` folder is committed as the first commit (this documentation).
-- [ ] S00-P02 Root `README.md` has the project intro, quick start (≤ 10 lines) and links into `docs/`.
-- [ ] S00-P03 `.github/copilot-instructions.md` created as a thin pointer to `docs/01-rules/` and `docs/04-steps/PROGRESS.md` (no duplicated rules).
-- [ ] S00-P04 `.github/pull_request_template.md` copied from [templates/pull-request-template.md](../templates/pull-request-template.md).
-- [ ] S00-P05 Issue templates: bug (with severity S1–S4), feature, decision.
-- [ ] S00-P06 `CODEOWNERS`, `LICENSE` (proprietary notice), `SECURITY.md` (how to report vulnerabilities).
-- [ ] S00-P07 GitHub labels: `step:NN`, `severity:S1–S4`, `module:<name>`, `type:*`.
+- [x] S00-P01 The `docs/` folder is committed as the first commit (this documentation).
+- [x] S00-P02 Root `README.md` has the project intro, quick start (≤ 10 lines) and links into `docs/`.
+- [x] S00-P03 `.github/copilot-instructions.md` created as a thin pointer to `docs/01-rules/` and `docs/04-steps/PROGRESS.md` (no duplicated rules).
+- [x] S00-P04 `.github/pull_request_template.md` copied from [templates/pull-request-template.md](../templates/pull-request-template.md).
+- [x] S00-P05 Issue templates: bug (with severity S1–S4), feature, decision.
+- [x] S00-P06 `CODEOWNERS`, `LICENSE` (proprietary notice), `SECURITY.md` (how to report vulnerabilities).
+- [ ] S00-P07 GitHub labels: `step:NN`, `severity:S1–S4`, `module:<name>`, `type:*`. _Status: Open: needs the GitHub repository (after the first push)._
 
 ### B — Backend skeleton
 
-- [ ] S00-B01 Symfony (latest stable) project on PHP 8.5; the version is pinned in [ADR-0003](../02-architecture/adr/0003-application-stack.md).
-- [ ] S00-B02 Packages: ORM pack, Migrations, Messenger, Scheduler, Workflow, Security, RateLimiter, Uid, Validator, Serializer, Mailer, Monolog, Nelmio API Doc (or equivalent), Flysystem bundle, `brick/money`.
-- [ ] S00-B03 Folder structure `src/Shared/{Domain,Application,Infrastructure}` created. The module folder convention is documented in [backend rules §2](../01-rules/02-backend-rules.md#2-module-structure).
-- [ ] S00-B04 Doctrine configured: UUID type, `datetime_immutable` default, UTC enforced (`date.timezone=UTC` + a DB session timezone), `utf8mb4`.
-- [ ] S00-B05 Messenger configured with the Doctrine transport + a `failed` transport. `app:cron:tick` command (runs the scheduler + consumes messages with a 50 s time limit) exists with a test.
-- [ ] S00-B06 Problem Details (RFC 9457) exception listener with a translation key and a request ID. Tested for 404, 405, 422 and 500 (no stack trace in prod).
-- [ ] S00-B07 `/health` (public: `{"status":"ok"}`) and `/health/ready` (token-protected: DB, storage, queue lag) endpoints with tests.
-- [ ] S00-B08 Security headers subscriber (HSTS, CSP with nonce, nosniff, Referrer-Policy, Permissions-Policy, frame-ancestors) with tests.
-- [ ] S00-B09 Monolog JSON formatter with `request_id` processor. A PII-scrubbing processor exists with a unit test.
-- [ ] S00-B10 `Clock` (PSR-20) and `IdGenerator` (UUIDv7) abstractions in `Shared` with test doubles.
-- [ ] S00-B11 SPA fallback controller serves `public/app/index.html` for non-API routes. API routes return JSON 404, never HTML.
-- [ ] S00-B12 OpenAPI generation command + committed `openapi.json` + CI drift check.
+- [x] S00-B01 Symfony (latest stable) project on PHP 8.5; the version is pinned in [ADR-0003](../02-architecture/adr/0003-application-stack.md). _Done: Symfony 8.2.1._
+- [x] S00-B02 Packages: ORM pack, Migrations, Messenger, Scheduler, Workflow, Security, RateLimiter, Uid, Validator, Serializer, Mailer, Monolog, Nelmio API Doc (or equivalent), Flysystem bundle, `brick/money`.
+- [x] S00-B03 Folder structure `src/Shared/{Domain,Application,Infrastructure}` created. The module folder convention is documented in [backend rules §2](../01-rules/02-backend-rules.md#2-module-structure).
+- [x] S00-B04 Doctrine configured: UUID type, `datetime_immutable` default, UTC enforced (`date.timezone=UTC` + a DB session timezone), `utf8mb4`. _Done: UUID type via the Symfony Doctrine bridge, UTC in PHP (Kernel) and the DB session (`UtcSessionMiddleware`, tested), utf8mb4. Immutable date types are set per field from Step 01._
+- [x] S00-B05 Messenger configured with the Doctrine transport + a `failed` transport. `app:cron:tick` command (runs the scheduler + consumes messages with a 50 s time limit) exists with a test. _Done: Tested in `CronTickCommandTest` (consumes the queue; overlapping ticks are skipped by a lock)._
+- [x] S00-B06 Problem Details (RFC 9457) exception listener with a translation key and a request ID. Tested for 404, 405, 422 and 500 (no stack trace in prod). _Done: Tested: 404, 405 (API tests), 422, 500 without message (unit tests)._
+- [x] S00-B07 `/health` (public: `{"status":"ok"}`) and `/health/ready` (token-protected: DB, storage, queue lag) endpoints with tests. _Done: Readiness checks DB, storage and a scheduler heartbeat (queue lag proxy); hidden (404) without token._
+- [x] S00-B08 Security headers subscriber (HSTS, CSP with nonce, nosniff, Referrer-Policy, Permissions-Policy, frame-ancestors) with tests. _Done: Deviation: CSP without nonce. The SPA build has no inline scripts, so `script-src 'self'` is stricter than a nonce._
+- [x] S00-B09 Monolog JSON formatter with `request_id` processor. A PII-scrubbing processor exists with a unit test.
+- [x] S00-B10 `Clock` (PSR-20) and `IdGenerator` (UUIDv7) abstractions in `Shared` with test doubles. _Done: PSR-20 clock from `symfony/clock` (`MockClock` in tests), `IdGenerator` → UUIDv7._
+- [x] S00-B11 SPA fallback controller serves `public/app/index.html` for non-API routes. API routes return JSON 404, never HTML.
+- [x] S00-B12 OpenAPI generation command + committed `openapi.json` + CI drift check. _Done: `composer api:dump` / `api:check` (part of `composer qa`)._
 
 ### F — Frontend skeleton
 
-- [ ] S00-F01 `frontend/` with Vite + React + TypeScript (strict flags from [frontend rules §1](../01-rules/03-frontend-rules.md#1-stack)).
-- [ ] S00-F02 TanStack Router + Query, i18next (de default, en), the folder structure from [frontend rules §2](../01-rules/03-frontend-rules.md#2-folder-structure).
-- [ ] S00-F03 Generated API client from `openapi.json` (`npm run api:generate`) and a typed fetch wrapper with CSRF header and Problem Details parsing.
-- [ ] S00-F04 Vite build outputs to `public/app/` with hashed assets and a manifest. Dev server proxies `/api` through DDEV.
-- [ ] S00-F05 Placeholder page "Workplace — coming soon" with translation keys, `lang="de"` and a correct `<title>`.
-- [ ] S00-F06 Storybook initialised (empty) with the a11y addon and interaction tests enabled.
-- [ ] S00-F07 PWA manifest + icons placeholder (the service worker comes later).
+- [x] S00-F01 `frontend/` with Vite + React + TypeScript (strict flags from [frontend rules §1](../01-rules/03-frontend-rules.md#1-stack)). _Done: TypeScript 7 with extra strict flags._
+- [x] S00-F02 TanStack Router + Query, i18next (de default, en), the folder structure from [frontend rules §2](../01-rules/03-frontend-rules.md#2-folder-structure).
+- [x] S00-F03 Generated API client from `openapi.json` (`npm run api:generate`) and a typed fetch wrapper with CSRF header and Problem Details parsing. _Done: `openapi-fetch` client with CSRF and Problem Details middleware (unit-tested). Types from an isolated generator (ADR-0003 amendments)._
+- [x] S00-F04 Vite build outputs to `public/app/` with hashed assets and a manifest. Dev server proxies `/api` through DDEV. _Done: Dev server proxy is configured; the default local flow serves the built app through Symfony._
+- [x] S00-F05 Placeholder page "Workplace — coming soon" with translation keys, `lang="de"` and a correct `<title>`.
+- [ ] S00-F06 Storybook initialised (empty) with the a11y addon and interaction tests enabled. _Status: Open: Storybook is not initialised yet. Move to the first Step 02 PR together with the first `ui/` component, or do it before the gate._
+- [x] S00-F07 PWA manifest + icons placeholder (the service worker comes later).
 
 ### A — AI
 
-- [ ] S00-A01 N/A for features. Confirm that the `src/AI` folder will be created in Step 07 and that no AI SDK is installed yet.
+- [x] S00-A01 N/A for features. Confirm that the `src/AI` folder will be created in Step 07 and that no AI SDK is installed yet. _Done: N/A: no AI SDK installed; `src/AI` arrives in Step 07._
 
 ### S — Security & privacy
 
-- [ ] S00-S01 `.gitignore` covers `.env.local`, `.env.*.local`, `.env.deploy.local`, `server.local.md`, `var/`, `vendor/`, `node_modules/`, `public/app/`, storage and IDE files.
-- [ ] S00-S02 `.env` contains only non-secret defaults. Symfony secrets vault is set up for staging and prod.
-- [ ] S00-S03 gitleaks runs in CI on every push (full history on `main`).
-- [ ] S00-S04 Dependabot or Renovate configured for Composer, npm and GitHub Actions (weekly, grouped).
-- [ ] S00-S05 `composer audit` and `npm audit` are in CI.
-- [ ] S00-S06 Staging is protected with HTTP basic auth or an IP allowlist until Step 10, and `robots.txt` contains `Disallow: /`.
+- [x] S00-S01 `.gitignore` covers `.env.local`, `.env.*.local`, `.env.deploy.local`, `server.local.md`, `var/`, `vendor/`, `node_modules/`, `public/app/`, storage and IDE files.
+- [ ] S00-S02 `.env` contains only non-secret defaults. Symfony secrets vault is set up for staging and prod. _Status: Partly: `.env` holds only defaults (verified by gitleaks). Remote secrets live in `shared/.env.local` (mode 600, checked by `deploy:check_env`); the Symfony vault is not used. Decide: keep `.env.local` (ADR note) or add the vault._
+- [ ] S00-S03 gitleaks runs in CI on every push (full history on `main`). _Status: Configured in `ci.yml`; a local gitleaks scan of the full history found no leaks. Open until it runs on GitHub._
+- [x] S00-S04 Dependabot or Renovate configured for Composer, npm and GitHub Actions (weekly, grouped).
+- [x] S00-S05 `composer audit` and `npm audit` are in CI.
+- [ ] S00-S06 Staging is protected with HTTP basic auth or an IP allowlist until Step 10, and `robots.txt` contains `Disallow: /`. _Status: Partly: `robots.txt` disallows all. Basic auth/IP allowlist for staging is open (KAS directory protection)._
 
 ### T — Tests & quality tooling
 
-- [ ] S00-T01 PHPUnit configured with the suites `unit`, `application`, `integration`, `api` and the group `regression`.
-- [ ] S00-T02 PHPStan **max** + Symfony, Doctrine and strict-rules extensions, zero errors, no baseline.
-- [ ] S00-T03 PHP-CS-Fixer (`@Symfony`, `@PER-CS`, risky), Rector (PHP 8.5 + Symfony sets), both clean.
-- [ ] S00-T04 Deptrac with layer rules (Domain/Application/Infrastructure/UI) and module rules (initially only `Shared`).
-- [ ] S00-T05 Infection configured for `src/*/Domain` (threshold enforced from Step 01).
-- [ ] S00-T06 Vitest + Testing Library + coverage thresholds.
-- [ ] S00-T07 ESLint (typescript-eslint strict-type-checked, react-hooks, jsx-a11y, boundaries, import order) + Prettier, both clean.
-- [ ] S00-T08 Playwright with Chromium, WebKit and a mobile project + axe. A smoke test (`@step-00`) checks the placeholder page and `/health`.
-- [ ] S00-T09 `size-limit` configured with the budgets from [frontend rules §5](../01-rules/03-frontend-rules.md#5-performance-budgets).
-- [ ] S00-T10 Translation check script (de = en keys, no unused keys) in CI.
-- [ ] S00-T11 Factories/fixtures framework installed (Foundry) with a `TenantA/TenantB` placeholder plan documented.
-- [ ] S00-T12 Pre-commit hooks (CaptainHook or Husky + lint-staged) run fast checks: CS-Fixer, ESLint and Prettier on staged files.
+- [x] S00-T01 PHPUnit configured with the suites `unit`, `application`, `integration`, `api` and the group `regression`.
+- [x] S00-T02 PHPStan **max** + Symfony, Doctrine and strict-rules extensions, zero errors, no baseline. _Done: 0 errors at level max, no baseline._
+- [x] S00-T03 PHP-CS-Fixer (`@Symfony`, `@PER-CS`, risky), Rector (PHP 8.5 + Symfony sets), both clean.
+- [x] S00-T04 Deptrac with layer rules (Domain/Application/Infrastructure/UI) and module rules (initially only `Shared`). _Done: 0 violations._
+- [x] S00-T05 Infection configured for `src/*/Domain` (threshold enforced from Step 01). _Done: Configured for `src` (82 mutants, 57 killed); the Domain MSI threshold starts in Step 01 when Domain code exists._
+- [x] S00-T06 Vitest + Testing Library + coverage thresholds. _Done: Thresholds 75 %; current coverage 96 % lines._
+- [x] S00-T07 ESLint (typescript-eslint strict-type-checked, react-hooks, jsx-a11y, boundaries, import order) + Prettier, both clean. _Done: Done with **Oxlint** (type-aware, react, jsx-a11y, import, vitest) instead of ESLint, see ADR-0003 amendments._
+- [x] S00-T08 Playwright with Chromium, WebKit and a mobile project + axe. A smoke test (`@step-00`) checks the placeholder page and `/health`. _Done: 15 tests pass (3 projects)._
+- [x] S00-T09 `size-limit` configured with the budgets from [frontend rules §5](../01-rules/03-frontend-rules.md#5-performance-budgets). _Done: 121 kB of 200 kB._
+- [ ] S00-T10 Translation check script (de = en keys, no unused keys) in CI. _Status: Partly: de = en key parity is enforced. Unused-key detection is open._
+- [ ] S00-T11 Factories/fixtures framework installed (Foundry) with a `TenantA/TenantB` placeholder plan documented. _Status: Partly: Foundry is installed. The TenantA/TenantB plan is written in Step 01 together with the first tenant entities._
+- [x] S00-T12 Pre-commit hooks (CaptainHook or Husky + lint-staged) run fast checks: CS-Fixer, ESLint and Prettier on staged files. _Done: CaptainHook installed: commit-msg (Conventional Commits) and pre-commit (CS-Fixer, Oxlint, Prettier)._
 
 ### O — Ops & DevOps
 
-- [ ] S00-O01 **DDEV** config (mirrors the proven ID project): PHP 8.5, `webserver_type: nginx-fpm`, **MariaDB 10.11** (same as All-Inkl production 10.11.19), `nodejs_version: "24"`, Mailpit, a cron emulation for `app:cron:tick`.
-- [ ] S00-O02 One-command setup: `ddev start && ddev composer setup` (install, migrate, seed, build frontend). Documented in the README.
-- [ ] S00-O03 Composer scripts: `setup`, `test`, `qa` (all static checks), `fix`; npm scripts: `dev`, `build`, `test`, `test:e2e`, `lint`, `api:generate`, `i18n:check`.
-- [ ] S00-O04 GitHub Actions CI: parallel jobs for backend QA, backend tests (MariaDB 10.11 service), frontend QA, frontend tests, build + size, E2E + axe, security scans. Caching for Composer and npm. The required status checks are set on `main`.
-- [ ] S00-O05 **All-Inkl verification:** every item in the [ADR-0002 verification checklist](../02-architecture/adr/0002-hosting-allinkl-first.md#verification-checklist-step-00) is filled in and committed.
+- [x] S00-O01 **DDEV** config (mirrors the proven ID project): PHP 8.5, `webserver_type: nginx-fpm`, **MariaDB 10.11** (same as All-Inkl production 10.11.19), `nodejs_version: "24"`, Mailpit, a cron emulation for `app:cron:tick`. _Done: Plus PCOV and Playwright browsers in the web image._
+- [x] S00-O02 One-command setup: `ddev start && ddev composer setup` (install, migrate, seed, build frontend). Documented in the README. _Done: Verified from empty databases: 7 s._
+- [x] S00-O03 Composer scripts: `setup`, `test`, `qa` (all static checks), `fix`; npm scripts: `dev`, `build`, `test`, `test:e2e`, `lint`, `api:generate`, `i18n:check`.
+- [ ] S00-O04 GitHub Actions CI: parallel jobs for backend QA, backend tests (MariaDB 10.11 service), frontend QA, frontend tests, build + size, E2E + axe, security scans. Caching for Composer and npm. The required status checks are set on `main`. _Status: Written (`ci.yml`, 5 jobs, SHA-pinned actions verified against tags). Open until the first green run on GitHub._
+- [ ] S00-O05 **All-Inkl verification:** every item in the [ADR-0002 verification checklist](../02-architecture/adr/0002-hosting-allinkl-first.md#verification-checklist-step-00) is filled in and committed. _Status: Partly: SSH, PHP 8.5, MariaDB 10.11.19, disk done. Open: PHP CLI path, cron type/interval, PHP limits, symlink docroot, extensions, SSE, TLS, SMTP limits._
 - [x] S00-O05a Disk quota resolved (space freed by the product owner on 2026-12-11). Disk usage is still added to monitoring (see S00-O10).
-- [ ] S00-O05b SSH deploy key set up: a **dedicated** Ed25519 key for Workplace CI (not reused from the ID project), authorised on All-Inkl only. The host key is pinned in `KAS_KNOWN_HOSTS`. Hostname, SSH user and account path are stored only in GitHub environment secrets and the git-ignored `server.local.md` / `.env.deploy.local`.
-- [ ] S00-O06 Subdomain `staging.workplace.ydevs.de` with Let's Encrypt TLS. The document root points to `…/workplace.ydevs.de/staging/current/public` (live: `…/live/current/public`).
-- [ ] S00-O07 `deploy.php` (Deployer 8, `recipe/symfony.php`) follows the [proven pattern](../02-architecture/architecture-overview.md#7-deployment-phase-1): `local_archive`, `/usr/bin/php85`, asset build + upload + chmod, `writable_mode: chmod`, shared `.env.local` + `var/log` + `var/storage`, `deploy:check_env` guard, migrations, OPcache touch, 5 releases, rollback task.
-- [ ] S00-O08 GitHub Actions `deploy.yml`: `main` → staging after CI success, tag `v*` → live with required reviewers, `DEPLOY_ENABLED` kill switch, SHA-pinned actions, `contents: read`, concurrency group, post-deploy smoke test (`/health`, `security.txt`). No secrets in logs.
-- [ ] S00-O09 Cron on All-Inkl runs `app:cron:tick` every minute (or the minimum interval). Verify through the log entry and the `/health/ready` queue lag.
-- [ ] S00-O10 External uptime monitor on `/health` (staging) with email alerts.
-- [ ] S00-O11 Error tracking project created (decision: Sentry EU or GlitchTip). The DSN is in secrets and the PII scrubber is active.
+- [ ] S00-O05b SSH deploy key set up: a **dedicated** Ed25519 key for Workplace CI (not reused from the ID project), authorised on All-Inkl only. The host key is pinned in `KAS_KNOWN_HOSTS`. Hostname, SSH user and account path are stored only in GitHub environment secrets and the git-ignored `server.local.md` / `.env.deploy.local`. _Status: Open: owner action (generate a dedicated key, authorise it in KAS, add GitHub secrets)._
+- [ ] S00-O06 Subdomain `staging.workplace.ydevs.de` with Let's Encrypt TLS. The document root points to `…/workplace.ydevs.de/staging/current/public` (live: `…/live/current/public`). _Status: Open: owner action in KAS (subdomain, PHP 8.5, document root, Let's Encrypt)._
+- [x] S00-O07 `deploy.php` (Deployer 8, `recipe/symfony.php`) follows the [proven pattern](../02-architecture/architecture-overview.md#7-deployment-phase-1): `local_archive`, `/usr/bin/php85`, asset build + upload + chmod, `writable_mode: chmod`, shared `.env.local` + `var/log` + `var/storage`, `deploy:check_env` guard, migrations, OPcache touch, 5 releases, rollback task. _Done: Task tree verified locally; first real run is part of S00-O06/R07._
+- [ ] S00-O08 GitHub Actions `deploy.yml`: `main` → staging after CI success, tag `v*` → live with required reviewers, `DEPLOY_ENABLED` kill switch, SHA-pinned actions, `contents: read`, concurrency group, post-deploy smoke test (`/health`, `security.txt`). No secrets in logs. _Status: Written (`deploy.yml`). Open until secrets exist and `DEPLOY_ENABLED=true`._
+- [ ] S00-O09 Cron on All-Inkl runs `app:cron:tick` every minute (or the minimum interval). Verify through the log entry and the `/health/ready` queue lag. _Status: Open: KAS cron entry (command in the runbook §2)._
+- [ ] S00-O10 External uptime monitor on `/health` (staging) with email alerts. _Status: Open._
+- [ ] S00-O11 Error tracking project created (decision: Sentry EU or GlitchTip). The DSN is in secrets and the PII scrubber is active. _Status: Open: decision Sentry EU vs. GlitchTip._
 
 ### D — Docs
 
-- [ ] S00-D01 ADR-0002 verification results and ADR-0003 pinned versions filled in.
-- [ ] S00-D02 `docs/02-architecture/runbook.md` started: how to deploy, roll back, read logs and run cron manually.
-- [ ] S00-D03 `CHANGELOG.md` initialised (Conventional Commits generator configured).
-- [ ] S00-D04 [PROGRESS.md](./PROGRESS.md) updated.
+- [ ] S00-D01 ADR-0002 verification results and ADR-0003 pinned versions filled in. _Status: Partly: ADR-0003 versions pinned; ADR-0002 has open verification items (see S00-O05)._
+- [x] S00-D02 `docs/02-architecture/runbook.md` started: how to deploy, roll back, read logs and run cron manually.
+- [ ] S00-D03 `CHANGELOG.md` initialised (Conventional Commits generator configured). _Status: Partly: `CHANGELOG.md` exists; a generator is not configured yet._
+- [ ] S00-D04 [PROGRESS.md](./PROGRESS.md) updated. _Status: Updated: status "in progress", gate not passed._
 
 ---
 
 ## R — Regression checks
 
-- [ ] S00-R01 A fresh clone sets up locally with the documented command(s) and the app loads.
-- [ ] S00-R02 `/health` returns 200 `{"status":"ok"}`. `/health/ready` without a token returns 401/404.
-- [ ] S00-R03 Unknown `/api/*` routes return Problem Details JSON 404. Unknown app routes return the SPA shell.
-- [ ] S00-R04 All security headers are present on HTML and API responses.
-- [ ] S00-R05 Production mode never shows a stack trace.
-- [ ] S00-R06 CI fails when any quality gate fails (verified once by a deliberate failing PR per gate type, then reverted).
-- [ ] S00-R07 Staging deploy + rollback work through the pipeline.
-- [ ] S00-R08 Cron tick processes a test message from the queue within 2 minutes on staging.
+- [x] S00-R01 A fresh clone sets up locally with the documented command(s) and the app loads. _Automated: fresh install verified._
+- [x] S00-R02 `/health` returns 200 `{"status":"ok"}`. `/health/ready` without a token returns 401/404. _Automated: `PlatformEndpointsTest`, E2E._
+- [x] S00-R03 Unknown `/api/*` routes return Problem Details JSON 404. Unknown app routes return the SPA shell. _Automated: `PlatformEndpointsTest`, E2E._
+- [x] S00-R04 All security headers are present on HTML and API responses. _Automated: `PlatformEndpointsTest`, E2E._
+- [x] S00-R05 Production mode never shows a stack trace. _Automated: `ProblemDetailsListenerTest`, prod boot._
+- [ ] S00-R06 CI fails when any quality gate fails (verified once by a deliberate failing PR per gate type, then reverted). _Status: Open: needs GitHub CI._
+- [ ] S00-R07 Staging deploy + rollback work through the pipeline. _Status: Open: needs the staging server._
+- [ ] S00-R08 Cron tick processes a test message from the queue within 2 minutes on staging. _Status: Verified locally (heartbeat handled within one tick); open on staging._
 
 ## Demo script
 
