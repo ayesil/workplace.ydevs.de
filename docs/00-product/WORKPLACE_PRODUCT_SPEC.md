@@ -1,26 +1,15 @@
 # WORKPLACE — The AI Workplace Platform
 
-> **Product specification, architecture brief and GitHub Copilot implementation guide**  
+> **Capability catalogue and product requirements reference**
 > **Working product name:** Workplace  
 > **Product tagline:** The AI Workplace Platform  
-> **Initial development URL:** `https://workplace.ydevs.de` (provisional; configure only after DNS and hosting are ready)  
-> **Product owner / developer:** Abdullatif Yeşil  
-> **Primary market:** Germany and the DACH region  
-> **Primary UI language:** German (`de-DE`)  
-> **Secondary UI language:** English (`en`)  
-> **Document status:** Product vision and implementation baseline; entry-focus hypothesis is provisional and must be validated before pilot scope is fixed.
+> **Initial development URL:** `https://workplace.ydevs.de` (provisional; configure only after DNS and hosting are ready)
+> **Product owner / developer:** Abdullatif Yeşil
+> **Primary market:** Germany and the DACH region
+> **Primary UI language:** German (`de-DE`)
+> **Secondary UI language:** English (`en`)
+> **Document status:** Broad capability catalogue; current product priorities are in [product-strategy.md](./product-strategy.md).
 > **Last updated:** 13 December 2026
-> git: git@github.com:ayesil/workplace.ydevs.de.git
-> server allinkl
-> db mysql
-> local: ddev (vorschlag)
-> php 8.5
-
-! premium quality
-! best award design style
-! clean usefull
-
-sirket icin dashboard, mesajlasma, egitim, sinav, ileride stunden buchen yapilan, rechnung, jira gibi müsteri ticket takibi, hatta is yerinde masa rezervasyon sistemi, anwesenheit sistemi, daha da ilerisi HR sistemi, kariere plattform. cok mu abarttik ama bence harika olur. AI temelli, soru sorup cevaplayabilen.
 
 ---
 
@@ -28,7 +17,7 @@ sirket icin dashboard, mesajlasma, egitim, sinav, ileride stunden buchen yapilan
 
 > **Documentation hub:** this spec now lives at `docs/00-product/WORKPLACE_PRODUCT_SPEC.md`. Binding rules, architecture decisions and the step-by-step delivery plan are in [docs/README.md](../README.md). Where this spec conflicts with the [golden rules](../01-rules/00-golden-rules.md) or an accepted [ADR](../02-architecture/adr/), the rules and ADRs win. In particular, the stack in §7.2 is superseded by [ADR-0002](../02-architecture/adr/0002-hosting-allinkl-first.md) (All-Inkl + MySQL first) and [ADR-0003](../02-architecture/adr/0003-application-stack.md) (Symfony API + React SPA). The task sequence in §17 is superseded by [docs/04-steps/](../04-steps/README.md).
 
-This file is the initial **source of truth** for the Workplace product. Read it before implementing features. It describes the intended full product, but it does **not** mean every module must be built immediately.
+This file describes the broader intended capability set. It is not a release commitment and it is not the source of current prioritisation. Read the [product strategy](./product-strategy.md) for the current market hypothesis and validation approach, the active step for committed scope, and the module spec for implementation requirements.
 
 ### Instructions for GitHub Copilot Agent
 
@@ -120,20 +109,9 @@ Potential early customer groups:
 
 These organisations may have communication spread across email and chat, documents on shared drives, training in spreadsheets, ticket requests in email and time bookings in separate tools. Workplace should reduce this fragmentation without demanding a risky all-at-once migration.
 
-### Initial product focus hypothesis
+### Initial product focus
 
-The first product hypothesis is a German-first workplace for frontline-heavy manufacturing, logistics and technical-service SMEs. The initial customer problem to validate is that employees cannot reliably find company updates, instructions, training and the right route for internal requests, especially when they do not have a personal work e-mail account or desktop computer.
-
-The candidate first-use bundle is:
-
-- Tenant and membership administration, with department, team and location targeting.
-- A mobile-friendly employee home, notifications and a people directory.
-- Announcements and searchable, permission-aware work instructions.
-- Required learning and acknowledgement flows where a customer has a defined need.
-
-This bundle is a discovery hypothesis, not a promise that every listed module belongs in the Step 10 pilot. Before fixing pilot scope, validate the target roles, current workaround, frequency and cost of the problem, adoption constraints for shared devices, buying owner and required integrations with prospective users. Keep the product modular and release one complete workflow at a time. Internal service requests are a later candidate for Step 16, after the platform foundation and pilot gates pass.
-
-External customer ticketing is a separate expansion for companies that provide ongoing services to their own customers. It should follow the internal service desk and a demonstrated customer need. Workplace should not try to replace Jira, Microsoft Teams, HRIS, ERP or payroll as a whole in its first release.
+See [Product Strategy](./product-strategy.md) for the provisional target customer, candidate pilot workflow and validation requirements. This capability catalogue does not commit a module to release 1.0. Internal service requests and external customer ticketing remain separate later candidates under Steps 16 and 17.
 
 ## 2.2 User personas
 
@@ -1968,12 +1946,12 @@ Implement:
 
 # 18. Copy-ready master prompt for GitHub Copilot Agent
 
-Use the following prompt in Copilot Agent. The document lives at `docs/00-product/WORKPLACE_PRODUCT_SPEC.md`; also give the agent `docs/01-rules/` and the current step file from `docs/04-steps/`.
+Use the following prompt in Copilot Agent. Give the agent `docs/00-product/product-strategy.md`, the relevant section of this capability catalogue, `docs/01-rules/` and the current step file from `docs/04-steps/`.
 
 ```text
 You are the senior software architect and implementation engineer for the Workplace project.
 
-First read WORKPLACE_PRODUCT_SPEC.md completely. It is the product source of truth.
+First read product-strategy.md, the applicable project rules and the current step file. WORKPLACE_PRODUCT_SPEC.md is the broad capability catalogue, not a delivery commitment or prioritisation source.
 
 Do not attempt to implement the entire platform at once.
 

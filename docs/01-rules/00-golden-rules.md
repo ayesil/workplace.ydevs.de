@@ -1,7 +1,7 @@
 # 00 — Golden Rules (non-negotiable)
 
 > These rules apply to **every** line of code, every design, every document and every AI prompt in Workplace.
-> A change that breaks a golden rule is not merged, no matter how urgent it is.
+> A change that breaks a golden rule is not promoted, no matter how urgent it is.
 > To change a golden rule you need an ADR accepted by the product owner.
 
 ---
@@ -11,10 +11,10 @@
 | # | Rule |
 | --- | --- |
 | G1 | **Steps are sequential.** Work only on the current step in [PROGRESS.md](../04-steps/PROGRESS.md). The next step starts only after the current step checklist **and** the full [master check](../04-steps/master-check.md) pass. |
-| G2 | **No green, no merge.** CI (tests, static analysis, lint, build, a11y, security scan) must be green. No "fix later" merges. |
-| G3 | **A bug fix always ships with a regression test** that fails without the fix. |
+| G2 | **No green, no promotion.** All required CI and release checks pass on the exact candidate commit. Open S0, S1 and S2 defects block promotion. See [quality management](./07-quality-management.md). |
+| G3 | **A software defect fix ships with a regression test** that fails without the fix. For non-executable documentation or configuration corrections, record the most appropriate regression evidence. |
 | G4 | **Docs are part of the change.** If behaviour, a rule or a decision changes, the related doc changes in the same PR. |
-| G5 | **Small vertical slices.** Each PR delivers one reviewable, working increment (DB → API → UI → tests). Aim for under 400 changed lines, excluding generated files. |
+| G5 | **Small vertical slices.** Each PR delivers one reviewable, working increment (DB → API → UI → tests when applicable). Around 400 changed lines is a review heuristic, not a hard limit. |
 | G6 | **Decisions are written down.** Architectural or cross-module decisions become an ADR ([template](../templates/adr-template.md)). |
 | G7 | **Validate before scaling scope.** A major module starts only after its kickoff spec is written and reviewed ([05-modules](../05-modules/README.md)). |
 
@@ -66,7 +66,7 @@
 | G43 | **German first, no hard-coded text.** All UI strings use translation keys; de-DE and en are complete before a step gate. |
 | G44 | **Mobile is first-class.** Every core flow is usable from 360 px wide upward. |
 | G45 | **One primary action per view.** Clear hierarchy, no clutter, no decoration without purpose. |
-| G46 | **Performance budgets are features** (see [frontend rules](./03-frontend-rules.md#performance-budgets)). A regression blocks the gate. |
+| G46 | **Performance budgets are features** (see [frontend rules](./03-frontend-rules.md#5-performance-budgets)). A confirmed regression blocks the gate until fixed or the budget is changed through a documented decision. |
 
 ## F. Honesty
 
@@ -74,3 +74,4 @@
 | --- | --- |
 | G50 | Never invent legal compliance claims, customer quotes, statistics, credentials or business rules. Unknowns are marked `TODO(decision):` and listed in the step's open questions. |
 | G51 | Report what was **not** tested or could not be run. A silent skip is a defect. |
+| G52 | **Never claim bug-free software.** State the evidence, known issues and residual risks. Gates reduce risk; they do not prove that defects are absent. |

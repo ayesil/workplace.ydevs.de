@@ -45,9 +45,9 @@
 - [x] S00-P02 Root `README.md` has the project intro, quick start (≤ 10 lines) and links into `docs/`.
 - [x] S00-P03 `.github/copilot-instructions.md` created as a thin pointer to `docs/01-rules/` and `docs/04-steps/PROGRESS.md` (no duplicated rules).
 - [x] S00-P04 `.github/pull_request_template.md` copied from [templates/pull-request-template.md](../templates/pull-request-template.md).
-- [x] S00-P05 Issue templates: bug (with severity S1–S4), feature, decision.
+- [x] S00-P05 Issue templates: bug (with severity S0–S4), feature, decision.
 - [x] S00-P06 `CODEOWNERS`, `LICENSE` (proprietary notice), `SECURITY.md` (how to report vulnerabilities).
-- [ ] S00-P07 GitHub labels: `step:NN`, `severity:S1–S4`, `module:<name>`, `type:*`. _Status: Open: verify the labels in the GitHub repository._
+- [ ] S00-P07 GitHub labels: `step:NN`, `severity:S0–S4`, `module:<name>`, `type:*`. _Status: Open: the public repository currently has only generic labels; add the project labels and verify the issue templates._
 
 ### B — Backend skeleton
 
@@ -107,7 +107,7 @@
 - [x] S00-O01 **DDEV** config (mirrors the proven ID project): PHP 8.5, `webserver_type: nginx-fpm`, **MariaDB 10.11** (same as All-Inkl production 10.11.19), `nodejs_version: "24"`, Mailpit, a cron emulation for `app:cron:tick`. _Done: Plus PCOV and Playwright browsers in the web image._
 - [x] S00-O02 One-command setup: `ddev start && ddev composer setup` (install, migrate, seed, build frontend). Documented in the README. _Done: Verified from empty databases: 7 s._
 - [x] S00-O03 Composer scripts: `setup`, `test`, `qa` (all static checks), `fix`; npm scripts: `dev`, `build`, `test`, `test:e2e`, `lint`, `api:generate`, `i18n:check`.
-- [ ] S00-O04 GitHub Actions CI: parallel jobs for backend QA, backend tests (MariaDB 10.11 service), frontend QA, frontend tests, build + size, E2E + axe, security scans. Caching for Composer and npm. The required status checks are set on `main`. _Status: Written (`ci.yml`, 5 jobs, SHA-pinned actions verified against tags). Open until the first green run on GitHub._
+- [ ] S00-O04 GitHub Actions CI and branch rules: parallel jobs for backend QA, backend tests (MariaDB 10.11 service), frontend QA, frontend tests, build + size, E2E + axe, security scans. Caching for Composer and npm. Protect `main` with PR-only changes, required current checks, resolved conversations, stale approval dismissal, no force-push/delete and no bypass. _Status: Workflow is written (`ci.yml`, 5 jobs, SHA-pinned actions). Latest `main` CI failed; branch protection could not be checked without authentication._
 - [ ] S00-O05 **All-Inkl verification:** every item in the [ADR-0002 verification checklist](../02-architecture/adr/0002-hosting-allinkl-first.md#verification-checklist-step-00) is filled in and committed. _Status: Partly: SSH, PHP 8.5, MariaDB 10.11.19, disk done. Open: PHP CLI path, cron type/interval, PHP limits, symlink docroot, extensions, SSE, TLS, SMTP limits._
 - [x] S00-O05a Disk quota resolved (space freed by the product owner on 2026-12-11). Disk usage is still added to monitoring (see S00-O10).
 - [ ] S00-O05b SSH deploy key set up: a **dedicated** Ed25519 key for Workplace CI (not reused from the ID project), authorised on All-Inkl only. The host key is pinned in `KAS_KNOWN_HOSTS`. Hostname, SSH user and account path are stored only in GitHub environment secrets and the git-ignored `server.local.md` / `.env.deploy.local`. _Status: Open: owner action (generate a dedicated key, authorise it in KAS, add GitHub secrets)._

@@ -1,10 +1,10 @@
-## What & why
+## User outcome and why
 
 <!-- One paragraph. Link the step and checklist IDs, e.g. S05-B03, S05-F02 -->
 
 Step: SNN · Checklist items: …
 
-## Changes
+## Scope and changes
 
 - Backend:
 - Frontend:
@@ -19,16 +19,18 @@ Step: SNN · Checklist items: …
 
 ## Checklist (Definition of Done)
 
-- [ ] Works end to end (DB → API → UI)
-- [ ] Tests: happy path, validation, 401, 403, **cross-tenant 404**, audit
+- [ ] Step ID, acceptance criteria and risk class recorded
+- [ ] Applicable tests cover success, invalid input, authorization and tenant boundaries
 - [ ] E2E updated (tagged `@step-NN` if regression-relevant)
-- [ ] Zero warnings: PHPStan max, Deptrac, CS-Fixer, Rector, Oxlint, tsc, build
-- [ ] axe 0 violations, keyboard path checked, light/dark checked
-- [ ] de + en translations complete
-- [ ] `#[PersonalData]` + retention defined for new personal fields
-- [ ] OpenAPI regenerated, TS client regenerated
-- [ ] Docs / module spec / ADR updated
-- [ ] No secrets, no real personal data, no debug leftovers
+- [ ] Applicable static checks, format, type checks and build pass
+- [ ] UI changes: axe, keyboard path, target viewports and themes checked
+- [ ] de + en translations complete for changed UI
+- [ ] Personal-data purpose, access and retention defined when applicable
+- [ ] OpenAPI and generated TS client current when API changes
+- [ ] Docs / module spec / ADR / progress updated when affected
+- [ ] No secrets, real personal data or debug leftovers
+- [ ] No open S0/S1/S2 defect introduced; accepted S3/S4 issues have owner and follow-up
+- [ ] Migration, deployment and recovery impact reviewed when applicable
 
 ## Not tested / could not run
 

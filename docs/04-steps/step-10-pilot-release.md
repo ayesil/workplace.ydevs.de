@@ -5,7 +5,7 @@
 > **Prerequisites:** Steps 00–09 ✅ · Master check passed
 > **Modules touched:** Platform kernel (Tenant, Identity, Audit), Organisation (GDPR registry), Workspace essentials (Notification, Dashboard, Files), all MVP modules (hardening), new Feedback and Privacy self-service features, Ops
 > **Ideas included:** I-16 (GDPR self-service "Meine Daten") · I-15 (works-council sheets bundled into the pilot pack)
-> **Module spec:** N/A (cross-cutting release step) — operations are specified in the [runbook](../02-architecture/runbook.md); GDPR self-service is added to [platform-kernel.md](../05-modules/platform-kernel.md)
+> **Module spec:** N/A (cross-cutting release step) — operations are specified in the [runbook](../02-architecture/runbook.md); GDPR self-service is specified with the platform-kernel module at its Step 01 kickoff and extended during this step.
 
 ---
 
@@ -53,7 +53,7 @@
 - [ ] S10-P01 Pilot success metrics defined from [spec §16](../00-product/WORKPLACE_PRODUCT_SPEC.md#16-product-validation-before-expanding-scope) with targets marked `TODO(decision)`: weekly active users / invited users (central dashboard use), announcements published per manager per month, search-to-open success rate and median time to find a policy, AI answer helpfulness (👍 rate) and citation click rate, trainer time to publish and assign a course, willingness-to-pay interview outcome.
 - [ ] S10-P02 Pilot programme documented: pilot size (target 2–3 tenants), duration, onboarding steps, weekly check-in, exit interview guide, success/failure criteria.
 - [ ] S10-P03 "Meine Daten" content model: per data category the purpose, legal-basis placeholder, retention and recipients, generated from `#[PersonalData]` metadata and the GDPR registry (no hand-maintained copy).
-- [ ] S10-P04 Support process defined: channels (support mail + in-app feedback), pilot response targets marked `TODO(decision)`, severity levels S1–S4, escalation path, ticket handling in a simple tracker until Step 16.
+- [ ] S10-P04 Support process defined: channels (support mail + in-app feedback), pilot response targets marked `TODO(decision)`, severity levels S0–S4 from [testing rules §5](../01-rules/06-testing-rules.md#5-defect-and-incident-policy), escalation path, ticket handling in a simple tracker until Step 16.
 - [ ] S10-P05 Release scope frozen: feature list of 1.0, known limitations list, entitlements per pilot tenant.
 
 ### B — Backend
@@ -122,7 +122,7 @@
 
 ### D — Docs
 
-- [ ] S10-D01 Runbook `docs/02-architecture/runbook.md` complete (deploy, rollback, backup/restore, incident, maintenance, secrets rotation, demo reset); module spec [platform-kernel.md](../05-modules/platform-kernel.md) updated with GDPR self-service; [module map](../02-architecture/module-map.md) updated (Privacy self-service, Feedback); [glossary](../00-product/glossary.md) extended (Data-subject request/Betroffenenanfrage, AVV, Sub-processor/Unterauftragsverarbeiter, RTO/RPO).
+- [ ] S10-D01 Runbook `docs/02-architecture/runbook.md` complete (deploy, rollback, backup/restore, incident, maintenance, secrets rotation, demo reset); platform-kernel module spec updated with GDPR self-service; [module map](../02-architecture/module-map.md) updated (Privacy self-service, Feedback); [glossary](../00-product/glossary.md) extended (Data-subject request/Betroffenenanfrage, AVV, Sub-processor/Unterauftragsverarbeiter, RTO/RPO).
 - [ ] S10-D02 Legal template pack in `docs/legal/` — privacy notice, terms, AVV/DPA, TOMs, accessibility statement with BFSG awareness note — each marked "(to be reviewed)" with a review owner and status; no compliance claims made (G50).
 - [ ] S10-D03 Pilot onboarding guide (de): tenant setup, inviting users (incl. without email), first announcement, first course, AI settings, feedback and support contacts.
 - [ ] S10-D04 `openapi.json` regenerated for `v1` 1.0.0; `CHANGELOG.md` and [PROGRESS.md](./PROGRESS.md) updated; gate report includes restore protocol, k6, ASVS and a11y evidence.

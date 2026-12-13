@@ -6,6 +6,8 @@
 > **Modules touched:** <modules from module-map.md>
 > **Ideas included:** <I-xx from innovation-ideas.md>
 > **Module spec:** [05-modules/<module>.md](../05-modules/<module>.md) (written at kickoff)
+> **User outcome and evidence:** <validated problem or hypothesis, source and success signal>
+> **Risk class:** R0 | R1 | R2
 
 ---
 
@@ -66,7 +68,7 @@
 
 ## R — Regression checks
 
-> These are carried into the [master check](./master-check.md) forever. Automate each one as a test tagged `@step-NN`.
+> These are carried into the [master check](../04-steps/master-check.md) forever. Automate each one as a test tagged `@step-NN`.
 
 - [ ] SNN-R01 …
 
@@ -77,9 +79,14 @@
 ## Exit criteria
 
 - All checklist items are ticked or `N/A` with a reason.
-- The [master check](./master-check.md) passed.
+- The [master check](../04-steps/master-check.md) passed.
 - …
 
 ## Open questions
 
 - `TODO(decision)` …
+
+## Known issues and residual risks
+
+| ID | Severity | User impact | Workaround | Owner | Follow-up |
+| --- | --- | --- | --- | --- | --- |
