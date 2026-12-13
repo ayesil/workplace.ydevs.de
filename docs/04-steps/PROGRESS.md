@@ -6,7 +6,7 @@
 
 ## Current step
 
-**Step 00 — Project bootstrap & quality toolchain** · Status: 🟡 In progress (55 / 70 checklist items checked; all five GitHub CI jobs pass on `1658952`; SSH and PHP CLI are verified. Staging has valid Let's Encrypt TLS but still serves a hosting placeholder; app deployment, staging protection and repository protection checks remain open) · [interim report](./gate-reports/step-00.md)
+**Step 00 — Project bootstrap & quality toolchain** · Status: 🟡 In progress (56 / 70 checklist items checked; all five GitHub CI jobs pass on `4d404dc`; staging runs release 4 from that commit with valid Let's Encrypt TLS, the SPA, health endpoints and a verified rollback. Staging access protection, GitHub repository settings, recurring KAS cron and monitoring remain open) · [gate report](./gate-reports/step-00.md)
 
 ## Steps
 

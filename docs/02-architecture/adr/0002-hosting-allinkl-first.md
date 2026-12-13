@@ -30,16 +30,16 @@ The project owner already has All-Inkl hosting and wants to start there with **M
 - [x] All-Inkl tariff supports **SSH** access (confirmed by the product owner on 2026-12-11). Set up key-based login for a deploy key; no password auth in CI.
 - [x] PHP **8.5** is offered by the tariff (KAS PHP version selector: 5.6 … 8.5). Select 8.5 for the domain and subdomain.
 - [x] **PHP 8.5 CLI** binary path over SSH confirmed: `/usr/bin/php85` reports PHP 8.5.13; `/usr/bin/composer` reports Composer 2.11.3 (2026-12-13).
-- [ ] **Cron type:** CLI command or URL call. If URL only, implement `/_internal/cron/{secret}` with a constant-time token check, IP allowlist where possible, and a 50 s time box.
-- [ ] Shortest cron interval: ______
+- [ ] **Cron type:** CLI command or URL call. If URL only, implement `/_internal/cron/{secret}` with a constant-time token check, IP allowlist where possible, and a 50 s time box. _Open: KAS scheduler configuration not available through SSH._
+- [ ] Shortest cron interval: ______ _Open: confirm in KAS._
 - [x] Database engine and version: **MariaDB 10.11.19**. DDEV: `database: {type: mariadb, version: "10.11"}`.
 - [x] Disk quota: the owner reported 25.894 / 50.000 GB used on 2026-12-13 (24.106 GB free). Keep ≥ 5 GB headroom and monitor disk usage.
 - [x] Deployment pattern: **Deployer 8 + GitHub Actions**, proven on the sibling project "ayesil ID" on the same All-Inkl setup. Workplace copies it ([architecture-overview §7](../architecture-overview.md#7-deployment-phase-1)).
 - [ ] `max_execution_time`, `memory_limit`, `upload_max_filesize` and `post_max_size` values recorded. CLI reports `0`, `512M`, `512M` and `512M`; the KAS/PHP-FPM values remain unverified.
-- [x] The document root can point to `current/public` (symlink) for atomic deploys. The owner set the live root to `/live/current/public`; the `current` directory is empty and must be replaced with a Deployer symlink during the first release.
+- [x] The document root can point to `current/public` (symlink) for atomic deploys. Staging now serves Deployer release 4 through `current/public`; the live root is configured to `/live/current/public` and awaits its first release.
 - [x] PHP CLI extensions: `intl`, `pdo_mysql`, `sodium`, `gd`, `imagick`, `zip`, `opcache`, `mbstring` are loaded. `gd` is available; Imagick emits an ImageMagick version mismatch warning during CLI startup.
 - [ ] Output buffering and proxy behaviour: SSE/streaming possible? (yes/no)
-- [ ] Let's Encrypt TLS for `workplace.ydevs.de` and `staging.workplace.ydevs.de`. Staging's Let's Encrypt certificate was verified on 2026-12-13; the owner reports SSL active for the live domain, which was not independently checked.
+- [ ] Let's Encrypt TLS for `workplace.ydevs.de` and `staging.workplace.ydevs.de`. Staging's certificate was verified on 2026-12-13. The owner reports SSL active for the live domain, which was not independently checked.
 - [ ] SMTP limits (mails per hour) recorded. Notification digests respect them.
 
 Runtime secrets use the ignored `shared/.env.local` file with mode 600. The Symfony secrets vault is not used for All-Inkl deployment; see decision 2 above.

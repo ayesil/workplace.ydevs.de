@@ -1,19 +1,19 @@
 # Gate Report — Step 00: Project bootstrap & quality toolchain
 
 - **Date:** 2026-12-13 (interim report, reconciled during review)
-- **Reviewed CI commit:** `1658952` (`chatgpt-codex`)
+- **Reviewed CI commit:** `4d404dc49c7c9cec3561e34799bb16cde540fd1c` (`chatgpt-codex`; GitHub Actions run `49155537124`)
 - **Tag:** not yet (`step-00-done` after the remaining items)
-- **Result:** ☐ PASSED ☒ NOT YET: local checks and all five GitHub CI jobs pass on `943a7a7`; GitHub repository settings and release preparation remain open.
+- **Result:** ☐ PASSED ☒ NOT YET: local checks and all five GitHub CI jobs pass on `4d404dc`; staging deploy and rollback are verified. The master check and Step 00 still have external blockers, including GitHub settings, staging access protection, recurring cron and monitoring.
 
 ## 1. Summary
 
-The local platform works end to end. Symfony 8.2.1 on PHP 8.5 and MariaDB 10.11 serves a JSON API (health, Problem Details, security headers, request IDs, PII-safe logs) and the built React 19 / TypeScript 7 SPA. A cron tick runs the scheduler and the queue. GitHub Actions run `49152466880` passed all five jobs on `1658952`: backend QA, backend tests (25 tests, 95 assertions), frontend, gitleaks and E2E/accessibility. The earlier PHPUnit error was caused by `tests/Application` existing locally as an empty directory, which Git does not track. A tracked `tests/Application/README.md` preserves the suite path in clean checkouts. The earlier schema failure was reproduced: there are no mapped ORM entities yet, while the Doctrine Messenger migration creates an infrastructure table, so full schema synchronization reports a mismatch. CI validates mappings and skips only that synchronization comparison while no ORM entities exist; it performs full validation as soon as a mapped entity is added. CI runs on every branch push and pull request. SSH access, PHP CLI, Composer and CLI extensions were verified on All-Inkl. A read-only check on 2026-12-13 verified a Let's Encrypt certificate on the staging hostname. SSH found that `staging/current` is a directory rather than a release symlink and that `staging/shared/.env.local` is missing. The root serves the hosting placeholder; `/health` and `/robots.txt` return 404. GitHub branch protection, staging protection and deployment remain open.
+The local platform works end to end. Symfony 8.2.1 on PHP 8.5 and MariaDB 10.11 serves a JSON API (health, Problem Details, security headers, request IDs, PII-safe logs) and the built React 19 / TypeScript 7 SPA. GitHub Actions run `49155537124` passed all five jobs on `4d404dc`: backend QA, backend tests, frontend, secret scan and E2E/accessibility. CI runs on every branch push and pull request. The earlier PHPUnit error was caused by `tests/Application` existing locally as an empty directory, which Git does not track. A tracked `tests/Application/README.md` preserves the suite path in clean checkouts. The schema check skips only synchronization while there are no mapped ORM entities; mapping validation still runs. All-Inkl SSH, PHP CLI, Composer and CLI extensions were verified. Staging has valid Let's Encrypt TLS and now serves the Workplace SPA at `/`. Release 4 is the exact reviewed commit. `/health` returns 200 JSON, `/robots.txt` and `/security.txt` return 200, and `/health/ready` reported database, storage and heartbeat healthy after a manual scheduler tick. A direct Deployer rollback to a prior release was also exercised, then release 4 was redeployed. The original staging database password was rotated after a deploy task printed the runtime environment file; the deploy task was fixed and regression-tested so it validates configuration without printing secret values. GitHub branch protection, staging access protection, pipeline deploy and recurring cron remain open.
 
 Deviations from the plan: Oxlint instead of ESLint (TypeScript 7), CSP without nonce (no inline scripts), and environment files instead of the Symfony secrets vault (accepted in ADR-0002). Storybook was added after the original interim report.
 
 ## 2. Step checklist
 
-- Items total: 70 · checked: 55 · open: 15. The checked count matches the Step 00 checklist. Some unchecked items are partly complete; their notes describe the remaining work. The gate is still open.
+- Items total: 70 · checked: 56 · open: 14. The checked count matches the Step 00 checklist. Some unchecked items are partly complete; their notes describe the remaining work. The gate is still open.
 
 ## 3. Evidence (local, 2026-12-13)
 
@@ -43,18 +43,19 @@ Deviations from the plan: Oxlint instead of ESLint (TypeScript 7), CSP without n
 
 | Command / check | Reason | Follow-up |
 | --- | --- | --- |
-| GitHub Actions CI, required checks, labels | All five jobs pass on `943a7a7` in run `49149738195`. GitHub CLI/authenticated write access is unavailable in this environment, so repository branch protection and project label settings could not be verified or changed. | Configure labels and `main` protection in GitHub; verify required status checks and deliberate-failure behavior, then update S00-P07, S00-O04 and S00-R06 |
-| `dep deploy staging`, rollback, smoke test | Not run. The hostname currently serves a hosting placeholder, and the staging release, document root, protected runtime configuration and CI secrets are not verified. The local SSH key is not confirmed as the dedicated CI key. | Verify the staging document root and isolated runtime/database configuration, protect staging, then run deployment, smoke test and rollback (runbook §2) |
-| Cron on All-Inkl, uptime monitor, error tracking | Not verified in this review; the earlier report records these as open | Verify cron and monitoring on staging; decide Sentry EU or GlitchTip |
-| securityheaders.com, Lighthouse | Need the Workplace release deployed on the public staging URL; Lighthouse CI starts in Step 02 | After the app is deployed to staging |
+| GitHub Actions CI, required checks, labels | All five jobs pass on `4d404dc` in run `49155537124`. GitHub CLI/authenticated settings access is unavailable, so branch protection, required-check policy and project labels were not verified or changed. | Configure labels and `main` protection in GitHub; verify required checks and deliberate-failure behavior, then update S00-P07, S00-O04 and S00-R06 |
+| Staging deploy, rollback and HTTP smoke test | Direct Deployer deploy from `chatgpt-codex` and rollback were verified. Release 4 runs `4d404dc`; `/`, `/health`, `/robots.txt`, `/security.txt` return 200 and readiness is healthy after a manual tick. | Configure GitHub environment secrets and `DEPLOY_ENABLED`, then exercise the standard Actions pipeline; configure KAS directory protection (runbook §2) |
+| Cron on All-Inkl, uptime monitor, error tracking | No SSH-user crontab is available. Manual scheduler tick/queue consume succeeded and readiness returned healthy. No uptime monitor is configured; Sentry EU vs GlitchTip remains undecided. | Add KAS recurring cron and monitor; choose an error tracker |
+| securityheaders.com, Lighthouse | Staging app is deployed; external header grading remains unrun. Lighthouse CI starts in Step 02. | Run the external header review; add Lighthouse CI in Step 02 |
 | Manual screen-reader pass | Placeholder page only; axe is clean | Step 02 |
 
 ## 5. Reconciliation notes
 
-- The Step 00 checklist has 70 items: 55 checked and 15 unchecked. The prior review had 54 checked and 16 unchecked.
-- The schema check is aligned with the current bootstrap state. The PHPUnit failure was caused by an untracked empty test suite directory and is fixed with a tracked README; all five jobs passed on `943a7a7`. Branch protection still needs authenticated verification.
+- The Step 00 checklist has 70 items: 56 checked and 14 unchecked. Staging hostname, TLS, document-root target and application deployment are now verified; S00-O06 is complete.
+- The schema check is aligned with the current bootstrap state. The PHPUnit failure was caused by an untracked empty test suite directory and is fixed with a tracked README; all five jobs passed on `4d404dc`. Branch protection still needs authenticated verification.
+- `deploy:check_env` used to print the complete runtime environment file in deployment logs. It now runs a dedicated validator that reports missing/invalid keys without values; a regression test checks that secret values never appear in output. The exposed staging DB credential was rotated immediately.
 - Storybook is now present and its setup is described in the Step 00 checklist and Progress decision log.
 
 ## 6. Bugs
 
-No application defect was identified. Fixed during the step: PHPUnit could not find `tests/Application` in clean checkouts because the local empty directory was not tracked; a README now preserves it. Also fixed: schema validation during the no-entity bootstrap phase, wrong SHAs for two GitHub Actions (verified against tags), CSP `upgrade-insecure-requests` broke WebKit on HTTP, empty `openapi.json` from `composer -q`, stale `composer.lock`, codegen `node_modules` almost committed. Confirm PHPUnit on the next GitHub run.
+Fixed during the step: PHPUnit could not find `tests/Application` in clean checkouts because the local empty directory was not tracked; a README now preserves it. Also fixed: schema validation during the no-entity bootstrap phase, wrong SHAs for two GitHub Actions (verified against tags), CSP `upgrade-insecure-requests` broke WebKit on HTTP, empty `openapi.json` from `composer -q`, stale `composer.lock`, codegen `node_modules` almost committed, and the deploy environment validator printing secret values. A regression test covers the validator output. Remaining risks include public staging access until KAS directory protection is enabled, no recurring scheduler, and no external uptime/error monitor.
