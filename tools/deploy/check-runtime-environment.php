@@ -16,6 +16,8 @@ $required = [
     'DATABASE_URL' => '/^DATABASE_URL=\S+$/m',
     'DEFAULT_URI' => '/^DEFAULT_URI=\S+$/m',
     'HEALTH_READY_TOKEN' => '/^HEALTH_READY_TOKEN=\S+$/m',
+    'CRON_HTTP_USER' => '/^CRON_HTTP_USER=\S+$/m',
+    'CRON_HTTP_PASSWORD' => '/^CRON_HTTP_PASSWORD=\S+$/m',
 ];
 $invalid = [];
 

@@ -6,7 +6,7 @@
 
 ## Current step
 
-**Step 00 — Project bootstrap & quality toolchain** · Status: 🟡 In progress (56 / 70 checklist items checked; all five GitHub CI jobs pass on `4d404dc`; staging runs release 4 from that commit with valid Let's Encrypt TLS, the SPA, health endpoints and a verified rollback. Staging access protection, GitHub repository settings, recurring KAS cron and monitoring remain open) · [gate report](./gate-reports/step-00.md)
+**Step 00 — Project bootstrap & quality toolchain** · Status: 🟡 In progress (56 / 70 checklist items checked; all five GitHub CI jobs pass on `4d404dc`; staging runs release 4 from that commit with valid Let's Encrypt TLS, the SPA, health endpoints and a verified rollback. URL cron with HTTP Basic Auth is implemented for the KAS form; deployment and recurring job verification remain open. Staging access protection, GitHub settings and monitoring also remain open) · [gate report](./gate-reports/step-00.md)
 
 ## Steps
 

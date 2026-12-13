@@ -17,6 +17,8 @@ final class RuntimeEnvironmentCheckTest extends TestCase
             'DEFAULT_URI=https://staging.example.test',
             'DATABASE_URL="mysql://user:'.$secret.'@localhost/db"',
             'HEALTH_READY_TOKEN='.$secret,
+            'CRON_HTTP_USER=staging-cron',
+            'CRON_HTTP_PASSWORD='.$secret,
             'APP_DEBUG=0',
         ]));
 
@@ -34,6 +36,8 @@ final class RuntimeEnvironmentCheckTest extends TestCase
             'DEFAULT_URI=https://staging.example.test',
             'DATABASE_URL=',
             'HEALTH_READY_TOKEN='.$secret,
+            'CRON_HTTP_USER=staging-cron',
+            'CRON_HTTP_PASSWORD='.$secret,
             'APP_DEBUG=1',
         ]));
 

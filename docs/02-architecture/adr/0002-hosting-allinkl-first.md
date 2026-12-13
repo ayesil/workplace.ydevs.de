@@ -30,8 +30,8 @@ The project owner already has All-Inkl hosting and wants to start there with **M
 - [x] All-Inkl tariff supports **SSH** access (confirmed by the product owner on 2026-12-11). Set up key-based login for a deploy key; no password auth in CI.
 - [x] PHP **8.5** is offered by the tariff (KAS PHP version selector: 5.6 … 8.5). Select 8.5 for the domain and subdomain.
 - [x] **PHP 8.5 CLI** binary path over SSH confirmed: `/usr/bin/php85` reports PHP 8.5.13; `/usr/bin/composer` reports Composer 2.11.3 (2026-12-13).
-- [ ] **Cron type:** CLI command or URL call. If URL only, implement `/_internal/cron/{secret}` with a constant-time token check, IP allowlist where possible, and a 50 s time box. _Open: KAS scheduler configuration not available through SSH._
-- [ ] Shortest cron interval: ______ _Open: confirm in KAS._
+- [x] **Cron type:** URL call with HTTP Basic Auth, because KAS Cronjobs invokes URLs. `/_internal/cron/tick` requires HTTPS, compares dedicated stage credentials in constant time, returns no command output, and caps each run at 50 s (default 20 s). The existing lock prevents overlapping ticks.
+- [x] Shortest cron interval: **one minute** (the KAS form offers a minutely interval).
 - [x] Database engine and version: **MariaDB 10.11.19**. DDEV: `database: {type: mariadb, version: "10.11"}`.
 - [x] Disk quota: the owner reported 25.894 / 50.000 GB used on 2026-12-13 (24.106 GB free). Keep ≥ 5 GB headroom and monitor disk usage.
 - [x] Deployment pattern: **Deployer 8 + GitHub Actions**, proven on the sibling project "ayesil ID" on the same All-Inkl setup. Workplace copies it ([architecture-overview §7](../architecture-overview.md#7-deployment-phase-1)).

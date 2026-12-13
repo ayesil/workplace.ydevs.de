@@ -63,6 +63,46 @@ final class PlatformEndpointsTest extends WebTestCase
         self::assertSame('degraded', $this->json()['status']);
     }
 
+    public function testCronTickIsHiddenWithoutConfiguredCredentials(): void
+    {
+        $this->client->request('GET', '/_internal/cron/tick', server: ['HTTPS' => 'on']);
+
+        self::assertResponseStatusCodeSame(404);
+    }
+
+    public function testCronTickRejectsInvalidCredentials(): void
+    {
+        $this->client->request('GET', '/_internal/cron/tick', server: [
+            'HTTPS' => 'on',
+            'PHP_AUTH_USER' => 'wrong-user',
+            'PHP_AUTH_PW' => 'wrong-password',
+        ]);
+
+        self::assertResponseStatusCodeSame(404);
+    }
+
+    public function testCronTickRunsWithValidCredentialsOverHttps(): void
+    {
+        $this->client->request('GET', '/_internal/cron/tick', server: [
+            'HTTPS' => 'on',
+            'PHP_AUTH_USER' => 'test-cron-user',
+            'PHP_AUTH_PW' => 'test-cron-password',
+        ]);
+
+        self::assertResponseStatusCodeSame(204);
+        self::assertStringStartsWith('no-store', (string) $this->client->getResponse()->headers->get('Cache-Control'));
+    }
+
+    public function testCronTickRejectsValidCredentialsOverHttp(): void
+    {
+        $this->client->request('GET', '/_internal/cron/tick', server: [
+            'PHP_AUTH_USER' => 'test-cron-user',
+            'PHP_AUTH_PW' => 'test-cron-password',
+        ]);
+
+        self::assertResponseStatusCodeSame(404);
+    }
+
     #[DataProvider('problemCases')]
     public function testApiErrorsAreProblemDetails(string $method, string $path, int $status, string $slug): void
     {

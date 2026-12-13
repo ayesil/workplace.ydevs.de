@@ -25,15 +25,16 @@
    DEFAULT_URI=https://staging.workplace.ydevs.de
    DATABASE_URL="mysql://<user>:<password>@localhost:3306/<db>?charset=utf8mb4&serverVersion=10.11.19-MariaDB"
    HEALTH_READY_TOKEN=<random token>
+   CRON_HTTP_USER=<random username, unique per stage>
+   CRON_HTTP_PASSWORD=<random password, unique per stage>
+   CRON_HTTP_TIME_LIMIT=20
    MAILER_DSN=smtp://<user>:<password>@<kas-smtp-host>:587
    TRUSTED_PROXIES=127.0.0.1
    ```
 
 6. KAS cron (every minute, or the shortest interval the tariff allows):
 
-   ```text
-   /usr/bin/php85 <base>/<stage>/current/bin/console app:cron:tick --time-limit=50 --env=prod
-   ```
+   Create an active URL cron for `https://<stage-host>/_internal/cron/tick`, select the shortest interval (one minute when available), and fill in the HTTP user/password from that stage's `shared/.env.local`. The endpoint accepts HTTPS GET requests with HTTP Basic Auth, returns `204` after a successful tick, hides invalid credentials with `404`, and caps the run at 50 seconds (configured to 20 seconds by default). The existing tick lock skips overlapping runs. Do not put credentials in the URL.
 
 7. GitHub: environment `staging` / `live` with the secrets `DEPLOY_SSH_KEY`, `KAS_KNOWN_HOSTS`, `DEPLOY_HOST`, `DEPLOY_USER`, `DEPLOY_BASE_PATH` and the variable `APP_URL`. Set `live` to require a reviewer. Set the repository variable `DEPLOY_ENABLED=true`.
 8. External uptime monitor on `<url>/health` (1 minute) and on `<url>/health/ready` with the `X-Health-Token` header (5 minutes).
@@ -52,7 +53,7 @@
 
 ## 4. Jobs and cron
 
-- `app:cron:tick` runs due scheduler tasks and consumes the `async` queue for up to 50 s. A lock prevents overlapping ticks.
+- `app:cron:tick` runs due scheduler tasks and consumes the `async` queue for up to 50 s. A lock prevents overlapping ticks. On All-Inkl URL cron, `/_internal/cron/tick` runs the same command with a 20 s default time limit and HTTP Basic Auth.
 - The scheduler sends a heartbeat every minute. `/health/ready` reports `heartbeat: false` when the last one is older than 180 s: cron, scheduler or queue is stuck.
 - Failed messages: `bin/console messenger:failed:show`, retry with `messenger:failed:retry`.
 
