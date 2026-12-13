@@ -6,7 +6,7 @@
 
 ## Current step
 
-**Step 00 — Project bootstrap & quality toolchain** · Status: 🟡 In progress (55 / 70 checklist items checked; all five GitHub CI jobs pass on `943a7a7`; SSH and PHP CLI are verified. The product is not live; deployment, staging and repository protection checks remain open) · [interim report](./gate-reports/step-00.md)
+**Step 00 — Project bootstrap & quality toolchain** · Status: 🟡 In progress (55 / 70 checklist items checked; all five GitHub CI jobs pass on `943a7a7`; SSH and PHP CLI are verified. The staging hostname now responds over HTTPS, but serves a hosting placeholder; app deployment, staging protection and repository protection checks remain open) · [interim report](./gate-reports/step-00.md)
 
 ## Steps
 
