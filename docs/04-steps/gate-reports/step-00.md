@@ -3,7 +3,7 @@
 - **Date:** 2026-12-13 (interim report, reconciled during review)
 - **Reviewed CI commit:** `609f9a8819afeaa6fefa80930011bac6aeb1d066` (`chatgpt-codex`; GitHub Actions run `49158118409`)
 - **Tag:** not yet (`step-00-done` after the remaining items)
-- **Result:** ☐ PASSED ☒ NOT YET: local QA/tests and all five GitHub CI jobs pass on `609f9a8`; staging deploy, rollback and the protected URL tick endpoint are verified. The master check and Step 00 still have external blockers, including GitHub settings, staging access protection, recurring KAS cron and monitoring.
+- **Result:** ☐ PASSED ☒ NOT YET: local QA/tests and all five GitHub CI jobs pass on code commit `609f9a8`; staging deploy, rollback and the protected URL tick endpoint are verified. The owner created the minutely KAS cron and two successive automatic heartbeat intervals passed. The master check and Step 00 still have external blockers, including GitHub settings, staging access protection and monitoring.
 
 ## 1. Summary
 
@@ -33,7 +33,7 @@ Deviations from the plan: Oxlint instead of ESLint (TypeScript 7), CSP without n
 | Build + size | `npm run build`, `npm run size` | ✅ 121 kB of 200 kB (gzip) |
 | E2E + axe | Playwright, Chromium + WebKit + mobile | ✅ GitHub run `49149738195` |
 | Prod boot | `APP_ENV=prod cache:clear`, `about` | ✅ |
-| Cron + heartbeat | HTTPS `/_internal/cron/tick` with staging Basic Auth, then `/health/ready` with its health token | ✅ valid tick returned 204 and refreshed heartbeat age from 151 to 1 second; database, storage and heartbeat true |
+| Cron + heartbeat | Active minutely KAS URL cron, then `/health/ready` with its health token | ✅ two successive automatic intervals returned healthy database, storage and heartbeat checks; heartbeat age changed 91 → 30 → 43 seconds |
 | Secrets | full-history gitleaks scan | ✅ local scan found no leaks; GitHub `Secret scan (gitleaks)` passed in run `49149738195` |
 | Deploy config | `dep tree deploy` | ✅ task order correct (not run against a server) |
 | All-Inkl SSH probe | SSH checks for PHP, Composer, extensions, runtime configuration and release paths | ✅ dedicated local Ed25519 key authenticates; PHP CLI 8.5.13, Composer 2.11.3 and required extensions are present. CLI startup emits an Imagick/ImageMagick version warning. Shell crontab is unavailable; KAS provides URL cron. The live root is configured to `/live/current/public` and awaits its first release. |
@@ -45,14 +45,14 @@ Deviations from the plan: Oxlint instead of ESLint (TypeScript 7), CSP without n
 | --- | --- | --- |
 | GitHub Actions CI, required checks, labels | All five jobs pass on `609f9a8` in run `49158118409`. GitHub CLI/authenticated settings access is unavailable, so branch protection, required-check policy and project labels were not verified or changed. | Configure labels and `main` protection in GitHub; verify required checks and deliberate-failure behavior, then update S00-P07, S00-O04 and S00-R06 |
 | Staging deploy, rollback and HTTP smoke test | Direct Deployer deploy from `chatgpt-codex` and rollback were verified. Release 5 runs `609f9a8`; `/`, `/health`, `/robots.txt`, `/security.txt` return 200 and the protected tick endpoint returns expected auth statuses. | Configure GitHub environment secrets and `DEPLOY_ENABLED`, then exercise the standard Actions pipeline; configure KAS directory protection (runbook §2) |
-| Cron on All-Inkl, uptime monitor, error tracking | KAS panel provides HTTPS URL cron, Basic Auth fields and one-minute intervals. One authenticated call to the deployed endpoint refreshed readiness heartbeat and returned 204. No recurring job is configured. No uptime monitor is configured; Sentry EU vs GlitchTip remains undecided. | Create the active minutely KAS URL cron and verify two automatic heartbeat intervals; add monitor and choose an error tracker |
+| Uptime monitor and error tracking | KAS URL cron is active; two automatic heartbeat intervals were verified. No uptime monitor is configured; Sentry EU vs GlitchTip remains undecided. | Add monitor and choose an error tracker |
 | securityheaders.com, Lighthouse | Staging app is deployed; external header grading remains unrun. Lighthouse CI starts in Step 02. | Run the external header review; add Lighthouse CI in Step 02 |
 | Manual screen-reader pass | Placeholder page only; axe is clean | Step 02 |
 
 ## 5. Reconciliation notes
 
-- The Step 00 checklist has 70 items: 56 checked and 14 unchecked. Staging hostname, TLS, document-root target and application deployment are verified; S00-O06 is complete.
-- The schema check is aligned with the current bootstrap state. The PHPUnit failure was caused by an untracked empty test suite directory and is fixed with a tracked README; all five jobs passed on `609f9a8`. Branch protection still needs authenticated verification.
+- The Step 00 checklist has 70 items: 58 checked and 12 unchecked. Staging hostname, TLS, document-root target, application deployment and recurring KAS cron are verified; S00-O06, S00-O09 and S00-R08 are complete.
+- The schema check is aligned with the current bootstrap state. The PHPUnit failure was caused by an untracked empty test suite directory and is fixed with a tracked README; all five jobs passed on `609f9a8`, and the docs-only follow-up `d15a19b` also passed all five jobs in run `49160462085`. Branch protection still needs authenticated verification.
 - `deploy:check_env` used to print the complete runtime environment file in deployment logs. It now runs a dedicated validator that reports missing/invalid keys without values; a regression test checks that secret values never appear in output. The exposed staging DB credential was rotated immediately.
 - Storybook is now present and its setup is described in the Step 00 checklist and Progress decision log.
 

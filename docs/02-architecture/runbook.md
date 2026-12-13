@@ -34,7 +34,7 @@
 
 6. KAS cron (every minute, or the shortest interval the tariff allows):
 
-   Create an active URL cron for `https://<stage-host>/_internal/cron/tick`, select the shortest interval (one minute when available), and fill in the HTTP user/password from that stage's `shared/.env.local`. The endpoint accepts HTTPS GET requests with HTTP Basic Auth, returns `204` after a successful tick, hides invalid credentials with `404`, and caps the run at 50 seconds (configured to 20 seconds by default). The existing tick lock skips overlapping runs. Do not put credentials in the URL.
+   Create an active URL cron for `https://<stage-host>/_internal/cron/tick`, select the shortest interval (one minute when available), and fill in the HTTP user/password from that stage's `shared/.env.local`. The endpoint accepts HTTPS GET requests with HTTP Basic Auth, returns `204` after a successful tick, hides invalid credentials with `404`, and caps the run at 50 seconds (configured to 20 seconds by default). The existing tick lock skips overlapping runs. Successful and failed ticks write a duration and exit code to the rotating `cron.log`; no credentials are logged. Do not put credentials in the URL.
 
 7. GitHub: environment `staging` / `live` with the secrets `DEPLOY_SSH_KEY`, `KAS_KNOWN_HOSTS`, `DEPLOY_HOST`, `DEPLOY_USER`, `DEPLOY_BASE_PATH` and the variable `APP_URL`. Set `live` to require a reviewer. Set the repository variable `DEPLOY_ENABLED=true`.
 8. External uptime monitor on `<url>/health` (1 minute) and on `<url>/health/ready` with the `X-Health-Token` header (5 minutes).
@@ -53,7 +53,7 @@
 
 ## 4. Jobs and cron
 
-- `app:cron:tick` runs due scheduler tasks and consumes the `async` queue for up to 50 s. A lock prevents overlapping ticks. On All-Inkl URL cron, `/_internal/cron/tick` runs the same command with a 20 s default time limit and HTTP Basic Auth.
+- `app:cron:tick` runs due scheduler tasks and consumes the `async` queue for up to 50 s. A lock prevents overlapping ticks. On All-Inkl URL cron, `/_internal/cron/tick` runs the same command with a 20 s default time limit and HTTP Basic Auth. Tick results are stored in `<base>/<stage>/shared/var/log/cron-*.log`.
 - The scheduler sends a heartbeat every minute. `/health/ready` reports `heartbeat: false` when the last one is older than 180 s: cron, scheduler or queue is stuck.
 - Failed messages: `bin/console messenger:failed:show`, retry with `messenger:failed:retry`.
 

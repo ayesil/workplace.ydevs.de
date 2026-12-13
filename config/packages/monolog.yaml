@@ -1,6 +1,7 @@
 monolog:
     channels:
         - deprecation
+        - cron
 
 when@dev:
     monolog:
@@ -56,3 +57,9 @@ when@prod:
                 max_files: 7
                 channels: [deprecation]
                 formatter: monolog.formatter.json
+            cron:
+                type: rotating_file
+                path: "%kernel.logs_dir%/cron.log"
+                max_files: 14
+                level: info
+                channels: [cron]
