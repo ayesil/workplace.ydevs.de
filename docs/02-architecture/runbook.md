@@ -46,6 +46,7 @@
 | Deploy staging from your machine | `vendor/bin/dep deploy staging` (needs `.env.deploy.local`) |
 | Deploy live | push a tag `vX.Y.Z` or run the `Deploy` workflow with stage `live` |
 | Roll back | `vendor/bin/dep rollback <stage>`, then check `/health` |
+| Roll back through GitHub Actions | Run the `Deploy` workflow manually, choose `rollback`, then select the stage |
 | Unlock after a failed deploy | `vendor/bin/dep deploy:unlock <stage>` |
 | List releases | `vendor/bin/dep releases <stage>` |
 

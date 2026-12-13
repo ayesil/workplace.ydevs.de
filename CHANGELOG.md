@@ -4,6 +4,22 @@ All notable changes are listed here. Entries follow [Conventional Commits](https
 
 ## Unreleased
 
+<!-- BEGIN GENERATED COMMIT SUMMARY -->
+### Features
+
+* add protected URL cron endpoint for shared hosting ([609f9a8](https://github.com/ayesil/workplace.ydevs.de/commit/609f9a8819afeaa6fefa80930011bac6aeb1d066))
+* log shared-hosting cron tick results ([cf9c5a1](https://github.com/ayesil/workplace.ydevs.de/commit/cf9c5a1d3ab1550b4dac7d82d2c8f9f8a07b5d2b))
+* **quality:** detect unused translation keys ([88fd802](https://github.com/ayesil/workplace.ydevs.de/commit/88fd8024b4eebf8e08fe906979e1f6dade3cd901))
+* **storybook:** add Storybook with project cockpit and component stories ([cb4a9e6](https://github.com/ayesil/workplace.ydevs.de/commit/cb4a9e65c045728c75c30282c60b8a084ba6dcce))
+
+### Bug Fixes
+
+* **ci:** validate empty ORM bootstrap state ([439f833](https://github.com/ayesil/workplace.ydevs.de/commit/439f833170ef734649fb501d44652412760f1a6c))
+* **deploy:** use runtime validator exit status ([4d404dc](https://github.com/ayesil/workplace.ydevs.de/commit/4d404dc49c7c9cec3561e34799bb16cde540fd1c))
+* **deploy:** validate runtime config without logging secrets ([8fa5138](https://github.com/ayesil/workplace.ydevs.de/commit/8fa51380455c9ce8e53eb6351e49ac529d313950))
+* **test:** preserve application suite in clean checkouts ([4fa9390](https://github.com/ayesil/workplace.ydevs.de/commit/4fa93909dc02549b0967d0cadb5525c14879ee40))
+<!-- END GENERATED COMMIT SUMMARY -->
+
 ### Step 00 — Project bootstrap & quality toolchain
 
 - Symfony 8.2 API skeleton with health endpoints, Problem Details, security headers, request IDs, PII-safe JSON logging and a cron tick for scheduler and queue.

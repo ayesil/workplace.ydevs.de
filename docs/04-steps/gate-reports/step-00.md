@@ -1,19 +1,19 @@
 # Gate Report — Step 00: Project bootstrap & quality toolchain
 
 - **Date:** 2026-12-13 (interim report, reconciled during review)
-- **Reviewed CI commit:** `84c0c686ca474ad91893a0f1ad6a58779dfcfb39` (`chatgpt-codex`; GitHub Actions run `49166287804`)
+- **Reviewed CI commit:** `0cdfd36` (`chatgpt-codex`; GitHub Actions run `49166687681`)
 - **Tag:** not yet (`step-00-done` after the remaining items)
-- **Result:** ☐ PASSED ☒ NOT YET: local QA/tests and all five GitHub CI jobs pass on `84c0c68`; staging release 6, rollback, KAS directory protection, protected URL tick and recurring cron are verified. GitHub settings, deployment secrets and monitoring remain open.
+- **Result:** ☐ PASSED ☒ NOT YET: local QA/tests and all five GitHub CI jobs pass on `0cdfd36`; staging release 6, rollback, KAS directory protection, protected URL tick and recurring cron are verified. GitHub settings, deployment secrets and monitoring remain open.
 
 ## 1. Summary
 
-The local platform works end to end. Symfony 8.2.1 on PHP 8.5 and MariaDB 10.11 serves a JSON API (health, Problem Details, security headers, request IDs, PII-safe logs) and the built React 19 / TypeScript 7 SPA. GitHub Actions run `49166287804` passed all five jobs on `84c0c68`: backend QA, backend tests, frontend, secret scan and E2E/accessibility. Local `ddev composer qa` passed and `ddev composer test` passed 31 tests / 115 assertions. CI runs on every branch push and pull request. The earlier PHPUnit error was caused by `tests/Application` existing locally as an empty directory, which Git does not track. A tracked `tests/Application/README.md` preserves the suite path in clean checkouts. The schema check skips only synchronization while there are no mapped ORM entities; mapping validation still runs. All-Inkl SSH, PHP CLI, Composer and CLI extensions were verified. Staging has valid Let's Encrypt TLS and serves the Workplace SPA at `/`. Release 6 runs runtime code `cf9c5a1`. KAS Verzeichnisschutz is active at the stable staging directory: `/` and `/health` return 401 without Basic Auth and 200 with it. The health endpoint and cron job use the same credentials. After that credential update, two successive automatic KAS ticks returned healthy readiness and were recorded in `cron.log`; heartbeat ages were 58 and 40 seconds. The cron log records duration and request ID, not credentials. A direct Deployer rollback to a prior release was exercised before release 6 was deployed. The original staging database password was rotated after a deploy task printed the runtime environment file; the deploy task was fixed and regression-tested so it validates configuration without printing secret values. GitHub branch protection, GitHub deployment secrets and the Actions pipeline deploy remain open.
+The local platform works end to end. Symfony 8.2.1 on PHP 8.5 and MariaDB 10.11 serves a JSON API (health, Problem Details, security headers, request IDs, PII-safe logs) and the built React 19 / TypeScript 7 SPA. GitHub Actions run `49166687681` passed all five jobs on `0cdfd36`: backend QA, backend tests, frontend, secret scan and E2E/accessibility. Local `ddev composer qa` passed and `ddev composer test` passed 31 tests / 115 assertions. CI runs on every branch push and pull request. The earlier PHPUnit error was caused by `tests/Application` existing locally as an empty directory, which Git does not track. A tracked `tests/Application/README.md` preserves the suite path in clean checkouts. The schema check skips only synchronization while there are no mapped ORM entities; mapping validation still runs. All-Inkl SSH, PHP CLI, Composer and CLI extensions were verified. Staging has valid Let's Encrypt TLS and serves the Workplace SPA at `/`. Release 6 runs runtime code `cf9c5a1`. KAS Verzeichnisschutz is active at the stable staging directory: `/` and `/health` return 401 without Basic Auth and 200 with it. The health endpoint and cron job use the same credentials. After that credential update, two successive automatic KAS ticks returned healthy readiness and were recorded in `cron.log`; heartbeat ages were 58 and 40 seconds. The cron log records duration and request ID, not credentials. A direct Deployer rollback to a prior release was exercised before release 6 was deployed. The original staging database password was rotated after a deploy task printed the runtime environment file; the deploy task was fixed and regression-tested so it validates configuration without printing secret values. GitHub branch protection, GitHub deployment secrets and the Actions pipeline deploy remain open.
 
 Deviations from the plan: Oxlint instead of ESLint (TypeScript 7), CSP without nonce (no inline scripts), and environment files instead of the Symfony secrets vault (accepted in ADR-0002). Storybook was added after the original interim report.
 
 ## 2. Step checklist
 
-- Items total: 70 · checked: 56 · open: 14. The checked count matches the Step 00 checklist. Some unchecked items are partly complete; their notes describe the remaining work. The gate is still open.
+- Items total: 70 · checked: 60 · open: 10. The checked count matches the Step 00 checklist. Some unchecked items are partly complete; their notes describe the remaining work. The gate is still open.
 
 ## 3. Evidence (local, 2026-12-13)
 
@@ -31,6 +31,8 @@ Deviations from the plan: Oxlint instead of ESLint (TypeScript 7), CSP without n
 | API types drift | `npm run api:generate` + `git diff` | ✅ |
 | Frontend tests | `npm run test:coverage` | ✅ 7 tests, 96 % lines |
 | Build + size | `npm run build`, `npm run size` | ✅ 121 kB of 200 kB (gzip) |
+| Changelog | `ddev exec -d /var/www/html/frontend npm run changelog` | ✅ Updates the marked Conventional Commits summary and keeps the hand-written step notes intact |
+| Frontend QA after changelog setup | `ddev exec -d /var/www/html/frontend npm run qa` | ✅ TypeScript, Oxlint, Prettier and i18n checks pass |
 | E2E + axe | Playwright, Chromium + WebKit + mobile | ✅ GitHub run `49149738195` |
 | Prod boot | `APP_ENV=prod cache:clear`, `about` | ✅ |
 | Cron + heartbeat | Active minutely KAS URL cron, then `/health/ready` with its health token | ✅ two successive automatic intervals returned healthy database, storage and heartbeat checks; heartbeat age changed 91 → 30 → 43 seconds |
@@ -43,16 +45,16 @@ Deviations from the plan: Oxlint instead of ESLint (TypeScript 7), CSP without n
 
 | Command / check | Reason | Follow-up |
 | --- | --- | --- |
-| GitHub Actions CI, required checks, labels | All five jobs pass on `84c0c68` in run `49166287804`. GitHub CLI/authenticated settings access is unavailable, so branch protection, required-check policy and project labels were not verified or changed. | Configure labels and `main` protection in GitHub; verify required checks and deliberate-failure behavior, then update S00-P07, S00-O04 and S00-R06 |
-| Staging deploy, rollback and HTTP smoke test | Direct Deployer deploy from `chatgpt-codex` and rollback were verified. Release 6 runs `cf9c5a1`. Staging is protected; the deploy workflow now supplies Basic Auth for its staging smoke tests. | Configure GitHub environment secrets, including `STAGING_HTTP_USER` and `STAGING_HTTP_PASSWORD`, and `DEPLOY_ENABLED`, then exercise the standard Actions pipeline |
+| GitHub Actions CI, required checks, labels | All five jobs pass on `0cdfd36` in run `49166687681`. GitHub CLI/authenticated settings access is unavailable, so branch protection, required-check policy and project labels were not verified or changed. | Configure labels and `main` protection in GitHub; verify required checks and deliberate-failure behavior, then update S00-P07, S00-O04 and S00-R06 |
+| Staging deploy, rollback and HTTP smoke test | Direct Deployer deploy from `chatgpt-codex` and rollback were verified. Release 6 runs `cf9c5a1`. Staging is protected; the deploy workflow now supplies Basic Auth for its staging smoke tests and offers manual deploy/rollback actions. | Configure GitHub environment secrets, including `STAGING_HTTP_USER` and `STAGING_HTTP_PASSWORD`, and `DEPLOY_ENABLED`, then exercise both Actions pipeline paths |
 | Uptime monitor and error tracking | KAS URL cron is active; two automatic heartbeat intervals were verified. No uptime monitor is configured; Sentry EU vs GlitchTip remains undecided. | Add monitor and choose an error tracker |
 | securityheaders.com, Lighthouse | Staging app is deployed; external header grading remains unrun. Lighthouse CI starts in Step 02. | Run the external header review; add Lighthouse CI in Step 02 |
 | Manual screen-reader pass | Placeholder page only; axe is clean | Step 02 |
 
 ## 5. Reconciliation notes
 
-- The Step 00 checklist has 70 items: 59 checked and 11 unchecked. Staging hostname, TLS, document-root target, application deployment, Basic Auth protection and recurring KAS cron are verified; S00-S06, S00-O06, S00-O09 and S00-R08 are complete.
-- The schema check is aligned with the current bootstrap state. The PHPUnit failure was caused by an untracked empty test suite directory and is fixed with a tracked README; all five jobs passed on `84c0c68`. Branch protection still needs authenticated verification.
+- The Step 00 checklist has 70 items: 60 checked and 10 unchecked. Staging hostname, TLS, document-root target, application deployment, Basic Auth protection and recurring KAS cron are verified; S00-S06, S00-O06, S00-O09 and S00-R08 are complete.
+- The schema check is aligned with the current bootstrap state. The PHPUnit failure was caused by an untracked empty test suite directory and is fixed with a tracked README; all five jobs passed on `0cdfd36`. Branch protection still needs authenticated verification.
 - `deploy:check_env` used to print the complete runtime environment file in deployment logs. It now runs a dedicated validator that reports missing/invalid keys without values; a regression test checks that secret values never appear in output. The exposed staging DB credential was rotated immediately.
 - Storybook is now present and its setup is described in the Step 00 checklist and Progress decision log.
 

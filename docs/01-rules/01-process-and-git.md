@@ -30,7 +30,7 @@ Every PR:
 
 - SemVer for the product: `0.<step>.<patch>` until the pilot release (Step 10 = `1.0.0`).
 - Every completed step is tagged `step-NN-done` on the commit that passed the gate.
-- `CHANGELOG.md` is generated from Conventional Commits.
+- `CHANGELOG.md` is generated from Conventional Commits with `ddev exec npm --prefix frontend run changelog`; review the generated section before committing it.
 
 ## 5. Step workflow (summary)
 
