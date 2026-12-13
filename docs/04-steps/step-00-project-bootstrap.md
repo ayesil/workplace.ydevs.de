@@ -98,8 +98,8 @@
 - [x] S00-T07 ESLint (typescript-eslint strict-type-checked, react-hooks, jsx-a11y, boundaries, import order) + Prettier, both clean. _Done: Done with **Oxlint** (type-aware, react, jsx-a11y, import, vitest) instead of ESLint, see ADR-0003 amendments._
 - [x] S00-T08 Playwright with Chromium, WebKit and a mobile project + axe. A smoke test (`@step-00`) checks the placeholder page and `/health`. _Done: 15 tests pass (3 projects)._
 - [x] S00-T09 `size-limit` configured with the budgets from [frontend rules §5](../01-rules/03-frontend-rules.md#5-performance-budgets). _Done: 121 kB of 200 kB._
-- [ ] S00-T10 Translation check script (de = en keys, no unused keys) in CI. _Status: Implemented locally: checks locale parity, missing keys and unused static keys, including template-literal keys. Frontend QA passed locally; confirm this version in GitHub CI._
-- [ ] S00-T11 Factories/fixtures framework installed (Foundry) with a `TenantA/TenantB` placeholder plan documented. _Status: Partly: Foundry is installed. The TenantA/TenantB plan is written in Step 01 together with the first tenant entities._
+- [x] S00-T10 Translation check script (de = en keys, no unused keys) in CI. _Done: checks locale parity, missing keys and unused static keys, including template-literal keys. Frontend CI passed on `88fd802`._
+- [x] S00-T11 Factories/fixtures framework installed (Foundry) with a `TenantA/TenantB` placeholder plan documented. _Done: Foundry is installed; Step 01 defines `TenantA` and `TenantB` fixtures for the first tenant-owned resources._
 - [x] S00-T12 Pre-commit hooks (CaptainHook or Husky + lint-staged) run fast checks: CS-Fixer, ESLint and Prettier on staged files. _Done: CaptainHook installed: commit-msg (Conventional Commits) and pre-commit (CS-Fixer, Oxlint, Prettier)._
 
 ### O — Ops & DevOps

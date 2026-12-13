@@ -36,7 +36,7 @@ This ADR clarifies the following rules and supersedes only their absolute wordin
 - Positive: product ideas are separated from validated commitments and executable step scope.
 - Trade-off: kickoff and gate reports require more useful evidence and fewer unchecked claims.
 - Follow-up: align the Documentation Hub, golden rules, testing rules, master check, step workflow and templates with this decision.
-- Follow-up: the schema failure was caused by running ORM schema synchronization with no mapped entities while the Doctrine Messenger migration creates an infrastructure table. CI now skips only the synchronization comparison until the first entity is mapped; mapping validation still runs. This passes locally with the test database and the backend test suite. The old gitleaks job log remains inaccessible without GitHub authentication; a current full-history local scan found no leaks. Confirm both checks in GitHub CI before closing Step 00.
+- Follow-up: the schema failure was caused by running ORM schema synchronization with no mapped entities while the Doctrine Messenger migration creates an infrastructure table. CI now skips only the synchronization comparison until the first entity is mapped; mapping validation still runs. The schema check and gitleaks pass in GitHub CI. The latest run still fails in PHPUnit with exit code 2; its job log requires authenticated GitHub access. The same test suite passes locally on a fresh MariaDB 10.11 test database. Resolve the CI-only test failure before closing Step 00.
 
 ## Verification
 
