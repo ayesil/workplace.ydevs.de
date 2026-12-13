@@ -96,20 +96,10 @@ task('deploy:assets', static function (): void {
 desc('Refuse to deploy when the shared .env.local is missing or unsafe');
 task('deploy:check_env', static function (): void {
     $file = '{{deploy_path}}/shared/.env.local';
-    $content = run("cat {$file} 2>/dev/null || true");
+    $output = run("{{bin/php}} {{release_path}}/tools/deploy/check-runtime-environment.php {$file}");
 
-    if (1 !== preg_match('/^APP_ENV=prod\s*$/m', $content)) {
-        throw error('shared/.env.local: APP_ENV=prod is required.');
-    }
-
-    foreach (['APP_SECRET', 'DATABASE_URL', 'HEALTH_READY_TOKEN', 'DEFAULT_URI'] as $key) {
-        if (1 !== preg_match('/^'.$key.'=\S+/m', $content)) {
-            throw error("shared/.env.local: {$key} is missing or empty.");
-        }
-    }
-
-    if (1 === preg_match('/^APP_DEBUG=(1|true)/m', $content)) {
-        throw error('APP_DEBUG must not be enabled on remote hosts.');
+    if ('Runtime environment is valid.' !== trim($output)) {
+        throw error('shared/.env.local failed validation.');
     }
 
     run("chmod 600 {$file}");
