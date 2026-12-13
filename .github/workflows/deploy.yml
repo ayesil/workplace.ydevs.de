@@ -45,6 +45,8 @@ jobs:
       DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
       DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
       DEPLOY_BASE_PATH: ${{ secrets.DEPLOY_BASE_PATH }}
+      STAGING_HTTP_USER: ${{ secrets.STAGING_HTTP_USER }}
+      STAGING_HTTP_PASSWORD: ${{ secrets.STAGING_HTTP_PASSWORD }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -82,7 +84,14 @@ jobs:
       - name: Smoke test
         env:
           APP_URL: ${{ vars.APP_URL }}
+        shell: bash
         run: |
-          curl -fsS "$APP_URL/health" | grep -q '"status":"ok"'
-          curl -fsS "$APP_URL/.well-known/security.txt" | grep -q '^Contact:'
-          curl -fsSI "$APP_URL/" | grep -qi '^content-security-policy:'
+          auth=()
+          if [[ "$STAGE" == staging ]]; then
+            test -n "$STAGING_HTTP_USER"
+            test -n "$STAGING_HTTP_PASSWORD"
+            auth=(--user "$STAGING_HTTP_USER:$STAGING_HTTP_PASSWORD")
+          fi
+          curl -fsS "${auth[@]}" "$APP_URL/health" | grep -q '"status":"ok"'
+          curl -fsS "${auth[@]}" "$APP_URL/.well-known/security.txt" | grep -q '^Contact:'
+          curl -fsSI "${auth[@]}" "$APP_URL/" | grep -qi '^content-security-policy:'

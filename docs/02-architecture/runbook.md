@@ -13,7 +13,7 @@
 
 ## 2. One-time server setup per stage
 
-1. KAS: create the subdomain, select **PHP 8.5**, set the document root to `<base>/<stage>/current/public`, enable Let's Encrypt.
+1. KAS: create the subdomain, select **PHP 8.5**, set the document root to `<base>/<stage>/current/public`, enable Let's Encrypt. For staging, enable **Verzeichnisschutz** at the stable `<base>/staging/` directory, outside the rotating `current` symlink. Use the same Basic Auth user/password for the staging URL cron and `CRON_HTTP_USER` / `CRON_HTTP_PASSWORD` in `shared/.env.local`.
 2. KAS: create a MariaDB database and user for the stage.
 3. KAS: authorise the Workplace deploy key (Ed25519, dedicated to this project) for SSH.
 4. SSH: check the binaries: `/usr/bin/php85 -v` (8.5.x) and `/usr/bin/php85 /usr/bin/composer --version`.
@@ -36,7 +36,7 @@
 
    Create an active URL cron for `https://<stage-host>/_internal/cron/tick`, select the shortest interval (one minute when available), and fill in the HTTP user/password from that stage's `shared/.env.local`. The endpoint accepts HTTPS GET requests with HTTP Basic Auth, returns `204` after a successful tick, hides invalid credentials with `404`, and caps the run at 50 seconds (configured to 20 seconds by default). The existing tick lock skips overlapping runs. Successful and failed ticks write a duration and exit code to the rotating `cron.log`; no credentials are logged. Do not put credentials in the URL.
 
-7. GitHub: environment `staging` / `live` with the secrets `DEPLOY_SSH_KEY`, `KAS_KNOWN_HOSTS`, `DEPLOY_HOST`, `DEPLOY_USER`, `DEPLOY_BASE_PATH` and the variable `APP_URL`. Set `live` to require a reviewer. Set the repository variable `DEPLOY_ENABLED=true`.
+7. GitHub: environment `staging` / `live` with the secrets `DEPLOY_SSH_KEY`, `KAS_KNOWN_HOSTS`, `DEPLOY_HOST`, `DEPLOY_USER`, `DEPLOY_BASE_PATH` and the variable `APP_URL`. For staging smoke tests, also set `STAGING_HTTP_USER` and `STAGING_HTTP_PASSWORD` to the Verzeichnisschutz credentials. Set `live` to require a reviewer. Set the repository variable `DEPLOY_ENABLED=true`.
 8. External uptime monitor on `<url>/health` (1 minute) and on `<url>/health/ready` with the `X-Health-Token` header (5 minutes).
 
 ## 3. Deploy and roll back
