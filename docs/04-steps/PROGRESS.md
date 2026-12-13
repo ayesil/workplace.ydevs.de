@@ -6,7 +6,7 @@
 
 ## Current step
 
-**Step 00 — Project bootstrap & quality toolchain** · Status: 🟡 In progress (55 / 70 checklist items checked; GitHub CI passes backend QA, frontend, gitleaks and E2E, but the backend PHPUnit job exits 2 and its log needs authenticated access; hosting verification remains open) · [interim report](./gate-reports/step-00.md)
+**Step 00 — Project bootstrap & quality toolchain** · Status: 🟡 In progress (55 / 70 checklist items checked; the PHPUnit CI failure is diagnosed and fixed locally, with a tracked `tests/Application` directory; awaiting a fresh GitHub run. Hosting and repository protection checks remain open) · [interim report](./gate-reports/step-00.md)
 
 ## Steps
 

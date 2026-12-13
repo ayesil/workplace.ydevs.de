@@ -7,7 +7,7 @@
 
 ## 1. Summary
 
-The local platform works end to end. Symfony 8.2.1 on PHP 8.5 and MariaDB 10.11 serves a JSON API (health, Problem Details, security headers, request IDs, PII-safe logs) and the built React 19 / TypeScript 7 SPA. A cron tick runs the scheduler and the queue. The latest GitHub run `49133050243` at `c138005` passed backend QA, frontend (including the unused-translation check), gitleaks and E2E. Composer cache steps also completed. Backend PHPUnit exited with code 2. The job log requires authenticated GitHub access. The same test suite passed locally on a fresh MariaDB 10.11 test database (25 tests, 95 assertions), so the CI difference remains unresolved. The earlier schema failure was reproduced: there are no mapped ORM entities yet, while the Doctrine Messenger migration creates an infrastructure table, so full schema synchronization reports a mismatch. CI now validates mappings and skips only that synchronization comparison while no ORM entities exist; it performs full validation as soon as a mapped entity is added. That check passed locally and in the current GitHub run. CI runs on every branch push and pull request. The deploy workflow was skipped. Staging and branch-protection settings remain unverified.
+The local platform works end to end. Symfony 8.2.1 on PHP 8.5 and MariaDB 10.11 serves a JSON API (health, Problem Details, security headers, request IDs, PII-safe logs) and the built React 19 / TypeScript 7 SPA. A cron tick runs the scheduler and the queue. The latest completed GitHub run `49133440339` at `46bf35f` passed backend QA, frontend, gitleaks and E2E but failed before tests ran: PHPUnit could not find `tests/Application`, a directory that existed locally but was empty and therefore absent from Git. A tracked `tests/Application/README.md` now preserves the suite directory in clean checkouts. The exact CI PHPUnit command passes locally after the change (25 tests, 95 assertions); a new GitHub run is required to confirm the fix. The earlier schema failure was reproduced: there are no mapped ORM entities yet, while the Doctrine Messenger migration creates an infrastructure table, so full schema synchronization reports a mismatch. CI validates mappings and skips only that synchronization comparison while no ORM entities exist; it performs full validation as soon as a mapped entity is added. CI runs on every branch push and pull request. Staging and branch-protection settings remain unverified.
 
 Deviations from the plan: Oxlint instead of ESLint (TypeScript 7), CSP without nonce (no inline scripts), and environment files instead of the Symfony secrets vault (accepted in ADR-0002). Storybook was added after the original interim report.
 
@@ -23,7 +23,7 @@ Deviations from the plan: Oxlint instead of ESLint (TypeScript 7), CSP without n
 | Composer validate + audit | `composer validate --strict`, `composer audit --locked` | ✅ (fixed advisory PKSA-s9y9-sdrj-61sj: `colinodell/json5` 3.0.0 → 3.1.1) |
 | Backend static | `composer qa`: CS-Fixer, Rector, lint:container, lint:yaml, PHPStan **max**, Deptrac, OpenAPI drift | ✅ 0 errors, 0 violations |
 | Schema | `doctrine:mapping:info` conditional + `doctrine:schema:validate --skip-sync --env=test` when no mapped entities exist | ✅ mapping validation passes; synchronization is intentionally deferred until entity mappings exist |
-| Backend tests | `ddev composer test`; exact CI PHPUnit command on a fresh MariaDB 10.11 test database | ✅ local: 25 tests, 95 assertions; ❌ GitHub run `49133050243`: PHPUnit exited 2, log requires repository authentication |
+| Backend tests | Exact CI PHPUnit command (`--coverage-text --only-summary-for-coverage-text`) | ✅ local after tracking the missing suite directory: 25 tests, 95 assertions; fresh GitHub verification pending |
 | Regression group | `bin/phpunit --group regression` | ✅ |
 | Mutation | `infection` | ✅ runs; 82 mutants, 57 killed (threshold starts in Step 01) |
 | npm audit | `npm audit --audit-level=high` | ✅ |
@@ -41,7 +41,7 @@ Deviations from the plan: Oxlint instead of ESLint (TypeScript 7), CSP without n
 
 | Command / check | Reason | Follow-up |
 | --- | --- | --- |
-| GitHub Actions CI, PHPUnit logs, required checks, labels | Run `49133050243` passed backend QA, frontend, gitleaks and E2E; backend PHPUnit exited 2. The job log and repository branch-protection settings require authenticated GitHub access. The local full-history gitleaks scan is clean. | Inspect the backend test log in GitHub, reproduce its exact failing test, and fix it; add project labels and configure `main` protection; update S00-P07, S00-O04 and S00-R06 with evidence |
+| GitHub Actions CI, required checks, labels | Run `49133440339` identified the missing `tests/Application` directory; a tracked README now preserves it. A new run must confirm PHPUnit. Repository branch-protection settings still require authenticated GitHub access. | Confirm the fresh CI run is green; add project labels and configure `main` protection; update S00-P07, S00-O04 and S00-R06 with evidence |
 | `dep deploy staging`, rollback, smoke test | Not verified in this review; the earlier report records missing staging host, deploy key and secrets | Check KAS and GitHub environment settings, then run the staging deployment and rollback gate (runbook §2) |
 | Cron on All-Inkl, uptime monitor, error tracking | Not verified in this review; the earlier report records these as open | Verify cron and monitoring on staging; decide Sentry EU or GlitchTip |
 | securityheaders.com, Lighthouse | Need a public staging URL; Lighthouse CI starts in Step 02 | After staging is live |
@@ -50,9 +50,9 @@ Deviations from the plan: Oxlint instead of ESLint (TypeScript 7), CSP without n
 ## 5. Reconciliation notes
 
 - The Step 00 checklist has 70 items: 55 checked and 15 unchecked. The prior review had 54 checked and 16 unchecked.
-- The schema check is aligned with the current bootstrap state. The latest CI run confirms the schema step and gitleaks pass; PHPUnit remains the only failing CI job. Branch protection still needs authenticated verification.
+- The schema check is aligned with the current bootstrap state. The PHPUnit failure was caused by an untracked empty test suite directory and is fixed locally with a tracked README. Confirm the fix in GitHub CI. Branch protection still needs authenticated verification.
 - Storybook is now present and its setup is described in the Step 00 checklist and Progress decision log.
 
 ## 6. Bugs
 
-No application defect was identified in the historical local run. The current remote PHPUnit failure is unresolved because its log requires authenticated GitHub access; the same command passes locally on an empty test database. Fixed during the step: schema validation during the no-entity bootstrap phase, wrong SHAs for two GitHub Actions (verified against tags), CSP `upgrade-insecure-requests` broke WebKit on HTTP, empty `openapi.json` from `composer -q`, stale `composer.lock`, codegen `node_modules` almost committed.
+No application defect was identified. Fixed during the step: PHPUnit could not find `tests/Application` in clean checkouts because the local empty directory was not tracked; a README now preserves it. Also fixed: schema validation during the no-entity bootstrap phase, wrong SHAs for two GitHub Actions (verified against tags), CSP `upgrade-insecure-requests` broke WebKit on HTTP, empty `openapi.json` from `composer -q`, stale `composer.lock`, codegen `node_modules` almost committed. Confirm PHPUnit on the next GitHub run.
