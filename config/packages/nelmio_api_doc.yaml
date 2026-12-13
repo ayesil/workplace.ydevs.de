@@ -1,0 +1,12 @@
+nelmio_api_doc:
+    documentation:
+        openapi: 3.1.0
+        info:
+            title: Workplace API
+            description: Internal JSON API of the Workplace platform. Errors use RFC 9457 Problem Details.
+            version: 1.0.0
+    areas:
+        default:
+            path_patterns:
+                - ^/api/v1
+                - ^/health$

@@ -74,7 +74,7 @@
 ### F — Frontend & design
 
 - [ ] S02-F01 `tokens.json` in W3C Design Tokens format holds every colour, type, space, radius, elevation, z-index, duration and easing token from the design system §2; Style Dictionary builds `tokens.css` with `[data-theme="light|dark|high-contrast"]` and `prefers-color-scheme` defaults.
-- [ ] S02-F02 Tailwind preset maps only token variables; arbitrary values (`[#…]`, `[13px]`) and raw colour utilities are blocked by a lint rule (stylelint + ESLint) and CI fails on a violation (G40).
+- [ ] S02-F02 Tailwind preset maps only token variables; arbitrary values (`[#…]`, `[13px]`) and raw colour utilities are blocked by a lint rule (stylelint + Oxlint) and CI fails on a violation (G40).
 - [ ] S02-F03 Tenant accent: `generateAccentScale(hex)` produces the accent scale for light, dark and high-contrast; the same contrast algorithm as S02-B02 runs client-side for the live preview; the accent never overrides `--color-ai` or semantic colours.
 - [ ] S02-F04 Inter variable font self-hosted (WOFF2, latin + latin-ext subsets for Turkish/Polish names), `font-display: swap`, preloaded; no request to any third-party font CDN (checked in CI).
 - [ ] S02-F05 Foundations built: `Icon` (Lucide, 16/20/24, decorative vs. labelled), `Text`, `Heading` (balanced wrap), `VisuallyHidden`, `Stack`, `Grid`, `Divider`.

@@ -1,0 +1,6 @@
+node_modules
+src/lib/api/schema.d.ts
+tools/openapi-codegen/node_modules
+playwright-report
+test-results
+coverage

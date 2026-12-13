@@ -1,0 +1,178 @@
+{
+    "name": "ayesil/workplace",
+    "description": "Workplace: the AI workplace platform",
+    "type": "project",
+    "license": "proprietary",
+    "minimum-stability": "stable",
+    "prefer-stable": true,
+    "require": {
+        "ext-ctype": "*",
+        "ext-iconv": "*",
+        "ext-intl": "*",
+        "ext-mbstring": "*",
+        "ext-pdo_mysql": "*",
+        "ext-sodium": "*",
+        "php": "^8.5",
+        "phpdocumentor/reflection-docblock": "^6.0.3",
+        "phpstan/phpdoc-parser": "^2.6.1",
+        "brick/money": "^0.15.2",
+        "doctrine/doctrine-bundle": "^3.4.2",
+        "doctrine/doctrine-migrations-bundle": "^4.0.1",
+        "doctrine/orm": "^3.8",
+        "league/flysystem-bundle": "^3.7.1",
+        "nelmio/api-doc-bundle": "^5.14",
+        "symfony/clock": "8.2.*",
+        "symfony/console": "8.2.*",
+        "symfony/doctrine-messenger": "8.2.*",
+        "symfony/dotenv": "8.2.*",
+        "symfony/flex": "^2.12",
+        "symfony/framework-bundle": "8.2.*",
+        "symfony/http-client": "8.2.*",
+        "symfony/intl": "8.2.*",
+        "symfony/lock": "8.2.*",
+        "symfony/mailer": "8.2.*",
+        "symfony/messenger": "8.2.*",
+        "symfony/monolog-bundle": "^4.1",
+        "symfony/property-access": "8.2.*",
+        "symfony/property-info": "8.2.*",
+        "symfony/rate-limiter": "8.2.*",
+        "symfony/runtime": "8.2.*",
+        "symfony/scheduler": "8.2.*",
+        "symfony/security-bundle": "8.2.*",
+        "symfony/serializer": "8.2.*",
+        "symfony/translation": "8.2.*",
+        "symfony/twig-bundle": "8.2.*",
+        "symfony/uid": "8.2.*",
+        "symfony/validator": "8.2.*",
+        "symfony/workflow": "8.2.*",
+        "symfony/yaml": "8.2.*"
+    },
+    "require-dev": {
+        "captainhook/captainhook-phar": "^5.29.3",
+        "deployer/deployer": "^8.0",
+        "deptrac/deptrac": "^4.7.3",
+        "doctrine/doctrine-fixtures-bundle": "^4.3.1",
+        "friendsofphp/php-cs-fixer": "^3.95.33",
+        "infection/infection": "^0.35.15",
+        "phpstan/extension-installer": "^1.4.4",
+        "phpstan/phpstan": "^2.4",
+        "phpstan/phpstan-doctrine": "^2.1.9",
+        "phpstan/phpstan-phpunit": "^2.1.11",
+        "phpstan/phpstan-strict-rules": "^2.1.3",
+        "phpstan/phpstan-symfony": "^2.1.3",
+        "phpunit/phpunit": "^13.5.2",
+        "rector/rector": "^2.9.4",
+        "symfony/browser-kit": "8.2.*",
+        "symfony/css-selector": "8.2.*",
+        "symfony/debug-bundle": "8.2.*",
+        "symfony/maker-bundle": "^1.68",
+        "symfony/web-profiler-bundle": "8.2.*",
+        "zenstruck/foundry": "^2.17.1"
+    },
+    "config": {
+        "allow-plugins": {
+            "php-http/discovery": true,
+            "symfony/flex": true,
+            "symfony/runtime": true,
+            "infection/extension-installer": true,
+            "phpstan/extension-installer": true,
+            "captainhook/captainhook-phar": true,
+            "captainhook/hook-installer": true
+        },
+        "bump-after-update": true,
+        "sort-packages": true,
+        "platform": {
+            "php": "8.5.0"
+        }
+    },
+    "autoload": {
+        "psr-4": {
+            "App\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "App\\Tests\\": "tests/"
+        }
+    },
+    "replace": {
+        "symfony/polyfill-ctype": "*",
+        "symfony/polyfill-iconv": "*",
+        "symfony/polyfill-php72": "*",
+        "symfony/polyfill-php73": "*",
+        "symfony/polyfill-php74": "*",
+        "symfony/polyfill-php80": "*",
+        "symfony/polyfill-php81": "*",
+        "symfony/polyfill-php82": "*",
+        "symfony/polyfill-php83": "*",
+        "symfony/polyfill-php84": "*"
+    },
+    "scripts": {
+        "auto-scripts": {
+            "cache:clear": "symfony-cmd",
+            "assets:install %PUBLIC_DIR%": "symfony-cmd"
+        },
+        "post-install-cmd": [
+            "@auto-scripts"
+        ],
+        "post-update-cmd": [
+            "@auto-scripts"
+        ],
+        "setup": [
+            "@composer install --no-interaction",
+            "@php bin/console doctrine:migrations:migrate --no-interaction --allow-no-migration",
+            "@php bin/console doctrine:migrations:migrate --no-interaction --allow-no-migration --env=test",
+            "npm --prefix frontend ci --no-audit --no-fund",
+            "npm --prefix frontend run api:install",
+            "npm --prefix frontend run build"
+        ],
+        "qa": [
+            "@composer validate --strict",
+            "vendor/bin/php-cs-fixer fix --dry-run --diff",
+            "vendor/bin/rector process --dry-run --no-progress-bar",
+            "@php bin/console lint:container",
+            "@php bin/console lint:yaml config --parse-tags",
+            "vendor/bin/phpstan analyse --no-progress --memory-limit=1G",
+            "vendor/bin/deptrac analyse --no-progress",
+            "@api:check"
+        ],
+        "fix": [
+            "vendor/bin/rector process --no-progress-bar",
+            "vendor/bin/php-cs-fixer fix"
+        ],
+        "test": [
+            "@php bin/phpunit"
+        ],
+        "test:regression": [
+            "@php bin/phpunit --group regression"
+        ],
+        "test:mutation": [
+            "vendor/bin/infection --threads=max --show-mutations=0"
+        ],
+        "api:dump": [
+            "SHELL_VERBOSITY=0 php bin/console nelmio:apidoc:dump --format=json > openapi.json"
+        ],
+        "api:check": [
+            "SHELL_VERBOSITY=0 php bin/console nelmio:apidoc:dump --format=json | diff -q openapi.json - || (echo 'openapi.json is stale. Run: composer api:dump' && exit 1)"
+        ]
+    },
+    "conflict": {
+        "symfony/symfony": "*"
+    },
+    "extra": {
+        "symfony": {
+            "allow-contrib": false,
+            "require": "8.2.*"
+        }
+    },
+    "scripts-descriptions": {
+        "setup": "Install everything, migrate dev and test databases, build the frontend.",
+        "qa": "All static checks (golden rule G31: zero warnings).",
+        "fix": "Apply Rector and PHP-CS-Fixer.",
+        "test": "Run all PHPUnit suites.",
+        "test:regression": "Run regression tests of all completed steps.",
+        "test:mutation": "Run Infection mutation testing.",
+        "api:dump": "Regenerate openapi.json from the API attributes.",
+        "api:check": "Fail when openapi.json is out of date."
+    }
+}

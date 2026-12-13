@@ -1,0 +1,4 @@
+# yaml-language-server: $schema=../schema.json
+# A stable seed keeps cache namespaces identical across release folders (Deployer).
+cache:
+    prefix_seed: ayesil/workplace

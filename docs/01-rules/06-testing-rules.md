@@ -52,7 +52,7 @@ For every new tenant-owned resource:
 
 1. `composer validate`, `composer audit`, `npm audit --audit-level=high`
 2. PHP-CS-Fixer (dry run), Rector (dry run), PHPStan max, Deptrac
-3. ESLint, Prettier check, `tsc --noEmit`
+3. Oxlint (type-aware), Prettier check, `tsc -b`
 4. PHPUnit (unit, integration, API) with MySQL service
 5. Vitest + Storybook tests
 6. Build (Vite) + size-limit

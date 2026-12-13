@@ -1,0 +1,5 @@
+Contact: mailto:security@ydevs.de
+Expires: 2027-12-31T23:00:00.000Z
+Preferred-Languages: de, en
+Canonical: https://workplace.ydevs.de/.well-known/security.txt
+Policy: https://github.com/ayesil/workplace.ydevs.de/blob/main/SECURITY.md

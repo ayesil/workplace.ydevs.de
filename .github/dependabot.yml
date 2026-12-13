@@ -1,0 +1,25 @@
+version: 2
+updates:
+  - package-ecosystem: composer
+    directory: /
+    schedule: { interval: weekly, day: monday }
+    open-pull-requests-limit: 5
+    groups:
+      symfony: { patterns: ['symfony/*'] }
+      doctrine: { patterns: ['doctrine/*'] }
+      qa: { patterns: ['phpstan/*', 'rector/*', 'friendsofphp/*', 'deptrac/*', 'infection/*', 'phpunit/*'] }
+  - package-ecosystem: npm
+    directory: /frontend
+    schedule: { interval: weekly, day: monday }
+    open-pull-requests-limit: 5
+    groups:
+      react: { patterns: ['react', 'react-dom', '@types/react*'] }
+      tanstack: { patterns: ['@tanstack/*'] }
+      test: { patterns: ['vitest', '@vitest/*', '@testing-library/*', '@playwright/test', '@axe-core/*'] }
+      lint: { patterns: ['oxlint*', 'prettier', 'typescript'] }
+  - package-ecosystem: npm
+    directory: /frontend/tools/openapi-codegen
+    schedule: { interval: monthly }
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: weekly, day: monday }

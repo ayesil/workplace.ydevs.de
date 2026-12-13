@@ -1,0 +1,13 @@
+{
+  "name": "Workplace",
+  "short_name": "Workplace",
+  "lang": "de",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#FBFBFC",
+  "theme_color": "#0F6E8C",
+  "icons": [
+    { "src": "/app/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

@@ -1,0 +1,18 @@
+# yaml-language-server: $schema=../vendor/symfony/dependency-injection/Loader/schema/services.schema.json
+parameters:
+    app.spa_index: '%kernel.project_dir%/public/app/index.html'
+
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+
+    App\:
+        resource: '../src/'
+        exclude:
+            - '../src/Kernel.php'
+            - '../src/*/Domain/**/*Exception.php'
+
+when@test:
+    parameters:
+        app.spa_index: '%kernel.project_dir%/tests/Fixtures/spa/index.html'

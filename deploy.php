@@ -1,0 +1,143 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Deployer;
+
+/*
+ * Workplace: Deployer 8 on All-Inkl KAS (docs/02-architecture/architecture-overview.md §7).
+ *
+ *   vendor/bin/dep deploy staging
+ *   vendor/bin/dep deploy live
+ *   vendor/bin/dep rollback live
+ *
+ * The code is uploaded as `git archive` (local_archive), so the server needs no
+ * GitHub access. Frontend assets are built in CI or DDEV and uploaded.
+ *
+ * Host details are never committed. They come from environment variables:
+ *   DEPLOY_HOST, DEPLOY_USER, DEPLOY_BASE_PATH (absolute path of the domain folder)
+ *   DEPLOY_SSH_KEY (optional path to a private key; otherwise ssh-agent)
+ * Locally they can be stored in the git-ignored .env.deploy.local.
+ */
+
+require 'recipe/symfony.php';
+
+$localEnv = __DIR__.'/.env.deploy.local';
+if (is_file($localEnv)) {
+    foreach (file($localEnv, \FILE_IGNORE_NEW_LINES | \FILE_SKIP_EMPTY_LINES) ?: [] as $line) {
+        if (!str_starts_with(trim($line), '#') && str_contains($line, '=')) {
+            [$key, $value] = explode('=', $line, 2);
+            if (false === getenv(trim($key))) {
+                putenv(trim($key).'='.trim($value, " \t\"'"));
+            }
+        }
+    }
+}
+
+$env = static function (string $name): string {
+    $value = getenv($name);
+    if (false === $value || '' === $value) {
+        throw error("Environment variable {$name} is not set (see .env.deploy.local or CI secrets).");
+    }
+
+    return $value;
+};
+
+set('application', 'workplace');
+set('repository', 'git@github.com:ayesil/workplace.ydevs.de.git');
+set('update_code_strategy', 'local_archive');
+set('keep_releases', 5);
+set('allow_anonymous_stats', false);
+set('default_timeout', 900);
+
+set('bin/php', '/usr/bin/php85');
+set('bin/composer', '/usr/bin/php85 /usr/bin/composer');
+set('composer_options', '--no-dev --prefer-dist --no-interaction --no-progress --optimize-autoloader --classmap-authoritative');
+
+// KAS has no ACL or sudo.
+set('writable_mode', 'chmod');
+set('writable_chmod_mode', '0750');
+
+set('shared_dirs', ['var/log', 'var/share', 'var/storage']);
+set('shared_files', ['.env.local']);
+set('writable_dirs', ['var', 'var/cache', 'var/log', 'var/share', 'var/storage']);
+
+$configure = static function (string $name, string $stage) use ($env): void {
+    $host = host($name)
+        ->setHostname($env('DEPLOY_HOST'))
+        ->setRemoteUser($env('DEPLOY_USER'))
+        ->setSshArguments(['-o IdentitiesOnly=yes'])
+        ->set('labels', ['stage' => $stage])
+        ->set('branch', 'main')
+        ->set('deploy_path', rtrim($env('DEPLOY_BASE_PATH'), '/').'/'.$stage);
+
+    $key = getenv('DEPLOY_SSH_KEY');
+    if (false !== $key && '' !== $key) {
+        $host->setIdentityFile($key);
+    }
+};
+
+$configure('staging', 'staging');
+$configure('live', 'live');
+
+desc('Build frontend assets (CI: npm, local: inside DDEV)');
+task('build:assets', static function (): void {
+    $npm = false !== getenv('CI') ? 'npm --prefix frontend' : 'ddev exec -d /var/www/html/frontend npm';
+    runLocally("{$npm} ci --no-audit --no-fund && {$npm} run build", timeout: 600);
+})->once();
+
+desc('Upload built frontend assets');
+task('deploy:assets', static function (): void {
+    upload(__DIR__.'/public/app/', '{{release_path}}/public/app/');
+    // Builds in containers create 0600 files; the web server must read them.
+    run('chmod -R u=rwX,go=rX {{release_path}}/public/app');
+});
+
+desc('Refuse to deploy when the shared .env.local is missing or unsafe');
+task('deploy:check_env', static function (): void {
+    $file = '{{deploy_path}}/shared/.env.local';
+    $content = run("cat {$file} 2>/dev/null || true");
+
+    if (1 !== preg_match('/^APP_ENV=prod\s*$/m', $content)) {
+        throw error('shared/.env.local: APP_ENV=prod is required.');
+    }
+
+    foreach (['APP_SECRET', 'DATABASE_URL', 'HEALTH_READY_TOKEN', 'DEFAULT_URI'] as $key) {
+        if (1 !== preg_match('/^'.$key.'=\S+/m', $content)) {
+            throw error("shared/.env.local: {$key} is missing or empty.");
+        }
+    }
+
+    if (1 === preg_match('/^APP_DEBUG=(1|true)/m', $content)) {
+        throw error('APP_DEBUG must not be enabled on remote hosts.');
+    }
+
+    run("chmod 600 {$file}");
+});
+
+desc('Reset OPcache by touching the front controller (no CLI access to FPM)');
+task('deploy:opcache', static function (): void {
+    run('touch {{current_path}}/public/index.php');
+});
+
+desc('Smoke test the published release');
+task('deploy:smoke', static function (): void {
+    run('cd {{current_path}} && {{bin/console}} about --env=prod > /dev/null');
+    run('cd {{current_path}} && {{bin/console}} doctrine:migrations:up-to-date --env=prod');
+});
+
+desc('Deploys Workplace');
+task('deploy', [
+    'deploy:prepare',
+    'deploy:check_env',
+    'deploy:vendors',
+    'deploy:assets',
+    'deploy:cache:clear',
+    'database:migrate',
+    'deploy:publish',
+    'deploy:opcache',
+    'deploy:smoke',
+]);
+
+before('deploy', 'build:assets');
+after('deploy:failed', 'deploy:unlock');

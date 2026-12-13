@@ -1,0 +1,29 @@
+# Enforces layer and module boundaries (ADR-0001, docs/01-rules/02-backend-rules.md §2).
+# Each new module adds its own layers here in the step that introduces it.
+deptrac:
+  paths:
+    - ./src
+  exclude_files:
+    - '#.*Kernel\.php$#'
+  layers:
+    - name: Domain
+      collectors:
+        - type: classLike
+          value: ^App\\[^\\]+\\Domain\\.*
+    - name: Application
+      collectors:
+        - type: classLike
+          value: ^App\\[^\\]+\\Application\\.*
+    - name: Infrastructure
+      collectors:
+        - type: classLike
+          value: ^App\\[^\\]+\\Infrastructure\\.*
+    - name: UI
+      collectors:
+        - type: classLike
+          value: ^App\\[^\\]+\\UI\\.*
+  ruleset:
+    Domain: ~
+    Application: [Domain]
+    Infrastructure: [Domain, Application]
+    UI: [Domain, Application, Infrastructure]

@@ -1,0 +1,88 @@
+name: Deploy
+
+# main → staging (automatic after CI succeeds), tag v* → live (needs approval in
+# the "live" GitHub Environment). Per-environment secrets:
+#   DEPLOY_SSH_KEY    private Ed25519 key, dedicated to Workplace, authorised on All-Inkl only
+#   KAS_KNOWN_HOSTS   pinned host key line of the KAS server
+#   DEPLOY_HOST, DEPLOY_USER, DEPLOY_BASE_PATH   server details (never committed)
+#   APP_URL           public URL for the smoke test
+# Deploys are skipped until the repository variable DEPLOY_ENABLED is 'true'.
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      stage:
+        description: Target stage
+        type: choice
+        options: [staging, live]
+        default: staging
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: >-
+      vars.DEPLOY_ENABLED == 'true' && (
+        github.event_name != 'workflow_run' ||
+        github.event.workflow_run.conclusion == 'success'
+      )
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: ${{ (github.event_name == 'push' && 'live') || inputs.stage || 'staging' }}
+    env:
+      STAGE: ${{ (github.event_name == 'push' && 'live') || inputs.stage || 'staging' }}
+      DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+      DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+      DEPLOY_BASE_PATH: ${{ secrets.DEPLOY_BASE_PATH }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          persist-credentials: false
+
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: '8.5'
+          coverage: none
+          tools: composer:v2
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install Deployer
+        run: composer install --prefer-dist --no-interaction --no-progress
+
+      - name: SSH setup (pinned host key)
+        run: |
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "${{ secrets.KAS_KNOWN_HOSTS }}" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/known_hosts
+
+      - uses: webfactory/ssh-agent@e83874834305fe9a4a2997156cb26c5de65a8555 # v0.10.0
+        with:
+          ssh-private-key: ${{ secrets.DEPLOY_SSH_KEY }}
+
+      - name: Deploy
+        run: vendor/bin/dep deploy "$STAGE" -v
+
+      - name: Smoke test
+        env:
+          APP_URL: ${{ vars.APP_URL }}
+        run: |
+          curl -fsS "$APP_URL/health" | grep -q '"status":"ok"'
+          curl -fsS "$APP_URL/.well-known/security.txt" | grep -q '^Contact:'
+          curl -fsSI "$APP_URL/" | grep -qi '^content-security-policy:'

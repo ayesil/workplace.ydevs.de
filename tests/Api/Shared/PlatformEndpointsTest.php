@@ -1,0 +1,147 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Tests\Api\Shared;
+
+use App\Shared\Infrastructure\Health\HeartbeatStore;
+use App\Shared\Infrastructure\Http\SecurityHeadersSubscriber;
+use DateTimeImmutable;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
+use Symfony\Bundle\FrameworkBundle\KernelBrowser;
+use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+
+#[Group('regression')]
+#[Group('step-00')]
+final class PlatformEndpointsTest extends WebTestCase
+{
+    private KernelBrowser $client;
+
+    protected function setUp(): void
+    {
+        $this->client = self::createClient();
+    }
+
+    public function testLivenessIsPublicAndMinimal(): void
+    {
+        $this->client->request('GET', '/health');
+
+        self::assertResponseIsSuccessful();
+        self::assertSame(['status' => 'ok'], $this->json());
+        self::assertResponseHeaderSame('Cache-Control', 'no-store, private');
+    }
+
+    public function testReadinessIsHiddenWithoutToken(): void
+    {
+        $this->client->request('GET', '/health/ready');
+        self::assertResponseStatusCodeSame(404);
+
+        $this->client->request('GET', '/health/ready', server: ['HTTP_X_HEALTH_TOKEN' => 'wrong']);
+        self::assertResponseStatusCodeSame(404);
+    }
+
+    public function testReadinessReportsChecksWithToken(): void
+    {
+        self::getContainer()->get(HeartbeatStore::class)->record(new DateTimeImmutable(), new DateTimeImmutable());
+
+        $this->client->request('GET', '/health/ready', server: ['HTTP_X_HEALTH_TOKEN' => 'test-ready-token']);
+
+        self::assertResponseIsSuccessful();
+        $body = $this->json();
+        self::assertSame('ok', $body['status']);
+        self::assertSame(['database' => true, 'storage' => true, 'heartbeat' => true], $body['checks']);
+    }
+
+    public function testReadinessIsDegradedWhenHeartbeatIsStale(): void
+    {
+        self::getContainer()->get(HeartbeatStore::class)->record(new DateTimeImmutable('-1 hour'), new DateTimeImmutable('-1 hour'));
+
+        $this->client->request('GET', '/health/ready', server: ['HTTP_X_HEALTH_TOKEN' => 'test-ready-token']);
+
+        self::assertResponseStatusCodeSame(503);
+        self::assertSame('degraded', $this->json()['status']);
+    }
+
+    #[DataProvider('problemCases')]
+    public function testApiErrorsAreProblemDetails(string $method, string $path, int $status, string $slug): void
+    {
+        $this->client->request($method, $path);
+
+        self::assertResponseStatusCodeSame($status);
+        self::assertResponseHeaderSame('Content-Type', 'application/problem+json');
+        $body = $this->json();
+        self::assertSame('https://workplace.ydevs.de/problems/'.$slug, $body['type']);
+        self::assertSame('problem.'.$slug, $body['translationKey']);
+        self::assertSame($status, $body['status']);
+        self::assertIsString($body['requestId']);
+        self::assertArrayNotHasKey('trace', $body);
+    }
+
+    /**
+     * @return iterable<string, array{string, string, int, string}>
+     */
+    public static function problemCases(): iterable
+    {
+        yield 'unknown api route' => ['GET', '/api/v1/does-not-exist', 404, 'not-found'];
+        yield 'api root' => ['GET', '/api', 404, 'not-found'];
+        yield 'wrong method' => ['POST', '/health', 405, 'method-not-allowed'];
+    }
+
+    public function testClientRoutesServeTheSpaShell(): void
+    {
+        $this->client->request('GET', '/dashboard/some/deep/link');
+
+        self::assertResponseIsSuccessful();
+        self::assertResponseHeaderSame('Content-Type', 'text/html; charset=UTF-8');
+        self::assertStringContainsString('<div id="root">', (string) $this->client->getResponse()->getContent());
+    }
+
+    /**
+     * @param non-empty-string $expectedCsp
+     */
+    #[DataProvider('headerPaths')]
+    public function testSecurityHeadersArePresent(string $path, string $expectedCsp): void
+    {
+        $this->client->request('GET', $path, server: ['HTTPS' => 'on']);
+        $headers = $this->client->getResponse()->headers;
+
+        self::assertStringStartsWith($expectedCsp, (string) $headers->get('Content-Security-Policy'));
+        self::assertSame('nosniff', $headers->get('X-Content-Type-Options'));
+        self::assertSame('strict-origin-when-cross-origin', $headers->get('Referrer-Policy'));
+        self::assertSame(SecurityHeadersSubscriber::PERMISSIONS_POLICY, $headers->get('Permissions-Policy'));
+        self::assertSame('DENY', $headers->get('X-Frame-Options'));
+        self::assertSame('max-age=31536000; includeSubDomains', $headers->get('Strict-Transport-Security'));
+    }
+
+    /**
+     * @return iterable<string, array{string, non-empty-string}>
+     */
+    public static function headerPaths(): iterable
+    {
+        yield 'html' => ['/', SecurityHeadersSubscriber::CSP_HTML];
+        yield 'api' => ['/health', SecurityHeadersSubscriber::CSP_API];
+        yield 'problem' => ['/api/v1/nope', SecurityHeadersSubscriber::CSP_API];
+    }
+
+    public function testRequestIdIsGeneratedOrSafelyReused(): void
+    {
+        $this->client->request('GET', '/health', server: ['HTTP_X_REQUEST_ID' => 'abc-12345678']);
+        self::assertResponseHeaderSame('X-Request-Id', 'abc-12345678');
+
+        $this->client->request('GET', '/health', server: ['HTTP_X_REQUEST_ID' => "bad\nvalue<script>"]);
+        self::assertMatchesRegularExpression('/^[0-9a-f-]{36}$/', (string) $this->client->getResponse()->headers->get('X-Request-Id'));
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function json(): array
+    {
+        $body = json_decode((string) $this->client->getResponse()->getContent(), true, flags: \JSON_THROW_ON_ERROR);
+        self::assertIsArray($body);
+
+        /** @var array<string, mixed> $body */
+        return $body;
+    }
+}

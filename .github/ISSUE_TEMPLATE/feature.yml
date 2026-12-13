@@ -1,0 +1,19 @@
+name: Feature
+description: A new capability or change for a step.
+labels: ['type:feature']
+body:
+  - type: input
+    id: step
+    attributes: { label: Step and checklist IDs, placeholder: 'S05-B03' }
+    validations: { required: true }
+  - type: textarea
+    id: story
+    attributes: { label: User story, placeholder: 'As a … I want … so that …' }
+    validations: { required: true }
+  - type: textarea
+    id: acceptance
+    attributes: { label: Acceptance criteria (Given / When / Then) }
+    validations: { required: true }
+  - type: textarea
+    id: impact
+    attributes: { label: Tenancy, permissions, audit, personal data, AI impact }

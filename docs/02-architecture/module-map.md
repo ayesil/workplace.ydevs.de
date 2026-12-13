@@ -1,6 +1,6 @@
 # Module Map
 
-> All modules, their responsibilities, their public dependencies and the step that introduces them. Deptrac and ESLint boundaries enforce this map. Change the map only through an ADR.
+> All modules, their responsibilities, their public dependencies and the step that introduces them. Deptrac and Oxlint import restrictions enforce this map. Change the map only through an ADR.
 
 ## 1. Layers of modules
 

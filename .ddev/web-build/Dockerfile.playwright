@@ -1,0 +1,4 @@
+# Playwright browsers for E2E tests (Chromium, WebKit). The version must match
+# frontend/package.json; update both together.
+ENV PLAYWRIGHT_BROWSERS_PATH=/opt/ms-playwright
+RUN npx --yes playwright@1.66.0 install --with-deps chromium webkit && chmod -R a+rX /opt/ms-playwright

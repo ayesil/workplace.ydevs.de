@@ -1,0 +1,14 @@
+name: Decision
+description: A TODO(decision) that the product owner must resolve.
+labels: ['type:decision']
+body:
+  - type: textarea
+    id: question
+    attributes: { label: Question }
+    validations: { required: true }
+  - type: textarea
+    id: options
+    attributes: { label: Options with pros and cons }
+  - type: input
+    id: deadline
+    attributes: { label: Needed before step, placeholder: 'S07 kickoff' }

@@ -11,7 +11,7 @@
 ### A1. Build & static quality
 
 - [ ] `main` CI pipeline is green on the gate commit ([testing rules §6](../01-rules/06-testing-rules.md#6-ci-pipeline-all-must-pass)).
-- [ ] Zero warnings: PHPStan max, Deptrac, PHP-CS-Fixer, Rector dry run, ESLint, `tsc`, Vite build, PHP deprecations.
+- [ ] Zero warnings: PHPStan max, Deptrac, PHP-CS-Fixer, Rector dry run, Oxlint, `tsc`, Vite build, PHP deprecations.
 - [ ] `composer audit` and `npm audit --audit-level=high` show no unresolved high or critical issues (or accepted risks are documented in the gate report).
 - [ ] `openapi.json` is up to date; the generated TS client has no drift.
 - [ ] Translation completeness: de = en = 100 % of keys, no unused keys.

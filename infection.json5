@@ -1,0 +1,10 @@
+{
+  "$schema": "vendor/infection/infection/resources/schema.json",
+  "source": { "directories": ["src"] },
+  "phpUnit": { "configDir": "." },
+  "testFrameworkOptions": "--testsuite=unit",
+  "logs": { "text": "var/infection.log", "summary": "var/infection-summary.log" },
+  "mutators": { "@default": true },
+  // Domain thresholds are enforced from Step 01 (docs/01-rules/06-testing-rules.md).
+  "minCoveredMsi": 0
+}

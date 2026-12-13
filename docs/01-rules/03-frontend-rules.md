@@ -4,7 +4,7 @@
 
 | Concern | Choice |
 | --- | --- |
-| Language | TypeScript, `strict: true`, `noUncheckedIndexedAccess: true`, `exactOptionalPropertyTypes: true` |
+| Language | TypeScript 7, `strict: true`, `noUncheckedIndexedAccess: true`, `exactOptionalPropertyTypes: true` |
 | UI library | React (current major) |
 | Build | Vite. The production build runs in CI; shared hosting never runs Node. |
 | Routing | TanStack Router (type-safe routes, search-param validation) |
@@ -19,7 +19,7 @@
 | i18n | i18next + ICU message format; namespace per module |
 | Dates and numbers | `Intl` APIs + date-fns with locale. Format through shared helpers only. |
 | Tests | Vitest + Testing Library, Playwright (E2E + visual), axe-core, Storybook (component workshop + interaction tests) |
-| Lint and format | ESLint (typescript-eslint strict-type-checked, jsx-a11y, react-hooks, boundaries) + Prettier |
+| Lint and format | Oxlint with type-aware rules (tsgolint) and the `react`, `jsx-a11y`, `import`, `vitest` plugins; boundaries via `no-restricted-imports` ([ADR-0003 amendments](../02-architecture/adr/0003-application-stack.md#amendments-step-00)) + Prettier |
 
 ## 2. Folder structure
 
@@ -40,7 +40,7 @@ frontend/
 ```
 
 - `ui/` must not import from `features/`.
-- One feature module may import another only through its `index.ts` public surface. ESLint boundaries enforce this.
+- One feature module may import another only through its `index.ts` public surface. Oxlint `no-restricted-imports` enforces this.
 
 ## 3. Component rules
 
@@ -96,7 +96,7 @@ frontend/
 
 ## 8. Forbidden
 
-- `any`, `@ts-ignore`, `eslint-disable` without an issue link.
+- `any`, `@ts-ignore`, `oxlint-disable` without an issue link.
 - `console.log` in committed code (use the `logger` wrapper).
 - Fetching inside components without TanStack Query.
 - Literal colours, pixel spacing or z-index values.

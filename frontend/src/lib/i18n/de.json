@@ -1,0 +1,10 @@
+{
+  "common": {
+    "language": { "label": "Sprache", "de": "Deutsch", "en": "English" },
+    "notFound": {
+      "title": "Seite nicht gefunden",
+      "text": "Die Seite, die Sie suchen, gibt es nicht oder nicht mehr.",
+      "back": "Zur Startseite"
+    }
+  }
+}

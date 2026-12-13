@@ -11,7 +11,7 @@ server.local.md
 /public/app/
 
 # Frontend
-/frontend/node_modules/
+node_modules/
 /frontend/dist/
 /frontend/coverage/
 /frontend/playwright-report/
@@ -31,3 +31,13 @@ server.local.md
 .vscode/*
 !.vscode/extensions.json
 .DS_Store
+
+###> friendsofphp/php-cs-fixer ###
+/.php-cs-fixer.php
+/.php-cs-fixer.cache
+###< friendsofphp/php-cs-fixer ###
+
+###> phpunit/phpunit ###
+/phpunit.xml
+/.phpunit.cache/
+###< phpunit/phpunit ###

@@ -1,0 +1,7 @@
+# Phase 1: local storage outside the web root. Phase 2 (Step 13): S3-compatible adapter (ADR-0002).
+flysystem:
+    storages:
+        default.storage:
+            adapter: 'local'
+            options:
+                directory: '%env(resolve:STORAGE_DIR)%/default'

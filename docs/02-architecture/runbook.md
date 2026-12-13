@@ -1,0 +1,70 @@
+# Runbook
+
+> How to operate Workplace: deploy, roll back, run jobs, read logs and check health. Started in Step 00 and extended at every step (incident process and backups in Step 10). Server details (host, user, paths, credentials) are **never** written here; they live in GitHub environment secrets and the git-ignored `server.local.md` / `.env.deploy.local`.
+
+## 1. Environments
+
+| Stage | URL | Folder on the server | Deploy trigger |
+| --- | --- | --- | --- |
+| staging | `https://staging.workplace.ydevs.de` | `<base>/staging/current/public` | merge to `main` after CI is green |
+| live | `https://workplace.ydevs.de` | `<base>/live/current/public` | tag `v*` + approval in the `live` environment |
+
+`<base>` is `DEPLOY_BASE_PATH` (secret). Each stage has `releases/`, `shared/` (`.env.local`, `var/log`, `var/share`, `var/storage`) and the `current` symlink.
+
+## 2. One-time server setup per stage
+
+1. KAS: create the subdomain, select **PHP 8.5**, set the document root to `<base>/<stage>/current/public`, enable Let's Encrypt.
+2. KAS: create a MariaDB database and user for the stage.
+3. KAS: authorise the Workplace deploy key (Ed25519, dedicated to this project) for SSH.
+4. SSH: check the binaries: `/usr/bin/php85 -v` (8.5.x) and `/usr/bin/php85 /usr/bin/composer --version`.
+5. SSH: create `<base>/<stage>/shared/.env.local` (mode 600):
+
+   ```dotenv
+   APP_ENV=prod
+   APP_SECRET=<64 random hex chars>
+   DEFAULT_URI=https://staging.workplace.ydevs.de
+   DATABASE_URL="mysql://<user>:<password>@localhost:3306/<db>?charset=utf8mb4&serverVersion=10.11.19-MariaDB"
+   HEALTH_READY_TOKEN=<random token>
+   MAILER_DSN=smtp://<user>:<password>@<kas-smtp-host>:587
+   TRUSTED_PROXIES=127.0.0.1
+   ```
+
+6. KAS cron (every minute, or the shortest interval the tariff allows):
+
+   ```text
+   /usr/bin/php85 <base>/<stage>/current/bin/console app:cron:tick --time-limit=50 --env=prod
+   ```
+
+7. GitHub: environment `staging` / `live` with the secrets `DEPLOY_SSH_KEY`, `KAS_KNOWN_HOSTS`, `DEPLOY_HOST`, `DEPLOY_USER`, `DEPLOY_BASE_PATH` and the variable `APP_URL`. Set `live` to require a reviewer. Set the repository variable `DEPLOY_ENABLED=true`.
+8. External uptime monitor on `<url>/health` (1 minute) and on `<url>/health/ready` with the `X-Health-Token` header (5 minutes).
+
+## 3. Deploy and roll back
+
+| Action | Command |
+| --- | --- |
+| Deploy staging from your machine | `vendor/bin/dep deploy staging` (needs `.env.deploy.local`) |
+| Deploy live | push a tag `vX.Y.Z` or run the `Deploy` workflow with stage `live` |
+| Roll back | `vendor/bin/dep rollback <stage>`, then check `/health` |
+| Unlock after a failed deploy | `vendor/bin/dep deploy:unlock <stage>` |
+| List releases | `vendor/bin/dep releases <stage>` |
+
+`deploy:check_env` stops a deploy when `shared/.env.local` is missing a required key or enables debug. Migrations must be backward-compatible for one release (expand, migrate, contract), so a rollback never needs a down-migration.
+
+## 4. Jobs and cron
+
+- `app:cron:tick` runs due scheduler tasks and consumes the `async` queue for up to 50 s. A lock prevents overlapping ticks.
+- The scheduler sends a heartbeat every minute. `/health/ready` reports `heartbeat: false` when the last one is older than 180 s: cron, scheduler or queue is stuck.
+- Failed messages: `bin/console messenger:failed:show`, retry with `messenger:failed:retry`.
+
+## 5. Logs and errors
+
+- Logs: `<base>/<stage>/shared/var/log/prod.log` (JSON, rotated daily, 14 files). Every line has `extra.request_id`.
+- Users see a request ID in error messages. Search the log for it: `grep '<request-id>' prod.log`.
+- Logs never contain passwords, tokens, e-mail addresses, IBANs or content (PII scrubbing processor).
+
+## 6. Health
+
+| Endpoint | Access | Meaning |
+| --- | --- | --- |
+| `/health` | public | the PHP application answers |
+| `/health/ready` | header `X-Health-Token` | database, storage and heartbeat; `503` when degraded |

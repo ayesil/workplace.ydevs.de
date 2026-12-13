@@ -1,0 +1,34 @@
+{
+    "config": {
+        "run-mode": "local",
+        "fail-on-first-error": true
+    },
+    "commit-msg": {
+        "enabled": true,
+        "actions": [
+            {
+                "action": "\\CaptainHook\\App\\Hook\\Message\\Action\\Regex",
+                "options": {
+                    "regex": "#^(Merge |Revert |(feat|fix|refactor|docs|test|chore|perf|security|build|ci)(\\([a-z0-9-]+\\))?!?: .{1,72})#"
+                }
+            }
+        ]
+    },
+    "pre-commit": {
+        "enabled": true,
+        "actions": [
+            {
+                "action": "ddev exec vendor/bin/php-cs-fixer fix --dry-run --path-mode=intersection {$STAGED_FILES|of-type:php|separated-by: }",
+                "conditions": [{ "exec": "\\CaptainHook\\App\\Hook\\Condition\\FileStaged\\OfType", "args": ["php"] }]
+            },
+            {
+                "action": "ddev exec -d /var/www/html/frontend npm run lint",
+                "conditions": [{ "exec": "\\CaptainHook\\App\\Hook\\Condition\\FileStaged\\InDirectory", "args": ["frontend/src"] }]
+            },
+            {
+                "action": "ddev exec -d /var/www/html/frontend npm run format:check",
+                "conditions": [{ "exec": "\\CaptainHook\\App\\Hook\\Condition\\FileStaged\\InDirectory", "args": ["frontend"] }]
+            }
+        ]
+    }
+}

@@ -1,0 +1,32 @@
+# yaml-language-server: $schema=../schema.json
+# Phase 1 (All-Inkl): Doctrine transport, consumed by `app:cron:tick` (ADR-0002).
+messenger:
+    failure_transport: failed
+
+    buses:
+        messenger.bus.default:
+            default_middleware:
+                allow_no_handlers: false
+
+    transports:
+        async:
+            dsn: '%env(MESSENGER_TRANSPORT_DSN)%'
+            options:
+                queue_name: async
+            retry_strategy:
+                max_retries: 3
+                delay: 10000
+                multiplier: 3
+        failed:
+            dsn: 'doctrine://default?queue_name=failed'
+        sync: 'sync://'
+
+    routing:
+        Symfony\Component\Mailer\Messenger\SendEmailMessage: async
+        App\Shared\Application\Message\AsyncMessage: async
+
+when@test:
+    messenger:
+        transports:
+            async: 'in-memory://'
+            failed: 'in-memory://'

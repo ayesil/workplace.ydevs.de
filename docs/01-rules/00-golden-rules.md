@@ -49,7 +49,7 @@
 | G30 | **Strict typing everywhere.** PHP `declare(strict_types=1)`, PHPStan at max level; TypeScript `strict`, no `any`, no `@ts-ignore` without a linked issue. |
 | G31 | **Zero warnings.** Compiler, linter, static analysis, console and deprecation warnings are treated as errors. |
 | G32 | **Business logic lives in the domain and application layers**, never in controllers, templates, React components or migrations. |
-| G33 | **Module boundaries are enforced** (Deptrac + ESLint boundaries). A module talks to another only through its public API or domain events. |
+| G33 | **Module boundaries are enforced** (Deptrac + Oxlint import restrictions). A module talks to another only through its public API or domain events. |
 | G34 | **Every list is paginated, every input validated, every output serialised through DTOs.** Entities never go directly to JSON. |
 | G35 | **Every migration is reviewed, forward-only in production and tested on a copy of the schema.** |
 | G36 | **Readable over clever.** Names in English, intention-revealing, no abbreviations except domain terms in the [glossary](../00-product/glossary.md). |
