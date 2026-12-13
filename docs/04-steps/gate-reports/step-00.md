@@ -7,7 +7,7 @@
 
 ## 1. Summary
 
-The local platform works end to end. Symfony 8.2.1 on PHP 8.5 and MariaDB 10.11 serves a JSON API (health, Problem Details, security headers, request IDs, PII-safe logs) and the built React 19 / TypeScript 7 SPA. A cron tick runs the scheduler and the queue. The earlier local checks are recorded below; they were not rerun during this documentation review. The repository is now present on the `origin/main` remote-tracking branch, but the GitHub Actions run and branch-protection settings were not independently checked during this review. The staging host and deploy secrets remain unverified here.
+The local platform works end to end. Symfony 8.2.1 on PHP 8.5 and MariaDB 10.11 serves a JSON API (health, Problem Details, security headers, request IDs, PII-safe logs) and the built React 19 / TypeScript 7 SPA. A cron tick runs the scheduler and the queue. The earlier local checks are recorded below; they were not rerun during this documentation review. GitHub Actions was checked: the latest `CI` run on `main` at `3ae2cc5` failed in backend schema validation and the gitleaks action; backend QA, frontend and E2E jobs passed. The deploy workflow was skipped. The documentation update is pushed to `chatgpt-codex`; CI is configured for `main` pushes and pull requests. Staging and branch-protection settings remain unverified.
 
 Deviations from the plan: Oxlint instead of ESLint (TypeScript 7), CSP without nonce (no inline scripts), and remote secrets in `shared/.env.local` instead of the Symfony vault (decision open). Storybook was added after the original interim report.
 
@@ -41,7 +41,7 @@ Deviations from the plan: Oxlint instead of ESLint (TypeScript 7), CSP without n
 
 | Command / check | Reason | Follow-up |
 | --- | --- | --- |
-| GitHub Actions CI, gitleaks action, required checks, labels | The local checkout has an `origin/main` ref, but the workflow run and repository settings were not queried in this review | Check the Actions run and branch protection in GitHub; update S00-P07, S00-O04 and S00-R06 with evidence |
+| GitHub Actions CI, gitleaks action, required checks, labels | The latest `main` CI run (`3ae2cc5`) failed at schema validation and the gitleaks action; its job logs could not be read through the unauthenticated API. No CI run exists for the pushed branch because CI is configured for `main` pushes and pull requests. | Inspect both failed job logs, fix and rerun them; check labels and branch protection in GitHub; update S00-P07, S00-O04 and S00-R06 with evidence |
 | `dep deploy staging`, rollback, smoke test | Not verified in this review; the earlier report records missing staging host, deploy key and secrets | Check KAS and GitHub environment settings, then run the staging deployment and rollback gate (runbook §2) |
 | Cron on All-Inkl, uptime monitor, error tracking | Not verified in this review; the earlier report records these as open | Verify cron and monitoring on staging; decide Sentry EU or GlitchTip |
 | securityheaders.com, Lighthouse | Need a public staging URL; Lighthouse CI starts in Step 02 | After staging is live |
@@ -50,7 +50,7 @@ Deviations from the plan: Oxlint instead of ESLint (TypeScript 7), CSP without n
 ## 5. Reconciliation notes
 
 - The Step 00 checklist has 70 items: 50 checked and 20 unchecked. The previous report said 49 done and 21 open.
-- The repository is no longer accurately described as “not pushed”; the local `origin/main` ref exists. A live GitHub CI result and branch rules still need verification.
+- The repository is no longer accurately described as “not pushed”. The latest GitHub CI run was checked: backend schema validation and gitleaks failed; backend QA, frontend and E2E passed. The failure details still need an authenticated log review and a rerun.
 - Storybook is now present and its setup is described in the Step 00 checklist and Progress decision log.
 
 ## 6. Bugs
