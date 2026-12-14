@@ -21,7 +21,7 @@ namespace Deployer;
  */
 
 require 'recipe/symfony.php';
-require_once __DIR__.'/tools/deploy/configure-ssh-identity.php';
+require_once __DIR__.'/tools/deploy/SshIdentityConfigurator.php';
 
 $localEnv = __DIR__.'/.env.deploy.local';
 if (is_file($localEnv)) {

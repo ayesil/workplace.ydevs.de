@@ -10,8 +10,6 @@ use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Application;
 use Workplace\Deploy\SshIdentityConfigurator;
 
-require_once __DIR__.'/../../../../tools/deploy/configure-ssh-identity.php';
-
 final class DeployerSshConfigurationTest extends TestCase
 {
     protected function setUp(): void
