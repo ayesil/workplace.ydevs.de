@@ -96,7 +96,7 @@ jobs:
           if [[ "$DEPLOY_ACTION" == rollback ]]; then
             vendor/bin/dep rollback "$STAGE" -v
           else
-            vendor/bin/dep deploy "$STAGE" -v
+            vendor/bin/dep deploy "$STAGE" --revision "$GITHUB_SHA" -v
           fi
 
       - name: Smoke test

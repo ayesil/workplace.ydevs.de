@@ -21,6 +21,7 @@ namespace Deployer;
  */
 
 require 'recipe/symfony.php';
+require_once __DIR__.'/tools/deploy/configure-ssh-identity.php';
 
 $localEnv = __DIR__.'/.env.deploy.local';
 if (is_file($localEnv)) {
@@ -66,15 +67,12 @@ $configure = static function (string $name, string $stage) use ($env): void {
     $host = host($name)
         ->setHostname($env('DEPLOY_HOST'))
         ->setRemoteUser($env('DEPLOY_USER'))
-        ->setSshArguments(['-o IdentitiesOnly=yes'])
         ->set('labels', ['stage' => $stage])
         ->set('branch', 'main')
         ->set('deploy_path', rtrim($env('DEPLOY_BASE_PATH'), '/').'/'.$stage);
 
     $key = getenv('DEPLOY_SSH_KEY');
-    if (false !== $key && '' !== $key) {
-        $host->setIdentityFile($key);
-    }
+    \Workplace\Deploy\configureSshIdentity($host, false === $key ? null : $key);
 };
 
 $configure('staging', 'staging');
