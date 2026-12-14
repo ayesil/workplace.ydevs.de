@@ -8,6 +8,7 @@ use Deployer\Deployer;
 use Deployer\Host\Host;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Application;
+use Workplace\Deploy\SshIdentityConfigurator;
 
 require_once __DIR__.'/../../../../tools/deploy/configure-ssh-identity.php';
 
@@ -22,7 +23,7 @@ final class DeployerSshConfigurationTest extends TestCase
     {
         $host = new Host('staging');
 
-        \Workplace\Deploy\configureSshIdentity($host, null);
+        SshIdentityConfigurator::configure($host, null);
 
         self::assertNull($host->getIdentityFile());
         self::assertNull($host->getSshArguments());
@@ -32,7 +33,7 @@ final class DeployerSshConfigurationTest extends TestCase
     {
         $host = new Host('staging');
 
-        \Workplace\Deploy\configureSshIdentity($host, '/tmp/deploy-key');
+        SshIdentityConfigurator::configure($host, '/tmp/deploy-key');
 
         self::assertSame('/tmp/deploy-key', $host->getIdentityFile());
         self::assertSame(['-o IdentitiesOnly=yes'], $host->getSshArguments());

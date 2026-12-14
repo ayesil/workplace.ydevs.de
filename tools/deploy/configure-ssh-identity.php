@@ -6,12 +6,15 @@ namespace Workplace\Deploy;
 
 use Deployer\Host\Host;
 
-function configureSshIdentity(Host $host, ?string $identityFile): void
+final class SshIdentityConfigurator
 {
-    if (null === $identityFile || '' === $identityFile) {
-        return;
-    }
+    public static function configure(Host $host, ?string $identityFile): void
+    {
+        if (null === $identityFile || '' === $identityFile) {
+            return;
+        }
 
-    $host->setIdentityFile($identityFile);
-    $host->setSshArguments(['-o IdentitiesOnly=yes']);
+        $host->setIdentityFile($identityFile);
+        $host->setSshArguments(['-o IdentitiesOnly=yes']);
+    }
 }

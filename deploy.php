@@ -72,7 +72,7 @@ $configure = static function (string $name, string $stage) use ($env): void {
         ->set('deploy_path', rtrim($env('DEPLOY_BASE_PATH'), '/').'/'.$stage);
 
     $key = getenv('DEPLOY_SSH_KEY');
-    \Workplace\Deploy\configureSshIdentity($host, false === $key ? null : $key);
+    \Workplace\Deploy\SshIdentityConfigurator::configure($host, false === $key ? null : $key);
 };
 
 $configure('staging', 'staging');
