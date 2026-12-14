@@ -84,6 +84,12 @@ jobs:
         with:
           ssh-private-key: ${{ secrets.DEPLOY_SSH_KEY }}
 
+      - name: Verify SSH access
+        shell: bash
+        run: |
+          ssh-add -l -E sha256
+          ssh -o BatchMode=yes -o ConnectTimeout=15 -o StrictHostKeyChecking=yes "$DEPLOY_USER@$DEPLOY_HOST" true
+
       - name: Deploy or roll back
         shell: bash
         run: |
