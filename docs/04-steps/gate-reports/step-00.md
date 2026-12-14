@@ -1,9 +1,9 @@
 # Gate Report — Step 00: Project bootstrap & quality toolchain
 
-- **Date:** 2026-12-14 (interim report, updated after deliberate CI failure proofs)
-- **Reviewed CI commit:** `622fd0b` (`chatgpt-codex`; GitHub Actions run `49178831625`)
+- **Date:** 2026-12-14 (interim report, updated after staging pipeline deploy and rollback)
+- **Reviewed CI commit:** `009153a` (`chatgpt-codex`; GitHub Actions run `49187325042`)
 - **Tag:** not yet (`step-00-done` after the remaining items)
-- **Result:** ☐ PASSED ☒ NOT YET: local QA/tests and all five GitHub CI jobs pass on `622fd0b`; temporary draft PR #3 proved the five CI gate types fail on deliberate synthetic faults. Staging release 6, rollback, KAS directory protection, protected URL tick and recurring cron are verified. GitHub labels and `main` protection are configured, and the `staging`/`live` environments have their URL variables. Deployment secrets, pipeline verification, monitoring, and remaining All-Inkl checks are open.
+- **Result:** ☐ PASSED ☒ NOT YET: all five GitHub CI jobs pass on exact branch commit `009153a`. Staging Actions deployed release 7, passed its authenticated smoke test, rolled back to release 6 and passed the post-rollback smoke test (runs `49187606914` and `49187862905`). KAS directory protection and recurring cron are verified. Deploy secrets and `DEPLOY_ENABLED` are configured. The gate remains open for account-specific PHP-FPM/SSE/SMTP and live TLS checks, external monitoring, and completion of ADR-0002 evidence; see the four unchecked items below. PR #4 is still draft and needs independent review, and the cumulative master check has not passed.
 
 ## 1. Summary
 
@@ -13,7 +13,7 @@ Deviations from the plan: Oxlint instead of ESLint (TypeScript 7), CSP without n
 
 ## 2. Step checklist
 
-- Items total: 70 · checked: 63 · open: 7. The checked count matches the Step 00 checklist. Some unchecked items are partly complete; their notes describe the remaining work. The gate is still open.
+- Items total: 70 · checked: 66 · open: 4. The checked count matches the Step 00 checklist. The open items are S00-O05, S00-O10, S00-O11 and S00-D01; the latter remains open because the hosting evidence is incomplete.
 
 ## 3. Evidence (local, 2026-12-13)
 
@@ -40,24 +40,25 @@ Deviations from the plan: Oxlint instead of ESLint (TypeScript 7), CSP without n
 | Deploy config | `dep tree deploy` | ✅ task order correct (not run against a server) |
 | All-Inkl SSH probe | SSH checks for PHP, Composer, extensions, runtime configuration and release paths | ✅ dedicated local Ed25519 key authenticates; PHP CLI 8.5.13, Composer 2.11.3 and required extensions are present. CLI startup emits an Imagick/ImageMagick version warning. Shell crontab is unavailable; KAS provides URL cron. The live root is configured to `/live/current/public` and awaits its first release. |
 | Staging HTTP probe | HTTPS requests to `/`, `/health`, `/robots.txt`, `/security.txt`, and the protected cron endpoint; SSH path check | ✅ Let's Encrypt TLS is valid. KAS Verzeichnisschutz returns 401 for `/` and `/health` without credentials and 200 with valid Basic Auth. The protected tick returns 204 with matching Basic Auth. The document root resolves through `current` to release 6. |
+| GitHub Actions staging pipeline | Manual deploy and rollback on `chatgpt-codex` | ✅ Run `49187606914` deployed exact commit `009153a` as release 7; authenticated `/health`, `/.well-known/security.txt` and CSP smoke checks passed. Run `49187862905` restored release 6, marked release 7 bad, and passed the post-rollback smoke test. Staging currently serves release 6. |
 
 ## 4. Commands that could not be run
 
 | Command / check | Reason | Follow-up |
 | --- | --- | --- |
 | GitHub Actions CI, required checks, labels | All five jobs pass on `622fd0b` in run `49178831625`. Temporary draft PR #3 proved Backend QA, PHPUnit, Frontend typecheck, Gitleaks and E2E fail when given synthetic faults (runs `49180409030`, `49180704291`, `49180756526`, `49180797417`). The branch was reset to the clean baseline, and PR #3 closed with no commits. The `main` branch rule and all required checks were created in GitHub on 2026-12-14. The project labels cover all 30 steps, severities S0–S4, the active shared/platform modules and all three issue-form types. | None for S00-O04 / S00-R06 |
-| Staging deploy, rollback and HTTP smoke test | Direct Deployer deploy from `chatgpt-codex` and rollback were verified. Release 6 runs `cf9c5a1`. Staging is protected; the deploy workflow now supplies Basic Auth for its staging smoke tests and offers manual deploy/rollback actions. `staging` and `live` environments contain their `APP_URL` variables; `live` requires reviewer `ayesil` and allows self-review. | Store the approved deployment and staging Basic Auth secrets, set `DEPLOY_ENABLED`, then exercise both Actions pipeline paths |
+| Staging deploy, rollback and HTTP smoke test | GitHub Actions run `49187606914` deployed release 7 from `009153a`; run `49187862905` rolled back to release 6. Both authenticated smoke tests passed. `DEPLOY_ENABLED` and the approved environment secrets are configured. The `live` environment requires reviewer `ayesil` and allows self-review; no live deployment was run. | None for the staging pipeline. Keep live self-review and the untested live deployment as an explicit operational risk |
 | Uptime monitor and error tracking | KAS URL cron is active; two automatic heartbeat intervals were verified. No uptime monitor is configured; Sentry EU vs GlitchTip remains undecided. | Add monitor and choose an error tracker |
 | securityheaders.com, Lighthouse | Staging app is deployed; external header grading remains unrun. Lighthouse CI starts in Step 02. | Run the external header review; add Lighthouse CI in Step 02 |
 | Manual screen-reader pass | Placeholder page only; axe is clean | Step 02 |
 
 ## 5. Reconciliation notes
 
-- The Step 00 checklist has 70 items: 63 checked and 7 unchecked. Staging hostname, TLS, document-root target, application deployment, Basic Auth protection and recurring KAS cron are verified; S00-S06, S00-O06, S00-O09 and S00-R08 are complete. S00-P07 is complete. S00-O04 and S00-R06 are complete after the deliberate CI failure proofs in temporary PR #3.
-- The schema check is aligned with the current bootstrap state. The PHPUnit failure was caused by an untracked empty test suite directory and is fixed with a tracked README; all five jobs passed on `622fd0b`. The `main` branch protection rule is now present and its required checks and policy were saved through GitHub settings.
+- The Step 00 checklist has 70 items: 66 checked and 4 unchecked. Staging hostname, TLS, document-root target, Actions deploy and rollback, Basic Auth protection and recurring KAS cron are verified; S00-S06, S00-O05b, S00-O06, S00-O08, S00-O09, S00-R07 and S00-R08 are complete. S00-P07 is complete. S00-O04 and S00-R06 are complete after the deliberate CI failure proofs in temporary PR #3.
+- The schema check is aligned with the current bootstrap state. The PHPUnit failure was caused by an untracked empty test suite directory and is fixed with a tracked README; all five jobs passed on exact branch commit `009153a` in run `49187325042`. The `main` branch protection rule is present and its required checks and policy were saved through GitHub settings. The draft PR has no independent approval yet.
 - `deploy:check_env` used to print the complete runtime environment file in deployment logs. It now runs a dedicated validator that reports missing/invalid keys without values; a regression test checks that secret values never appear in output. The exposed staging DB credential was rotated immediately.
 - Storybook is now present and its setup is described in the Step 00 checklist and Progress decision log.
 
 ## 6. Bugs
 
-Fixed during the step: PHPUnit could not find `tests/Application` in clean checkouts because the local empty directory was not tracked; a README now preserves it. Also fixed: schema validation during the no-entity bootstrap phase, wrong SHAs for two GitHub Actions (verified against tags), CSP `upgrade-insecure-requests` broke WebKit on HTTP, empty `openapi.json` from `composer -q`, stale `composer.lock`, codegen `node_modules` almost committed, and the deploy environment validator printing secret values. A regression test covers the validator output. Remaining risks include unconfigured GitHub deployment secrets, open PHP-FPM/SSE/SMTP limits, and no external uptime or error monitor.
+Fixed during the step: PHPUnit could not find `tests/Application` in clean checkouts because the local empty directory was not tracked; a README now preserves it. Also fixed: schema validation during the no-entity bootstrap phase, wrong SHAs for two GitHub Actions (verified against tags), CSP `upgrade-insecure-requests` broke WebKit on HTTP, empty `openapi.json` from `composer -q`, stale `composer.lock`, codegen `node_modules` almost committed, deploy environment validation printing secret values, and GitHub Actions ignoring its SSH-agent key. Regression tests cover the validator and SSH identity helper. Remaining risks are unverified PHP-FPM/SSE/SMTP limits, the CLI Imagick/ImageMagick warning, unverified live TLS, no external uptime/error monitor, and live environment self-review being allowed.

@@ -6,7 +6,7 @@
 
 ## Current step
 
-**Step 00 — Project bootstrap & quality toolchain** · Status: 🟡 In progress (63 / 70 checklist items checked; all five GitHub CI jobs pass on `622fd0b`, and temporary PR #3 proved each gate fails under a deliberate synthetic fault. Staging runs release 6 from runtime commit `cf9c5a1` with valid Let's Encrypt TLS, active Basic Auth, SPA, health endpoints, a verified rollback and minutely KAS cron. GitHub labels and `main` protection are configured. Staging and live environments have their `APP_URL` variables; deploy credentials, `DEPLOY_ENABLED`, pipeline verification, remaining All-Inkl limits and monitoring remain open) · [gate report](./gate-reports/step-00.md)
+**Step 00 — Project bootstrap & quality toolchain** · Status: 🟡 In progress (66 / 70 checklist items checked. All five GitHub CI jobs pass on exact branch commit `009153a` (run `49187325042`). GitHub Actions deployed that commit to staging as release 7, passed its authenticated smoke test, then successfully rolled back to release 6; the post-rollback smoke test also passed (runs `49187606914` and `49187862905`). Staging currently serves release 6. The deploy key, pinned host key, environment secrets and `DEPLOY_ENABLED` are configured. Remaining: account-specific PHP-FPM/SSE/SMTP checks and the CLI Imagick warning, uptime and error monitoring, and ADR-0002 evidence. The draft PR still needs an independent review; Step 00 and the master check have not passed) · [gate report](./gate-reports/step-00.md)
 
 ## Steps
 
