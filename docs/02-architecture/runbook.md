@@ -30,6 +30,8 @@
    CRON_HTTP_TIME_LIMIT=20
    MAILER_DSN=smtp://<user>:<password>@<kas-smtp-host>:587
    TRUSTED_PROXIES=127.0.0.1
+   SENTRY_DSN=<project DSN from Sentry (EU)>
+   SENTRY_ENVIRONMENT=staging   # or live
    ```
 
 6. KAS cron (every minute, or the shortest interval the tariff allows):
@@ -70,3 +72,8 @@
 | --- | --- | --- |
 | `/health` | public | the PHP application answers |
 | `/health/ready` | header `X-Health-Token` | database, storage and heartbeat; `503` when degraded |
+
+## 7. Monitoring
+
+- **Uptime:** GitHub Actions workflow `uptime.yml` checks staging `/health` every 15 minutes with Basic Auth; a failed run sends a GitHub failure e-mail. It runs only from `main`. Replace it with an EU uptime service before live traffic (Step 10).
+- **Errors:** Sentry (EU region), `prod` only. `SentryEventScrubber` removes query strings, headers, cookies, bodies, IP addresses, e-mail addresses and IBANs before sending. Send a test event with `bin/console sentry:test --env=prod` after changing the DSN.

@@ -35,13 +35,15 @@ The project owner already has All-Inkl hosting and wants to start there with **M
 - [x] Database engine and version: **MariaDB 10.11.19**. DDEV: `database: {type: mariadb, version: "10.11"}`.
 - [x] Disk quota: the owner reported 25.894 / 50.000 GB used on 2026-12-13 (24.106 GB free). Keep ≥ 5 GB headroom and monitor disk usage.
 - [x] Deployment pattern: **Deployer 8 + GitHub Actions**. The staging Actions pipeline deployed release 7 from commit `009153a`, passed the HTTP smoke test, rolled back to release 6, and passed the post-rollback smoke test (2026-12-14; runs `49187606914` and `49187862905`). See [architecture-overview §7](../architecture-overview.md#7-deployment-phase-1).
-- [ ] `max_execution_time`, `memory_limit`, `upload_max_filesize` and `post_max_size` values recorded. CLI reports `0`, `512M`, `512M` and `512M`; the KAS/PHP-FPM values remain unverified.
+- [ ] `max_execution_time`, `memory_limit`, `upload_max_filesize` and `post_max_size` (PHP-FPM). CLI reports `0`, `512M`, `512M`, `512M`. **Moved to Step 04 (S04-O06)** by product-owner decision on 2026-12-14.
 - [x] The document root can point to `current/public` (symlink) for atomic deploys. Staging currently serves release 6 through `current/public`; release 7 was deployed and rolled back through GitHub Actions. The live root is configured to `/live/current/public` and awaits its first release.
 - [x] PHP CLI extensions: `intl`, `pdo_mysql`, `sodium`, `gd`, `imagick`, `zip`, `opcache`, `mbstring` are loaded. `gd` is available; Imagick emits an ImageMagick version mismatch warning during CLI startup.
-- [ ] Output buffering and proxy behaviour: SSE/streaming possible? (yes/no)
+- [ ] Output buffering and proxy behaviour: SSE/streaming possible? **Moved to Step 07 (S07-O07).**
 - [x] Let's Encrypt TLS for `staging.workplace.ydevs.de`. The certificate was verified on 2026-12-13.
-- [ ] Let's Encrypt TLS for `workplace.ydevs.de`. The owner reports SSL active for the live domain, which was not independently checked.
-- [ ] SMTP limits (mails per hour) recorded. Notification digests respect them.
+- [x] Let's Encrypt TLS for `workplace.ydevs.de`: certificate issued by Let's Encrypt (YE1) for `workplace.ydevs.de`, valid until 2027-03-11, checked externally on 2026-12-15. The live app is deployed in Step 10.
+- [ ] SMTP limits (mails per hour) recorded. Notification digests respect them. **Moved to Step 01 (S01-O05).**
+
+Error tracking: Sentry EU (decision 2026-12-14). `SENTRY_DSN` and `SENTRY_ENVIRONMENT` are set per stage in `shared/.env.local`.
 
 Runtime secrets use the ignored `shared/.env.local` file with mode 600. The Symfony secrets vault is not used for All-Inkl deployment; see decision 2 above.
 

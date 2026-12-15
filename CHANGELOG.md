@@ -28,6 +28,9 @@ All notable changes are listed here. Entries follow [Conventional Commits](https
 - DDEV environment (PHP 8.5, MariaDB 10.11, Node 24, PCOV, Playwright), GitHub Actions CI and Deployer-based deployment to All-Inkl.
 - Storybook 11 with the project cockpit: a live overview of all steps, checklists, decisions and quality evidence generated from `docs/`, a document browser with working cross-links, and component stories with interaction and accessibility tests.
 
+- Error tracking with Sentry (EU region) in production, with a scrubber that removes personal data before sending.
+- Scheduled uptime check of staging through GitHub Actions.
+
 ### Plan changes
 
 - Login with e-mail or personnel number + password (Steps 01, 03).

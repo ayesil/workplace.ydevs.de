@@ -153,6 +153,7 @@
 - [ ] S07-O04 Nightly metrics log includes AI calls, errors, latency p95 and cost per tenant (aggregated, no content).
 - [ ] S07-O05 Re-embedding command (`app:ai:reindex --tenant= --model=`) runs chunked under 45 s per job and is documented in the runbook.
 - [ ] S07-O06 Demo tenant seeded with indexed knowledge, sample conversations for the demo user, one gap cluster with ≥ 5 synthetic askers and a memory item.
+- [ ] S07-O07 (moved from S00-O05) SSE/streaming behaviour of All-Inkl (output buffering, proxy timeouts) tested with a staging probe and recorded in ADR-0002; the result decides `AI_STREAMING_ENABLED` (S07-O02).
 
 ### D — Docs
 
