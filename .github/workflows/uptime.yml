@@ -1,0 +1,42 @@
+name: Uptime
+
+# Checks the staging health endpoint every 15 minutes (Step 00, S00-O10).
+# A failed run makes GitHub send a failure notification to the repository owner.
+# Replace with a dedicated EU uptime service when live traffic starts (Step 10).
+
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: uptime
+  cancel-in-progress: true
+
+jobs:
+  staging:
+    if: vars.DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: staging
+    steps:
+      - name: Health check (/health, Basic Auth)
+        env:
+          APP_URL: ${{ vars.APP_URL }}
+          STAGING_HTTP_USER: ${{ secrets.STAGING_HTTP_USER }}
+          STAGING_HTTP_PASSWORD: ${{ secrets.STAGING_HTTP_PASSWORD }}
+        shell: bash
+        run: |
+          test -n "$APP_URL" && test -n "$STAGING_HTTP_USER" && test -n "$STAGING_HTTP_PASSWORD"
+          for attempt in 1 2 3; do
+            if curl -fsS --max-time 15 --user "$STAGING_HTTP_USER:$STAGING_HTTP_PASSWORD" "$APP_URL/health" | grep -q '"status":"ok"'; then
+              echo "Staging is healthy."
+              exit 0
+            fi
+            sleep 20
+          done
+          echo "::error::Staging /health failed three times."
+          exit 1
