@@ -6,7 +6,7 @@
 
 ## Current step
 
-**Step 00 — Project bootstrap & quality toolchain** · Status: 🔍 In gate review (68 / 70 items; the last two, uptime and Sentry on staging, need the merge of PR #4 to `main`) · [gate report](./gate-reports/step-00.md)
+**Step 00 — Project bootstrap & quality toolchain** · Status: 🔍 In gate review (68 / 70 items; the last two, uptime and Sentry on staging, need the merge of branch `step00_final` to `main`) · [gate report](./gate-reports/step-00.md)
 
 ## Steps
 

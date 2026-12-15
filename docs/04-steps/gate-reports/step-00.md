@@ -1,9 +1,9 @@
 # Gate Report — Step 00: Project bootstrap & quality toolchain
 
 - **Date:** 2026-12-15 (final review; gate closes after merge to `main`)
-- **Reviewed CI commit:** `ec27834` (`chatgpt-codex`, PR #4; GitHub Actions run `49279617042`, all five jobs green) + Sentry/uptime commit of 2026-12-15
+- **Reviewed CI commit:** `484f3c4` (branch `step00_final`, formerly `chatgpt-codex`; CI runs `49628856468` (push) and `49628869826` (pull request), all five jobs green)
 - **Tag:** not yet (`step-00-done` after the remaining items)
-- **Result:** ☐ PASSED ☒ READY TO PASS: 68 / 70 items done. The two remaining items (S00-O10 uptime, S00-O11 Sentry on staging) are implemented and verified locally; they need the merge of PR #4 to `main`, because scheduled workflows run only on `main` and the staging deploy starts from `main`. Then tag `step-00-done`.
+- **Result:** ☐ PASSED ☒ READY TO PASS: 68 / 70 items done. The two remaining items (S00-O10 uptime, S00-O11 Sentry on staging) are implemented and verified locally; they need the merge of branch `step00_final` to `main`, because scheduled workflows run only on `main` and the staging deploy starts from `main`. Then tag `step-00-done`.
 
 ## 1. Summary
 
@@ -56,13 +56,21 @@ Deviations from the plan: Oxlint instead of ESLint (TypeScript 7), CSP without n
 
 | Check | Result |
 | --- | --- |
-| Branch `chatgpt-codex` = `main` + 33 commits, no divergence | ✅ |
-| PR #4 CI run `49279617042` on `ec27834` | ✅ 5 / 5 jobs |
+| Branch `step00_final` (formerly `chatgpt-codex`) = `main` + 37 commits, fast-forward possible | ✅ |
+| CI on `484f3c4` (runs `49628856468`, `49628869826`) | ✅ 5 / 5 jobs each |
+| Independent code review of `main..step00_final` | ✅ 4 findings (Sentry stack-frame arguments, deploy commit on `workflow_run`, fork/PR deploy trigger, Sentry environment default) fixed in `484f3c4` with tests |
 | Local full gate after the Sentry change (`composer qa`, PHPUnit 34 tests, Infection, Vitest 31 tests, build + size, Storybook build, Playwright 15 tests, audits) | ✅ |
 | gitleaks (full history) and grep for server details | ✅ no findings |
 | Staging externally: HTTPS, Let's Encrypt valid until 2027-03-13, Basic Auth (401 without credentials) | ✅ |
 | Live externally: Let's Encrypt valid until 2027-03-11, no app deployed yet (403/404, expected until Step 10) | ✅ |
 | Sentry test event | ✅ accepted |
+
+### After the merge to `main` (closes the gate)
+
+1. CI on `main` is green and `Deploy` deploys the merge commit to staging; the smoke test passes.
+2. `bin/console sentry:test --env=prod` on staging; the event appears in Sentry with environment `staging` → tick S00-O11.
+3. The first scheduled `Uptime` run on `main` is green → tick S00-O10.
+4. Set this report to PASSED, tag `step-00-done` on the merge commit, set Step 00 to ✅ and Step 01 to 🟡 in [PROGRESS.md](../PROGRESS.md).
 
 ## 6. Reconciliation notes
 
