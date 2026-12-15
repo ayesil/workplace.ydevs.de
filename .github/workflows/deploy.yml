@@ -39,8 +39,11 @@ jobs:
   deploy:
     if: >-
       vars.DEPLOY_ENABLED == 'true' && (
-        github.event_name != 'workflow_run' ||
-        github.event.workflow_run.conclusion == 'success'
+        github.event_name != 'workflow_run' || (
+          github.event.workflow_run.conclusion == 'success' &&
+          github.event.workflow_run.event == 'push' &&
+          github.event.workflow_run.head_repository.full_name == github.repository
+        )
       )
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -48,6 +51,8 @@ jobs:
     env:
       STAGE: ${{ (github.event_name == 'push' && 'live') || inputs.stage || 'staging' }}
       DEPLOY_ACTION: ${{ inputs.action || 'deploy' }}
+      # The commit that CI tested; GITHUB_SHA points to the latest main commit on workflow_run.
+      DEPLOY_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
       DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
       DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
       DEPLOY_BASE_PATH: ${{ secrets.DEPLOY_BASE_PATH }}
@@ -56,7 +61,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          ref: ${{ env.DEPLOY_SHA }}
           persist-credentials: false
 
       - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
@@ -96,7 +101,7 @@ jobs:
           if [[ "$DEPLOY_ACTION" == rollback ]]; then
             vendor/bin/dep rollback "$STAGE" -v
           else
-            vendor/bin/dep deploy "$STAGE" --revision "$GITHUB_SHA" -v
+            vendor/bin/dep deploy "$STAGE" --revision "$DEPLOY_SHA" -v
           fi
 
       - name: Smoke test

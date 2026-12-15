@@ -6,7 +6,7 @@ when@prod:
         dsn: '%env(SENTRY_DSN)%'
         register_error_listener: true
         options:
-            environment: '%env(SENTRY_ENVIRONMENT)%'
+            environment: '%env(default::SENTRY_ENVIRONMENT)%'
             send_default_pii: false
             max_breadcrumbs: 30
             before_send: App\Shared\Infrastructure\ErrorTracking\SentryEventScrubber

@@ -7,13 +7,15 @@ namespace App\Shared\Infrastructure\ErrorTracking;
 use App\Shared\Infrastructure\Logging\PiiScrubbingProcessor;
 use Sentry\Breadcrumb;
 use Sentry\Event;
+use Sentry\Stacktrace;
 use Sentry\UserDataBag;
 
 /**
  * `before_send` hook for Sentry: removes personal data before an event leaves
  * the server (golden rules G13, G14; docs/01-rules/02-backend-rules.md §8).
  * Only the request method and path are kept; query strings, headers, cookies,
- * bodies and the user's IP address are dropped.
+ * bodies and the user's IP address are dropped. Stack frame arguments are
+ * removed, because PHP records them unless `zend.exception_ignore_args` is on.
  */
 final class SentryEventScrubber
 {
@@ -40,7 +42,10 @@ final class SentryEventScrubber
 
         foreach ($event->getExceptions() as $exception) {
             $exception->setValue(PiiScrubbingProcessor::scrubText($exception->getValue()));
+            $this->removeFrameArguments($exception->getStacktrace());
         }
+
+        $this->removeFrameArguments($event->getStacktrace());
 
         $event->setBreadcrumb(array_map(
             static fn (Breadcrumb $breadcrumb): Breadcrumb => new Breadcrumb(
@@ -57,6 +62,13 @@ final class SentryEventScrubber
         $event->setExtra(self::scrubMetadata($event->getExtra()));
 
         return $event;
+    }
+
+    private function removeFrameArguments(?Stacktrace $stacktrace): void
+    {
+        foreach ($stacktrace?->getFrames() ?? [] as $frame) {
+            $frame->setVars([]);
+        }
     }
 
     /**

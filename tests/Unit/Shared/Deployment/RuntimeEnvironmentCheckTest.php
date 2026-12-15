@@ -47,6 +47,27 @@ final class RuntimeEnvironmentCheckTest extends TestCase
         self::assertStringNotContainsString($secret, $result['stdout'].$result['stderr']);
     }
 
+    public function testSentryDsnRequiresAStageEnvironment(): void
+    {
+        $base = [
+            'APP_ENV=prod',
+            'APP_SECRET=s',
+            'DEFAULT_URI=https://staging.example.test',
+            'DATABASE_URL=mysql://u:p@localhost/db',
+            'HEALTH_READY_TOKEN=t',
+            'CRON_HTTP_USER=c',
+            'CRON_HTTP_PASSWORD=p',
+            'SENTRY_DSN=https://key@sentry.example.test/1',
+        ];
+
+        $missing = $this->runChecker(implode("\n", $base));
+        self::assertSame(1, $missing['exitCode']);
+        self::assertStringContainsString('SENTRY_ENVIRONMENT', $missing['stderr']);
+
+        $valid = $this->runChecker(implode("\n", [...$base, 'SENTRY_ENVIRONMENT=staging']));
+        self::assertSame(0, $valid['exitCode']);
+    }
+
     /** @return array{exitCode: int, stdout: string, stderr: string} */
     private function runChecker(string $contents): array
     {

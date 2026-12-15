@@ -11,6 +11,8 @@ use RuntimeException;
 use Sentry\Breadcrumb;
 use Sentry\Event;
 use Sentry\ExceptionDataBag;
+use Sentry\Frame;
+use Sentry\Stacktrace;
 use Sentry\UserDataBag;
 
 final class SentryEventScrubberTest extends TestCase
@@ -30,6 +32,16 @@ final class SentryEventScrubberTest extends TestCase
         $event->setBreadcrumb([new Breadcrumb(Breadcrumb::LEVEL_INFO, Breadcrumb::TYPE_DEFAULT, 'app', 'login max@example.test', ['token' => 'abc'])]);
         $event->setExtra(['password' => 'x', 'count' => 2]);
 
+        $frame = new Frame('login', 'src/Login.php', 12);
+        $frame->setVars(['email' => 'max@example.test', 'password' => 'hunter2']);
+
+        $exceptions = $event->getExceptions();
+        $exceptions[0]->setStacktrace(new Stacktrace([$frame]));
+        $eventFrame = new Frame('handle', 'src/Kernel.php', 3);
+        $eventFrame->setVars(['token' => 'abc']);
+
+        $event->setStacktrace(new Stacktrace([$eventFrame]));
+
         $result = new SentryEventScrubber()($event);
 
         self::assertSame(['method' => 'POST', 'url' => 'https://workplace.test/api/v1/users'], $result->getRequest());
@@ -45,5 +57,7 @@ final class SentryEventScrubberTest extends TestCase
         self::assertSame('login [redacted]', $breadcrumbs[0]->getMessage());
         self::assertSame(['token' => PiiScrubbingProcessor::MASK], $breadcrumbs[0]->getMetadata());
         self::assertSame(['password' => PiiScrubbingProcessor::MASK, 'count' => 2], $result->getExtra());
+        self::assertSame([], $exceptions[0]->getStacktrace()?->getFrames()[0]->getVars());
+        self::assertSame([], $result->getStacktrace()?->getFrames()[0]->getVars());
     }
 }

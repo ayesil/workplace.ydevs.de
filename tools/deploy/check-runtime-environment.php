@@ -27,6 +27,10 @@ foreach ($required as $key => $pattern) {
     }
 }
 
+if (1 === preg_match('/^SENTRY_DSN=\S+$/m', $contents) && 1 !== preg_match('/^SENTRY_ENVIRONMENT=(?:staging|live)\s*$/m', $contents)) {
+    $invalid[] = 'SENTRY_ENVIRONMENT';
+}
+
 if (1 === preg_match('/^APP_DEBUG=(?:1|true)\s*$/mi', $contents)) {
     $invalid[] = 'APP_DEBUG';
 }
