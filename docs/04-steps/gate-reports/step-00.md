@@ -1,9 +1,9 @@
 # Gate Report — Step 00: Project bootstrap & quality toolchain
 
-- **Date:** 2026-12-15 (final review; gate closes after merge to `main`)
+- **Date:** 2026-12-15 (gate passed)
 - **Reviewed CI commit:** `484f3c4` (branch `step00_final`, formerly `chatgpt-codex`; CI runs `49628856468` (push) and `49628869826` (pull request), all five jobs green)
-- **Tag:** not yet (`step-00-done` after the remaining items)
-- **Result:** ☐ PASSED ☒ READY TO PASS: 68 / 70 items done. The two remaining items (S00-O10 uptime, S00-O11 Sentry on staging) are implemented and verified locally; they need the merge of branch `step00_final` to `main`, because scheduled workflows run only on `main` and the staging deploy starts from `main`. Then tag `step-00-done`.
+- **Tag:** `step-00-done` on merge commit `0299e6c` (PR #5, merged into `main` with a merge commit)
+- **Result:** ☒ PASSED ☐ FAILED — 70 / 70 items done. `main` CI green on `0299e6c` (run `49635285609`); staging deploy of `0299e6c` as release 9 with smoke test (Deploy run `49635830119`, attempt 2); Sentry test event from staging accepted; first scheduled Uptime run on `main` green (`49638287044`).
 
 ## 1. Summary
 
@@ -13,7 +13,7 @@ Deviations from the plan: Oxlint instead of ESLint (TypeScript 7), CSP without n
 
 ## 2. Step checklist
 
-- Items total: 70 · checked: 68 · open: 2 (S00-O10, S00-O11; both waiting for the merge to `main`). By product-owner decision on 2026-12-14 the remaining hosting measurements moved to S01-O05 (SMTP), S04-O06 (PHP-FPM limits) and S07-O07 (SSE); live TLS was verified externally on 2026-12-15.
+- Items total: 70 · checked: 70 · open: 0. By product-owner decision on 2026-12-14 the remaining hosting measurements moved to S01-O05 (SMTP), S04-O06 (PHP-FPM limits) and S07-O07 (SSE).
 
 ## 3. Evidence (local, 2026-12-13)
 
@@ -65,12 +65,19 @@ Deviations from the plan: Oxlint instead of ESLint (TypeScript 7), CSP without n
 | Live externally: Let's Encrypt valid until 2027-03-11, no app deployed yet (403/404, expected until Step 10) | ✅ |
 | Sentry test event | ✅ accepted |
 
-### After the merge to `main` (closes the gate)
+### After the merge to `main` (done 2026-12-15)
 
-1. CI on `main` is green and `Deploy` deploys the merge commit to staging; the smoke test passes.
-2. `bin/console sentry:test --env=prod` on staging; the event appears in Sentry with environment `staging` → tick S00-O11.
-3. The first scheduled `Uptime` run on `main` is green → tick S00-O10.
-4. Set this report to PASSED, tag `step-00-done` on the merge commit, set Step 00 to ✅ and Step 01 to 🟡 in [PROGRESS.md](../PROGRESS.md).
+1. ✅ CI on `main` green (run `49635285609`); `Deploy` deployed `0299e6c` to staging as release 9 and the smoke test passed (run `49635830119`, attempt 2 — attempt 1 failed, see incident below).
+2. ✅ `sentry:test` on staging accepted (event `d4d05333ab7d42318522c1dbf580024b`) → S00-O11 ticked.
+3. ✅ First scheduled `Uptime` run on `main` green (run `49638287044`) → S00-O10 ticked.
+4. ✅ Report PASSED, tag `step-00-done` on `0299e6c`, Step 00 ✅ and Step 01 🟡 in [PROGRESS.md](../PROGRESS.md).
+
+### Incident during the gate: staging database access (2026-12-15)
+
+- **What:** From 13:35 the staging application could not connect to its database (`SQLSTATE[HY000] [1045] Access denied`); `/health/ready` and the app returned 503, and the first deploy of `0299e6c` stopped at `database:migrate` (no partial release went live).
+- **Cause:** the database password stored in staging `shared/.env.local` no longer matched the KAS database user (credential changed on the hosting side).
+- **Fix:** the product owner set the password in KAS; the value was written to `shared/.env.local` with a script that reads it silently and changes only the password part of `DATABASE_URL` (never printed or stored locally). Connection verified, deploy re-run green.
+- **Follow-ups:** (1) the uptime check now runs and would alert on such an outage; (2) the deploy log showed the database user name in the Doctrine error — Step 01 adds masking of connection errors in deploy output (S01-O06).
 
 ## 6. Reconciliation notes
 

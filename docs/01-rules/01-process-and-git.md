@@ -5,7 +5,9 @@
 - **Trunk-based development.** `main` is always deployable and protected.
 - Short-lived branches (maximum 3 days) are named `<type>/<step>-<short-topic>`, for example `feat/s05-announcement-audience` or `fix/s03-invite-expiry`.
 - Branch types: `feat`, `fix`, `refactor`, `docs`, `test`, `chore`, `perf`, `security`.
-- Direct pushes to `main` are forbidden. Only squash merges are allowed.
+- Direct pushes to `main` are forbidden (branch protection: pull request and green CI required).
+- Feature PRs are **squash-merged**. The **step-final PR** that closes a step gate is merged with a **merge commit**, because the gate report cites its commit SHAs as evidence.
+- While there is a single developer, `main` requires no approving review; the CI gates and an AI or human code review on the PR replace it. Re-enable required approvals when a second developer joins.
 
 ## 2. Commits
 

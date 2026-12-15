@@ -4,6 +4,8 @@ All notable changes are listed here. Entries follow [Conventional Commits](https
 
 ## Unreleased
 
+## step-00-done — 2026-12-15
+
 <!-- BEGIN GENERATED COMMIT SUMMARY -->
 ### Features
 

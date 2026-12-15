@@ -145,6 +145,7 @@
 - [ ] S01-O03 Seed command creates the demo tenant "Muster Maschinenbau GmbH" with synthetic users per role template; idempotent; never runs in production.
 - [ ] S01-O04 Password reset and break-glass emails delivered on staging via SMTP (Mailpit locally); SMTP hourly limit from ADR-0002 respected.
 - [ ] S01-O05 (moved from S00-O05) All-Inkl SMTP hourly sending limit measured or confirmed by KAS support and recorded in ADR-0002; mail rate limiting and digests are configured below it.
+- [ ] S01-O06 (from the Step 00 gate incident) Deploy output never shows database connection details: `database:migrate` errors are reported as a generic "database connection failed" message plus the request-free exit code; a regression test feeds a Doctrine connection error through the deploy task wrapper and asserts that user, host and database names are absent.
 - [ ] S01-O05 Migrations for all kernel tables reviewed, run from empty and from the `step-00-done` schema; composite indexes start with `tenant_id`, unique constraints include `tenant_id`.
 
 ### D — Docs
