@@ -38,7 +38,7 @@ jobs:
           key: ${{ runner.os }}-php-${{ env.PHP_VERSION }}-composer-${{ hashFiles('composer.lock') }}
           restore-keys: ${{ runner.os }}-php-${{ env.PHP_VERSION }}-composer-
       - name: Composer install
-        run: composer install --prefer-dist --no-interaction --no-progress
+        run: composer install --prefer-dist --no-interaction --no-progress || (sleep 30 && composer install --prefer-dist --no-interaction --no-progress)
       - name: Composer audit
         run: composer audit --locked
       - name: Warm up dev container (PHPStan Symfony extension)
@@ -82,7 +82,7 @@ jobs:
           key: ${{ runner.os }}-php-${{ env.PHP_VERSION }}-composer-${{ hashFiles('composer.lock') }}
           restore-keys: ${{ runner.os }}-php-${{ env.PHP_VERSION }}-composer-
       - name: Composer install
-        run: composer install --prefer-dist --no-interaction --no-progress
+        run: composer install --prefer-dist --no-interaction --no-progress || (sleep 30 && composer install --prefer-dist --no-interaction --no-progress)
       - name: Migrate test database (from empty)
         run: php bin/console doctrine:migrations:migrate --env=test --no-interaction
       - name: Schema validation
@@ -185,7 +185,7 @@ jobs:
           path: public/app
       - name: Install app (prod mode)
         run: |
-          composer install --prefer-dist --no-interaction --no-progress
+          composer install --prefer-dist --no-interaction --no-progress || (sleep 30 && composer install --prefer-dist --no-interaction --no-progress)
           php bin/console doctrine:migrations:migrate --no-interaction
           php bin/console cache:warmup
       - name: Start PHP server
