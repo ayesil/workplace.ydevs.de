@@ -1,7 +1,7 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { DocumentBrowser } from './DocumentBrowser';
-import { docs } from './docs';
+import { docs, findDoc } from './docs';
 import { MarkdownView } from './MarkdownView';
 import { ProgressBar } from './ProgressBar';
 import { ProjectCockpit } from './ProjectCockpit';
@@ -73,11 +73,18 @@ describe('ProgressBar', () => {
 
 describe('ProjectCockpit (real docs)', () => {
   it('shows the current step, the roadmap and every document', () => {
+    const currentNumber = /\*\*Step (\d{2}) —/.exec(
+      findDoc('docs/04-steps/PROGRESS.md')?.content ?? '',
+    )?.[1];
+    expect(currentNumber).toBeDefined();
     render(<ProjectCockpit />);
 
     const current = screen.getByRole('region', { name: 'Where we are now' });
     expect(
-      within(current).getByRole('heading', { level: 3, name: /^Step 00/ }),
+      within(current).getByRole('heading', {
+        level: 3,
+        name: new RegExp(`^Step ${currentNumber ?? ''} —`),
+      }),
     ).toBeInTheDocument();
     expect(
       within(current).getByRole('progressbar', { name: 'Step checklist' }),
