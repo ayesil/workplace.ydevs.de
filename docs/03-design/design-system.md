@@ -34,7 +34,7 @@ Tokens are defined once (`tokens.json`, W3C Design Tokens format), compiled to C
 | Semantic | success, warning, danger, info (each with bg, fg, border) | | Status |
 
 - The neutral scale is slightly cool (blue-grey), 13 steps.
-- **Contrast:** body text ≥ 7:1 (AAA where possible), UI text ≥ 4.5:1, non-text ≥ 3:1. CI verifies this with a token contrast test.
+- **Contrast:** meet WCAG 2.2 AA: normal text ≥ 4.5:1, large text ≥ 3:1, and meaningful non-text controls/indicators ≥ 3:1. Higher contrast is a design target where it preserves the visual hierarchy. CI verifies token pairs; final combinations are checked in rendered states.
 - Tenant branding can override only `--color-accent` and the logo. The system auto-generates the accessible scale and rejects colours that fail contrast.
 
 ### 2.2 Typography
@@ -96,7 +96,7 @@ Data display: `DataTable` (sort, filter, column chooser, virtualisation, bulk ac
 Navigation: `Sidebar`, `TopBar`, `Tabs`, `SegmentedControl`, `Breadcrumbs`, `Pagination`, `Stepper`.
 AI: `AiPanel`, `AiMessage`, `CitationChip`, `SourceCard`, `ProposedActionCard`, `AiBadge`, `TranslationToggle`.
 
-Every component has: a Storybook story for each variant and state, a docs page (usage, do/don't), keyboard spec, axe test, light and dark visual tests, and RTL-safe logical CSS properties (for future Arabic support).
+Every shared or interactive component has a Storybook story covering its supported variants and relevant states, usage guidance, keyboard behavior, an accessibility check and light/dark visual coverage where the appearance changes. Simple primitives do not need redundant documentation or tests for impossible states. Use RTL-safe logical CSS properties.
 
 ## 6. Data visualisation
 
@@ -134,4 +134,4 @@ WCAG 2.2 AA minimum. See [frontend rules §4](../01-rules/03-frontend-rules.md#4
 - [ ] Motion respects reduced motion.
 - [ ] Copy is reviewed (de + en), with no truncation in German (long words: use `hyphens: auto`, `lang="de"`).
 - [ ] Visual regression baselines are updated intentionally.
-- [ ] A "5-second test" was run with one person who did not build it.
+- [ ] A task-understanding check was run with someone who did not build it when the screen introduces a new or high-impact workflow; record the task and observed confusion.

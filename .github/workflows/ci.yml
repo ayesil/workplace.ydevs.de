@@ -2,7 +2,6 @@ name: CI
 
 on:
   push:
-    branches: [main]
   pull_request:
 
 permissions:
@@ -13,8 +12,8 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  PHP_VERSION: '8.5'
-  NODE_VERSION: '24'
+  PHP_VERSION: "8.5"
+  NODE_VERSION: "24"
 
 jobs:
   backend-qa:
@@ -31,6 +30,13 @@ jobs:
           extensions: intl, pdo_mysql, sodium, mbstring
           coverage: none
           tools: composer:v2
+      - id: composer-cache
+        run: echo "dir=$(composer config cache-dir)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
+        with:
+          path: ${{ steps.composer-cache.outputs.dir }}
+          key: ${{ runner.os }}-php-${{ env.PHP_VERSION }}-composer-${{ hashFiles('composer.lock') }}
+          restore-keys: ${{ runner.os }}-php-${{ env.PHP_VERSION }}-composer-
       - name: Composer install
         run: composer install --prefer-dist --no-interaction --no-progress
       - name: Composer audit
@@ -52,7 +58,7 @@ jobs:
           MARIADB_DATABASE: db_test
           MARIADB_USER: db
           MARIADB_PASSWORD: db
-        ports: ['3306:3306']
+        ports: ["3306:3306"]
         options: >-
           --health-cmd="healthcheck.sh --connect --innodb_initialized"
           --health-interval=5s --health-timeout=5s --health-retries=20
@@ -68,12 +74,25 @@ jobs:
           extensions: intl, pdo_mysql, sodium, mbstring
           coverage: pcov
           tools: composer:v2
+      - id: composer-cache
+        run: echo "dir=$(composer config cache-dir)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
+        with:
+          path: ${{ steps.composer-cache.outputs.dir }}
+          key: ${{ runner.os }}-php-${{ env.PHP_VERSION }}-composer-${{ hashFiles('composer.lock') }}
+          restore-keys: ${{ runner.os }}-php-${{ env.PHP_VERSION }}-composer-
       - name: Composer install
         run: composer install --prefer-dist --no-interaction --no-progress
       - name: Migrate test database (from empty)
         run: php bin/console doctrine:migrations:migrate --env=test --no-interaction
       - name: Schema validation
-        run: php bin/console doctrine:schema:validate --env=test
+        run: |
+          if php bin/console doctrine:mapping:info --env=test 2>&1 | grep -q 'You do not have any mapped Doctrine ORM entities'; then
+            echo 'No ORM entities are mapped yet; validating mappings without comparing infrastructure tables.'
+            php bin/console doctrine:schema:validate --env=test --skip-sync
+          else
+            php bin/console doctrine:schema:validate --env=test
+          fi
       - name: PHPUnit (all suites, coverage)
         run: php bin/phpunit --coverage-text --only-summary-for-coverage-text
       - name: Mutation testing
@@ -129,7 +148,7 @@ jobs:
           MARIADB_DATABASE: db
           MARIADB_USER: db
           MARIADB_PASSWORD: db
-        ports: ['3306:3306']
+        ports: ["3306:3306"]
         options: >-
           --health-cmd="healthcheck.sh --connect --innodb_initialized"
           --health-interval=5s --health-timeout=5s --health-retries=20
@@ -148,6 +167,13 @@ jobs:
           extensions: intl, pdo_mysql, sodium, mbstring
           coverage: none
           tools: composer:v2
+      - id: composer-cache
+        run: echo "dir=$(composer config cache-dir)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
+        with:
+          path: ${{ steps.composer-cache.outputs.dir }}
+          key: ${{ runner.os }}-php-${{ env.PHP_VERSION }}-composer-${{ hashFiles('composer.lock') }}
+          restore-keys: ${{ runner.os }}-php-${{ env.PHP_VERSION }}-composer-
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: ${{ env.NODE_VERSION }}

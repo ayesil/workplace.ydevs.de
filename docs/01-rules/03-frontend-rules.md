@@ -44,7 +44,7 @@ frontend/
 
 ## 3. Component rules
 
-- Use function components only, and keep each one under about 200 lines. Extract when it grows.
+- Use function components. Keep components focused; around 200 lines is a review signal, not an automatic reason to split a coherent component.
 - Props are explicitly typed. No `any` and no non-null `!` without a comment.
 - No business rules in components. Permission checks use `can('module.resource.action')` for **display only**; the server always re-checks.
 - Every data view handles the five states: `loading` (skeleton), `empty`, `error` (with retry), `success` and `limited` (partial permissions).
@@ -73,12 +73,12 @@ frontend/
 | CLS | < 0.05 |
 | Initial JS (gzip) | < 200 KB. Routes are code-split. |
 | Route chunk (gzip) | < 80 KB |
-| Lighthouse (performance, a11y, best practices) | ≥ 95 on key routes |
+| Lighthouse (performance, a11y, best practices) | Report scores on key routes in a stable repeatable CI environment; route-specific budgets and field metrics are the release criteria |
 
 - Images are responsive, lazy-loaded and served as AVIF/WebP.
 - Virtualise lists with more than 100 rows.
 - Prefetch on hover or intent for primary navigation.
-- CI runs `size-limit` and Lighthouse CI; exceeding a budget fails the build.
+- CI runs `size-limit` and Lighthouse CI; compare repeatable runs and fail on a confirmed route-budget regression. Lighthouse scores are noisy indicators and do not replace route-level budgets or manual review.
 
 ## 6. Security
 

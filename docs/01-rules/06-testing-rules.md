@@ -32,9 +32,9 @@ For every new tenant-owned resource:
 
 ## 3. Coverage targets
 
-- Backend line coverage ≥ 85 %, `Domain/` ≥ 95 %.
+- Backend line coverage ≥ 85 %, `Domain/` ≥ 95 % after the kernel step introduces domain behavior.
 - Frontend `ui/` ≥ 90 %, features ≥ 75 %.
-- Coverage is a floor, not a goal: a PR must not lower the coverage of the module it touches.
+- Coverage is a floor and a diagnostic, not proof of correctness. A PR must not lower the covered behavior of the module it touches; meaningful tests target outcomes and failure modes, not lines for their own sake.
 
 ## 4. Test data
 
@@ -42,13 +42,17 @@ For every new tenant-owned resource:
 - The two-tenant fixture set `TenantA` / `TenantB` is always loaded in integration and API tests.
 - The demo tenant "Muster Maschinenbau GmbH" is maintained as a seed for demos and E2E.
 
-## 5. Bug policy
+## 5. Defect and incident policy
 
-- Severity: **S1** (data leak, data loss, security) blocks everything, so fix it immediately. **S2** (core flow broken) blocks the gate. **S3** (minor) must be fixed or explicitly accepted in the gate report. **S4** (cosmetic) goes to the backlog.
-- **A step gate cannot pass with any open S1 or S2 bug in any module.**
-- Every bug fix includes a regression test that references the issue ID.
+- **S0 — Active emergency:** ongoing compromise, broad outage, or destructive data loss. Stop promotion, contain immediately, invoke the incident runbook and notify the responsible owner.
+- **S1 — Critical:** credible cross-tenant exposure, authentication/authorization bypass, major data loss/corruption or severe security/privacy impact. Blocks all promotion and needs incident handling.
+- **S2 — High:** a core journey is unusable, a sensitive workflow is unsafe, or a serious defect has no safe workaround. Blocks the current gate.
+- **S3 — Moderate:** limited impact with a known workaround. May be accepted for a bounded release by the product owner with an owner, rationale and follow-up date/step.
+- **S4 — Low:** cosmetic or low-impact issue. Track in the backlog with a priority decision.
 
-## 6. CI pipeline (all must pass)
+Severity describes impact, not how difficult a fix is. Security, privacy, tenant-isolation and data-integrity findings cannot be downgraded just to pass a gate. A software defect fix includes a regression test referencing its issue. Incidents also require containment, root-cause review and user communication where appropriate; see [quality management](./07-quality-management.md).
+
+## 6. CI pipeline (all applicable checks must pass)
 
 1. `composer validate`, `composer audit`, `npm audit --audit-level=high`
 2. PHP-CS-Fixer (dry run), Rector (dry run), PHPStan max, Deptrac
@@ -58,5 +62,7 @@ For every new tenant-owned resource:
 6. Build (Vite) + size-limit
 7. Playwright E2E + axe
 8. OpenAPI drift check + translation completeness check
-9. AI eval (mock provider)
-10. Lighthouse CI (from Step 02)
+9. AI eval (mock/recorded provider, after Step 07 introduces AI skills)
+10. Lighthouse CI and route performance budgets (after Step 02 introduces the app shell)
+
+Checks are activated when the relevant capability exists. Before then, the gate report records `N/A` and the step that introduces the check. A required check may never be marked green by skipping or masking a failure.

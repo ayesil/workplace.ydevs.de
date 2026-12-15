@@ -6,13 +6,13 @@
 
 ## Current step
 
-**Step 00 — Project bootstrap & quality toolchain** · Status: 🟡 In progress (local part done: 50 / 70 items; open items need GitHub and the All-Inkl server) · [interim report](./gate-reports/step-00.md)
+**Step 00 — Project bootstrap & quality toolchain** · Status: 🔍 In gate review (68 / 70 items; the last two, uptime and Sentry on staging, need the merge of branch `step00_final` to `main`) · [gate report](./gate-reports/step-00.md)
 
 ## Steps
 
 | Step | Title | Status | Kickoff | Gate passed | Tag | Gate report |
 | --- | --- | --- | --- | --- | --- | --- |
-| 00 | Project bootstrap & quality toolchain | 🟡 | 2026-12-11 | | | [interim](./gate-reports/step-00.md) |
+| 00 | Project bootstrap & quality toolchain | 🔍 | 2026-12-11 | | | [interim](./gate-reports/step-00.md) |
 | 01 | Platform kernel | ⬜ | | | | |
 | 02 | Design system & app shell | ⬜ | | | | |
 | 03 | Organisation administration | ⬜ | | | | |
@@ -57,11 +57,16 @@
 | 2026-12-13 | New Step 14: Workplace as SSO identity provider (OIDC first, SAML second); old Steps 14–27 renumbered to 16–29 | Product owner | [ADR-0006](../02-architecture/adr/0006-workplace-identity-provider.md) |
 | 2026-12-13 | New Step 15: team password vault with zero-knowledge encryption | Product owner | [ADR-0007](../02-architecture/adr/0007-zero-knowledge-password-vault.md) |
 | 2026-12-13 | Storybook 11 with the project cockpit (`https://workplace.ddev.site:6006`) | Developer | [Step 00](./step-00-project-bootstrap.md) |
+| 2026-12-14 | Error tracking: Sentry (EU region) | Product owner | [Step 00](./step-00-project-bootstrap.md) |
+| 2026-12-14 | Uptime: scheduled GitHub Actions check until Step 10 | Product owner | [runbook §7](../02-architecture/runbook.md#7-monitoring) |
+| 2026-12-14 | Remaining hosting measurements moved: SMTP → S01-O05, PHP-FPM limits → S04-O06, SSE → S07-O07 | Product owner | [ADR-0002](../02-architecture/adr/0002-hosting-allinkl-first.md) |
+| 2026-12-13 | Initial product focus is a frontline-first German SME workplace. The candidate pilot focuses on employee communication, knowledge and learning; service desk and customer portal remain later, separately validated expansions. This hypothesis does not change the step order. | Product owner | [Product Strategy](../00-product/product-strategy.md) |
+| 2026-12-13 | Ticketing terminology distinguishes organisational teams, service queues and external customer organisations. Internal memberships and customer portal identities have separate access boundaries. Final contracts belong to the Step 16/17 kickoffs. | Product owner | [Product spec §3.9](../00-product/WORKPLACE_PRODUCT_SPEC.md#39-service-desk-and-customer-ticket-portal-jira-like) |
+| 2026-12-13 | Quality decisions use risk classes, exact-commit evidence, explicit residual risk and a defect policy. No gate may claim bug-free software. | Product owner | [ADR-0008](../02-architecture/adr/0008-evidence-driven-quality-and-product-governance.md) |
 | 2026-12-11 | Disk quota freed; deploy via Deployer 8 + GitHub Actions, copying the proven ID-project pattern | Product owner | [architecture-overview §7](../02-architecture/architecture-overview.md#7-deployment-phase-1) |
 
 ## Open decisions (global)
 
 - `TODO(decision)` Final product name and trademark check (the working name is "Workplace").
 - `TODO(decision)` AI provider shortlist and benchmark (Step 07).
-- `TODO(decision)` Error-tracking service: Sentry EU vs. self-hosted GlitchTip.
 - `TODO(decision)` VPS provider for Step 13.

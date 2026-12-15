@@ -19,28 +19,30 @@ flowchart LR
 
 ### 1.1 Kickoff (start of every step)
 
-1. Re-read the [golden rules](../01-rules/00-golden-rules.md) and this step file.
-2. Write or refine the module spec in [05-modules/](../05-modules/README.md) using the [module spec template](../templates/module-spec-template.md).
-3. Confirm the open questions (`TODO(decision)`) with the product owner.
-4. Write ADRs for new technical decisions.
-5. Expand the step checklist where the spec added detail. **Never remove items**; mark them `N/A` with a reason instead.
-6. Set the step to `🟡 In progress` in [PROGRESS.md](./PROGRESS.md).
+1. Re-read the [golden rules](../01-rules/00-golden-rules.md), [quality management](../01-rules/07-quality-management.md) and current product strategy.
+2. Confirm the step's user outcome against customer evidence; record assumptions, scope and non-goals.
+3. Write or refine the module spec in [05-modules/](../05-modules/README.md) using the [module spec template](../templates/module-spec-template.md).
+4. Resolve decisions that block safe implementation. Record significant architecture or cross-module decisions as ADRs.
+5. Add acceptance criteria, risk class, verification evidence and dependencies to the checklist. Do not silently remove scope; mark a change `N/A` with a reason and owner decision.
+6. Set the step to `🟡 In progress` in [PROGRESS.md](./PROGRESS.md), with kickoff date, branch and any blocking risks.
 
 ### 1.2 Build
 
 - Small vertical-slice PRs ([process rules](../01-rules/01-process-and-git.md)).
-- Each PR references the checklist IDs it completes, for example `S05-B03`.
-- Tick checklist items only when they are merged **and** verified.
+- Each PR references checklist IDs and states the user outcome and risk class.
+- Build one independently reviewable vertical slice at a time. Split large work by behavior, while keeping each slice safe to deploy.
+- Tick checklist items only when merged **and** linked to evidence for the candidate commit.
+- Keep defects, failed checks and deferred decisions visible. Do not turn a red or skipped check into a pass by relabeling it.
 
 ### 1.3 Step gate
 
-1. Every checklist item is `[x]` or `N/A` with a justification.
-2. Run the **full** [master-check.md](./master-check.md). It covers universal quality gates plus the regression checks of **all** completed steps.
-3. Run the demo script of this step end to end, on staging from Step 10 onward.
-4. Write the gate report from the [template](../templates/step-gate-report.md) into `docs/04-steps/gate-reports/step-NN.md`.
-5. Tag `step-NN-done` and update [PROGRESS.md](./PROGRESS.md).
+1. Every checklist item is done or `N/A` with reason, approver and follow-up step where needed.
+2. Run the **full** [master-check.md](./master-check.md), including regressions from every completed step.
+3. Run the demo script end to end. Use staging from Step 00 onward when staging exists; record an explicit local/manual fallback only if the step gate permits it.
+4. Confirm required jobs for the exact candidate SHA are green; record unrun checks, S0–S4 defects and residual risks in the gate report.
+5. Write the gate report from the [template](../templates/step-gate-report.md), update [PROGRESS.md](./PROGRESS.md), and tag `step-NN-done` only after a pass.
 
-> **Hard rule:** if the master check finds a regression in an earlier step, the current step **cannot** pass until it is fixed with a regression test.
+> **Hard rule:** if the master check finds a regression in an earlier step, the current step **cannot** pass until it is fixed and its regression evidence is green. No process can guarantee the absence of unknown bugs; the gate must state its evidence and known risk.
 
 ## 2. Structure of every step file
 
@@ -54,6 +56,8 @@ flowchart LR
 | **Demo script** | A 5–10 minute walkthrough proving the step works |
 | **Exit criteria** | Summary conditions |
 | **Open questions** | `TODO(decision)` items for the product owner |
+
+Every step starts with a measurable user outcome, evidence/assumptions, risk class and scope boundaries. The full requirements are in [Quality Management](../01-rules/07-quality-management.md).
 
 ## 3. Step overview
 

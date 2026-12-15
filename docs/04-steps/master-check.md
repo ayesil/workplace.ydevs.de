@@ -3,6 +3,8 @@
 > Run this **complete** check at the end of every step. It proves that the new step is done **and** that nothing from earlier steps has broken. A single failing item blocks the gate (golden rule G1).
 >
 > Copy this file's checklists into the gate report (`gate-reports/step-NN.md`) and tick them there. Do not tick them here.
+>
+> This check is release evidence, not proof that software contains no bugs. Record the exact candidate SHA, CI run, applicable manual evidence, known defects and residual risks. Use [quality management](../01-rules/07-quality-management.md) to classify risk and decide what blocks promotion.
 
 ---
 
@@ -10,11 +12,11 @@
 
 ### A1. Build & static quality
 
-- [ ] `main` CI pipeline is green on the gate commit ([testing rules §6](../01-rules/06-testing-rules.md#6-ci-pipeline-all-must-pass)).
+- [ ] All required CI jobs are green for the exact gate commit on `main`; no job is skipped, cancelled or stale ([testing rules §6](../01-rules/06-testing-rules.md#6-ci-pipeline-all-applicable-checks-must-pass)).
 - [ ] Zero warnings: PHPStan max, Deptrac, PHP-CS-Fixer, Rector dry run, Oxlint, `tsc`, Vite build, PHP deprecations.
 - [ ] `composer audit` and `npm audit --audit-level=high` show no unresolved high or critical issues (or accepted risks are documented in the gate report).
 - [ ] `openapi.json` is up to date; the generated TS client has no drift.
-- [ ] Translation completeness: de = en = 100 % of keys, no unused keys.
+- [ ] Translation completeness: de = en for shipped strings; unused keys are reported and removed or explicitly retained with a reason.
 
 ### A2. Fresh-install & upgrade proof
 
@@ -30,7 +32,7 @@
 - [ ] Full frontend suite (Vitest, Storybook interaction tests) passes.
 - [ ] Full Playwright E2E suite passes, **including all `@step-NN` regression tags of previous steps**, on Chromium, WebKit and a mobile viewport.
 - [ ] **Cross-tenant suite** passes. Every tenant-owned resource is covered (the coverage report lists none missing).
-- [ ] Permission-denial suite passes (every endpoint returns 403 without its permission).
+- [ ] Permission tests cover every protected operation's allow and deny paths. Public routes and cross-tenant cases use their documented 401/403/404 contract.
 - [ ] Mutation score on `Domain/` ≥ 80 %. Coverage did not decrease in any module.
 - [ ] AI eval suite passes hard gates (0 permission leaks, 0 successful injections, citation precision 100 %) — from Step 07.
 
@@ -51,7 +53,7 @@
 - [ ] Manual screen-reader pass (VoiceOver + NVDA) for the new flows.
 - [ ] Keyboard-only pass for the new flows.
 - [ ] Visual regression baselines are reviewed; no unintended diffs in earlier screens.
-- [ ] Lighthouse ≥ 95 (performance, accessibility, best practices) on key routes — from Step 02.
+- [ ] Route-specific Lighthouse budgets and field performance targets pass on stable, repeatable runs — from Step 02. Scores are recorded as diagnostics, not used as a single quality proxy.
 
 ### A6. Performance
 
@@ -70,15 +72,16 @@
 
 ### A8. Bugs & documentation
 
-- [ ] **No open S1 or S2 bugs** in any module. S3 bugs are listed with a decision.
-- [ ] All docs touched by the step are updated: module spec, ADRs, module map, glossary, README quick start, CHANGELOG.
+- [ ] **No open S0, S1 or S2 defects** in any module. Every accepted S3/S4 defect has an owner, impact, workaround where relevant and follow-up. No security, privacy, tenant-isolation or data-integrity defect is accepted as ordinary residual risk.
+- [ ] All docs touched by the step are updated: product strategy when priorities change, module spec, ADRs, module map, glossary, OpenAPI and CHANGELOG as applicable.
 - [ ] Open questions of the step are resolved or explicitly moved to a later step with a note.
+- [ ] Risk class, verification evidence and any unrun checks are recorded; a passing gate does not claim that the release is bug-free.
 
 ---
 
 ## Part B — Regression ledger (all completed steps)
 
-For **every** step marked ✅ in [PROGRESS.md](./PROGRESS.md), re-verify its **section R (Regression checks)**. Most of these are automated through Playwright/API tests tagged `@step-NN`. Run `npm run test:e2e -- --grep "@step-"` and `bin/phpunit --group regression`, then confirm manually the items marked *(manual)*.
+For **every** step marked ✅ in [PROGRESS.md](./PROGRESS.md), re-verify its **section R (Regression checks)**. Most are automated through Playwright/API tests tagged `@step-NN`. Run backend checks via `ddev composer test:regression`; run frontend/E2E checks via the documented `ddev exec` commands in the [README](../../README.md), then confirm manually the items marked *(manual)*. Use the same database engine version as production.
 
 | Step | R-section | Automated tag | Result |
 | --- | --- | --- | --- |

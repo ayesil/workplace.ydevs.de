@@ -24,13 +24,13 @@ Every PR:
 3. Contains tests, docs and translations for the change.
 4. Includes screenshots or a short screen recording for UI changes in light **and** dark mode, on desktop **and** mobile.
 5. Passes CI with zero warnings.
-6. Is reviewed. The reviewer can be a human or a Copilot code-review pass followed by a human read-through for security-sensitive code.
+6. Is reviewed. R0/R1 changes receive a reviewer read-through and automated checks. R2 changes receive an independent review by someone other than the implementer with relevant security or domain expertise. AI review can find issues but does not count as independent approval.
 
 ## 4. Versioning and releases
 
 - SemVer for the product: `0.<step>.<patch>` until the pilot release (Step 10 = `1.0.0`).
 - Every completed step is tagged `step-NN-done` on the commit that passed the gate.
-- `CHANGELOG.md` is generated from Conventional Commits.
+- `CHANGELOG.md` is generated from Conventional Commits with `ddev exec npm --prefix frontend run changelog`; review the generated section before committing it.
 
 ## 5. Step workflow (summary)
 
@@ -43,23 +43,16 @@ Details: [04-steps/README.md](../04-steps/README.md).
 
 ## 6. Definition of Ready (before a PR starts)
 
-- [ ] The step item is clear and has acceptance criteria.
-- [ ] Permissions, tenancy and audit impact are known.
-- [ ] UI states (loading, empty, error, success, limited) are sketched.
-- [ ] Translation keys are planned.
-- [ ] Data retention for new personal data is defined.
+- [ ] Step ID, user outcome and observable acceptance criteria are clear.
+- [ ] Risk class, permissions, tenancy, audit and data classification are known.
+- [ ] UI states, mobile behavior, accessibility and de/en copy are planned for UI work.
+- [ ] Personal-data purpose, access, retention, export and deletion impact are defined.
+- [ ] Migration, compatibility, rollback/recovery and operations impact are understood where relevant.
+- [ ] Verification plan and synthetic test data are stated; blocking decisions are resolved.
 
 ## 7. Definition of Done (per PR)
 
-- [ ] The behaviour works end to end (DB → API → UI).
-- [ ] Unit, integration and API tests cover the happy path, validation errors, permission denial and tenant isolation.
-- [ ] E2E tests cover the main journey if the PR adds or changes one.
-- [ ] Static analysis, lint, type check and build are green with zero warnings.
-- [ ] The UI is checked in light and dark mode, at 360 px, 768 px and 1440 px, by keyboard only and with axe (zero violations).
-- [ ] de and en translations are complete.
-- [ ] Audit events exist for sensitive actions.
-- [ ] Docs, ADRs, the module spec and the OpenAPI contract are updated.
-- [ ] No secrets, no real personal data and no debugging leftovers (`dump`, `dd`, `console.log`).
+Use the [Definition of Done and risk model](./07-quality-management.md#6-definition-of-done). A PR reports the evidence that applies to its risk class. Code changes include the relevant automated tests; documentation-only changes use documentation checks. No applicable check may be silently skipped.
 
 ## 8. Documentation rules
 

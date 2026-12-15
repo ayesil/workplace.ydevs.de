@@ -1,0 +1,21 @@
+# Error tracking: Sentry, EU region (decision 2026-12-14, Step 00 S00-O11).
+# Without SENTRY_DSN no event is sent. The DSN lives in shared/.env.local on
+# each stage, never in git (golden rule G13).
+when@prod:
+    sentry:
+        dsn: '%env(SENTRY_DSN)%'
+        register_error_listener: true
+        options:
+            environment: '%env(default::SENTRY_ENVIRONMENT)%'
+            send_default_pii: false
+            max_breadcrumbs: 30
+            before_send: App\Shared\Infrastructure\ErrorTracking\SentryEventScrubber
+            ignore_exceptions:
+                - Symfony\Component\HttpKernel\Exception\NotFoundHttpException
+                - Symfony\Component\HttpKernel\Exception\MethodNotAllowedHttpException
+                - Symfony\Component\Security\Core\Exception\AccessDeniedException
+        tracing:
+            enabled: false
+        messenger:
+            enabled: true
+            capture_soft_fails: false

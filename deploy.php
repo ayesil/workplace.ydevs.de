@@ -21,6 +21,7 @@ namespace Deployer;
  */
 
 require 'recipe/symfony.php';
+require_once __DIR__.'/tools/deploy/SshIdentityConfigurator.php';
 
 $localEnv = __DIR__.'/.env.deploy.local';
 if (is_file($localEnv)) {
@@ -66,15 +67,12 @@ $configure = static function (string $name, string $stage) use ($env): void {
     $host = host($name)
         ->setHostname($env('DEPLOY_HOST'))
         ->setRemoteUser($env('DEPLOY_USER'))
-        ->setSshArguments(['-o IdentitiesOnly=yes'])
         ->set('labels', ['stage' => $stage])
         ->set('branch', 'main')
         ->set('deploy_path', rtrim($env('DEPLOY_BASE_PATH'), '/').'/'.$stage);
 
     $key = getenv('DEPLOY_SSH_KEY');
-    if (false !== $key && '' !== $key) {
-        $host->setIdentityFile($key);
-    }
+    \Workplace\Deploy\SshIdentityConfigurator::configure($host, false === $key ? null : $key);
 };
 
 $configure('staging', 'staging');
@@ -96,21 +94,7 @@ task('deploy:assets', static function (): void {
 desc('Refuse to deploy when the shared .env.local is missing or unsafe');
 task('deploy:check_env', static function (): void {
     $file = '{{deploy_path}}/shared/.env.local';
-    $content = run("cat {$file} 2>/dev/null || true");
-
-    if (1 !== preg_match('/^APP_ENV=prod\s*$/m', $content)) {
-        throw error('shared/.env.local: APP_ENV=prod is required.');
-    }
-
-    foreach (['APP_SECRET', 'DATABASE_URL', 'HEALTH_READY_TOKEN', 'DEFAULT_URI'] as $key) {
-        if (1 !== preg_match('/^'.$key.'=\S+/m', $content)) {
-            throw error("shared/.env.local: {$key} is missing or empty.");
-        }
-    }
-
-    if (1 === preg_match('/^APP_DEBUG=(1|true)/m', $content)) {
-        throw error('APP_DEBUG must not be enabled on remote hosts.');
-    }
+    run("{{bin/php}} {{release_path}}/tools/deploy/check-runtime-environment.php {$file}");
 
     run("chmod 600 {$file}");
 });

@@ -1,6 +1,6 @@
 # Innovation Ideas — beyond the original spec
 
-> These are new, detailed ideas that extend [WORKPLACE_PRODUCT_SPEC.md](./WORKPLACE_PRODUCT_SPEC.md). Each idea has a target step. It enters development only through that step's kickoff (golden rule G7). Ideas are grouped by the value they create.
+> This is a proposal backlog that extends [WORKPLACE_PRODUCT_SPEC.md](./WORKPLACE_PRODUCT_SPEC.md). Step references are possible destinations, not commitments or validated priorities. Product direction and prioritisation follow [product-strategy.md](./product-strategy.md); an idea enters delivery only after discovery, scope, dependency and risk review at the step kickoff.
 >
 > Legend: ⭐ = strong differentiator for the DACH SMB market · ⚖️ = legal/compliance relevance (needs review) · 🤖 = AI-powered
 

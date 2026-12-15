@@ -1,26 +1,15 @@
 # WORKPLACE — The AI Workplace Platform
 
-> **Product specification, architecture brief and GitHub Copilot implementation guide**  
+> **Capability catalogue and product requirements reference**
 > **Working product name:** Workplace  
 > **Product tagline:** The AI Workplace Platform  
-> **Initial development URL:** `https://workplace.ydevs.de` (provisional; configure only after DNS and hosting are ready)  
-> **Product owner / developer:** Abdullatif Yeşil  
-> **Primary market:** Germany and the DACH region  
-> **Primary UI language:** German (`de-DE`)  
-> **Secondary UI language:** English (`en`)  
-> **Document status:** Initial product vision and implementation baseline — decisions may evolve  
-> **Last updated:** 11 December 2026
-> git: git@github.com:ayesil/workplace.ydevs.de.git
-> server allinkl
-> db mysql
-> local: ddev (vorschlag)
-> php 8.5
-
-! premium quality
-! best award design style
-! clean usefull
-
-sirket icin dashboard, mesajlasma, egitim, sinav, ileride stunden buchen yapilan, rechnung, jira gibi müsteri ticket takibi, hatta is yerinde masa rezervasyon sistemi, anwesenheit sistemi, daha da ilerisi HR sistemi, kariere plattform. cok mu abarttik ama bence harika olur. AI temelli, soru sorup cevaplayabilen.
+> **Initial development URL:** `https://workplace.ydevs.de` (provisional; configure only after DNS and hosting are ready)
+> **Product owner / developer:** Abdullatif Yeşil
+> **Primary market:** Germany and the DACH region
+> **Primary UI language:** German (`de-DE`)
+> **Secondary UI language:** English (`en`)
+> **Document status:** Broad capability catalogue; current product priorities are in [product-strategy.md](./product-strategy.md).
+> **Last updated:** 13 December 2026
 
 ---
 
@@ -28,7 +17,7 @@ sirket icin dashboard, mesajlasma, egitim, sinav, ileride stunden buchen yapilan
 
 > **Documentation hub:** this spec now lives at `docs/00-product/WORKPLACE_PRODUCT_SPEC.md`. Binding rules, architecture decisions and the step-by-step delivery plan are in [docs/README.md](../README.md). Where this spec conflicts with the [golden rules](../01-rules/00-golden-rules.md) or an accepted [ADR](../02-architecture/adr/), the rules and ADRs win. In particular, the stack in §7.2 is superseded by [ADR-0002](../02-architecture/adr/0002-hosting-allinkl-first.md) (All-Inkl + MySQL first) and [ADR-0003](../02-architecture/adr/0003-application-stack.md) (Symfony API + React SPA). The task sequence in §17 is superseded by [docs/04-steps/](../04-steps/README.md).
 
-This file is the initial **source of truth** for the Workplace product. Read it before implementing features. It describes the intended full product, but it does **not** mean every module must be built immediately.
+This file describes the broader intended capability set. It is not a release commitment and it is not the source of current prioritisation. Read the [product strategy](./product-strategy.md) for the current market hypothesis and validation approach, the active step for committed scope, and the module spec for implementation requirements.
 
 ### Instructions for GitHub Copilot Agent
 
@@ -119,6 +108,10 @@ Potential early customer groups:
 - Companies with mixed office, field and production staff.
 
 These organisations may have communication spread across email and chat, documents on shared drives, training in spreadsheets, ticket requests in email and time bookings in separate tools. Workplace should reduce this fragmentation without demanding a risky all-at-once migration.
+
+### Initial product focus
+
+See [Product Strategy](./product-strategy.md) for the provisional target customer, candidate pilot workflow and validation requirements. This capability catalogue does not commit a module to release 1.0. Internal service requests and external customer ticketing remain separate later candidates under Steps 16 and 17.
 
 ## 2.2 User personas
 
@@ -472,6 +465,30 @@ Allow reopening according to tenant policy. Status transitions must be validated
 - Suggest a response draft based on approved knowledge.
 - Find related tickets for an authorised agent.
 - Never send an external response without an agent confirming it.
+
+### Internal and customer ticket boundaries
+
+Internal requests and external customer tickets can use a shared ticket workflow, but their identities and access boundaries remain distinct:
+
+- An internal requester is an active membership of the tenant. A customer contact is an external portal identity and is not a tenant member.
+- An external ticket belongs to one customer organisation and is visible only to authorised agents and contacts allowed by that organisation's contact role. An internal ticket belongs to the tenant and follows its requester and queue permissions.
+- Each ticket records its requester kind and intake channel, such as the employee app, customer portal or inbound e-mail. A channel never grants access by itself.
+- Ticket messages have explicit visibility. Internal notes, internal attachments and internal-only metadata are excluded from every customer-facing response, notification, search result, export and AI context.
+- Customer-facing replies are distinct from internal notes in the user interface and require an explicit visibility choice before sending.
+- A customer organisation and a tenant are different concepts. A tenant can support many customer organisations; a customer contact cannot switch into the tenant's employee application.
+
+The service-desk specification at Step 16 and the portal specification at Step 17 will define the final contracts and tests before implementation. This section records product boundaries, not a final database schema.
+
+### Grouping and routing terms
+
+Use separate concepts for organisational structure, ticket routing and customer ownership:
+
+- **Department, team and location** describe the tenant's organisation and can be used to target announcements, training and internal audiences. Membership in an organisational team does not automatically grant access to restricted records.
+- **Queue** is a service-desk work route with explicitly managed agents and permissions. A queue can serve a department, but it is not the department itself.
+- **Customer organisation** groups external contacts and customer tickets under one tenant. It is not a tenant, department or internal team.
+- **Ticket type** describes the request form and required information. **Category** describes the topic. **Queue** determines where authorised agents handle the request. These dimensions should not be collapsed into one generic group field.
+
+Reports must not rank individual agents or expose individual productivity scores. Aggregate service metrics by queue, type and time period with access controls and safeguards against identifying individuals in small groups. A minimum group-size threshold is one safeguard, not a guarantee of anonymity.
 
 ## 3.10 Time tracking — Arbeitszeit and project time booking
 
@@ -926,13 +943,18 @@ This is a domain map, not a final database schema. Inspect the existing project 
 - `Task`
 - `TaskComment`
 - `Ticket`
-- `TicketComment`
+- `TicketMessage` (explicit `public` or `internal` visibility)
 - `TicketAttachment`
 - `TicketStatusHistory`
 - `TicketSlaPolicy`
+- `TicketType`
+- `Queue` and queue membership
+- `TicketLink` (related, parent/child, blocks)
 - `TicketTimeEntry`
 - `CustomerOrganisation`
 - `CustomerContact`
+
+This is a conceptual map only. Step 16/17 module specifications must settle ownership, retention, visibility projections, indexes and cross-module APIs before migrations are written.
 
 ### Time and attendance
 
@@ -1924,12 +1946,12 @@ Implement:
 
 # 18. Copy-ready master prompt for GitHub Copilot Agent
 
-Use the following prompt in Copilot Agent. The document lives at `docs/00-product/WORKPLACE_PRODUCT_SPEC.md`; also give the agent `docs/01-rules/` and the current step file from `docs/04-steps/`.
+Use the following prompt in Copilot Agent. Give the agent `docs/00-product/product-strategy.md`, the relevant section of this capability catalogue, `docs/01-rules/` and the current step file from `docs/04-steps/`.
 
 ```text
 You are the senior software architect and implementation engineer for the Workplace project.
 
-First read WORKPLACE_PRODUCT_SPEC.md completely. It is the product source of truth.
+First read product-strategy.md, the applicable project rules and the current step file. WORKPLACE_PRODUCT_SPEC.md is the broad capability catalogue, not a delivery commitment or prioritisation source.
 
 Do not attempt to implement the entire platform at once.
 

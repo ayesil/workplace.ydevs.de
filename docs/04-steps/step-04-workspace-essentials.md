@@ -133,6 +133,7 @@
 - [ ] S04-O03 File storage path outside the web root on All-Inkl with quota monitoring; per-tenant storage usage visible to admins.
 - [ ] S04-O04 Polling load test (k6 on staging): 100 concurrent users on `useLiveChannel` keep API p95 within budget and do not exceed the hosting process limits.
 - [ ] S04-O05 Migrations reviewed and tested from `step-03-done`; FULLTEXT and tenant-leading composite indexes created.
+- [ ] S04-O06 (moved from S00-O05) PHP-FPM values on All-Inkl (`max_execution_time`, `memory_limit`, `upload_max_filesize`, `post_max_size`) measured through a token-protected runtime probe and recorded in ADR-0002; upload limits and chunk sizes match them.
 
 ### D — Docs
 

@@ -13,7 +13,7 @@
 
 ## 2. One-time server setup per stage
 
-1. KAS: create the subdomain, select **PHP 8.5**, set the document root to `<base>/<stage>/current/public`, enable Let's Encrypt.
+1. KAS: create the subdomain, select **PHP 8.5**, set the document root to `<base>/<stage>/current/public`, enable Let's Encrypt. For staging, enable **Verzeichnisschutz** at the stable `<base>/staging/` directory, outside the rotating `current` symlink. Use the same Basic Auth user/password for the staging URL cron and `CRON_HTTP_USER` / `CRON_HTTP_PASSWORD` in `shared/.env.local`.
 2. KAS: create a MariaDB database and user for the stage.
 3. KAS: authorise the Workplace deploy key (Ed25519, dedicated to this project) for SSH.
 4. SSH: check the binaries: `/usr/bin/php85 -v` (8.5.x) and `/usr/bin/php85 /usr/bin/composer --version`.
@@ -25,17 +25,20 @@
    DEFAULT_URI=https://staging.workplace.ydevs.de
    DATABASE_URL="mysql://<user>:<password>@localhost:3306/<db>?charset=utf8mb4&serverVersion=10.11.19-MariaDB"
    HEALTH_READY_TOKEN=<random token>
+   CRON_HTTP_USER=<random username, unique per stage>
+   CRON_HTTP_PASSWORD=<random password, unique per stage>
+   CRON_HTTP_TIME_LIMIT=20
    MAILER_DSN=smtp://<user>:<password>@<kas-smtp-host>:587
    TRUSTED_PROXIES=127.0.0.1
+   SENTRY_DSN=<project DSN from Sentry (EU)>
+   SENTRY_ENVIRONMENT=staging   # or live
    ```
 
 6. KAS cron (every minute, or the shortest interval the tariff allows):
 
-   ```text
-   /usr/bin/php85 <base>/<stage>/current/bin/console app:cron:tick --time-limit=50 --env=prod
-   ```
+   Create an active URL cron for `https://<stage-host>/_internal/cron/tick`, select the shortest interval (one minute when available), and fill in the HTTP user/password from that stage's `shared/.env.local`. The endpoint accepts HTTPS GET requests with HTTP Basic Auth, returns `204` after a successful tick, hides invalid credentials with `404`, and caps the run at 50 seconds (configured to 20 seconds by default). The existing tick lock skips overlapping runs. Successful and failed ticks write a duration and exit code to the rotating `cron.log`; no credentials are logged. Do not put credentials in the URL.
 
-7. GitHub: environment `staging` / `live` with the secrets `DEPLOY_SSH_KEY`, `KAS_KNOWN_HOSTS`, `DEPLOY_HOST`, `DEPLOY_USER`, `DEPLOY_BASE_PATH` and the variable `APP_URL`. Set `live` to require a reviewer. Set the repository variable `DEPLOY_ENABLED=true`.
+7. GitHub: environment `staging` / `live` with the secrets `DEPLOY_SSH_KEY`, `KAS_KNOWN_HOSTS`, `DEPLOY_HOST`, `DEPLOY_USER`, `DEPLOY_BASE_PATH` and the variable `APP_URL`. For staging smoke tests, also set `STAGING_HTTP_USER` and `STAGING_HTTP_PASSWORD` to the Verzeichnisschutz credentials. Set `live` to require a reviewer. Set the repository variable `DEPLOY_ENABLED=true`.
 8. External uptime monitor on `<url>/health` (1 minute) and on `<url>/health/ready` with the `X-Health-Token` header (5 minutes).
 
 ## 3. Deploy and roll back
@@ -45,6 +48,7 @@
 | Deploy staging from your machine | `vendor/bin/dep deploy staging` (needs `.env.deploy.local`) |
 | Deploy live | push a tag `vX.Y.Z` or run the `Deploy` workflow with stage `live` |
 | Roll back | `vendor/bin/dep rollback <stage>`, then check `/health` |
+| Roll back through GitHub Actions | Run the `Deploy` workflow manually, choose `rollback`, then select the stage |
 | Unlock after a failed deploy | `vendor/bin/dep deploy:unlock <stage>` |
 | List releases | `vendor/bin/dep releases <stage>` |
 
@@ -52,7 +56,7 @@
 
 ## 4. Jobs and cron
 
-- `app:cron:tick` runs due scheduler tasks and consumes the `async` queue for up to 50 s. A lock prevents overlapping ticks.
+- `app:cron:tick` runs due scheduler tasks and consumes the `async` queue for up to 50 s. A lock prevents overlapping ticks. On All-Inkl URL cron, `/_internal/cron/tick` runs the same command with a 20 s default time limit and HTTP Basic Auth. Tick results are stored in `<base>/<stage>/shared/var/log/cron-*.log`.
 - The scheduler sends a heartbeat every minute. `/health/ready` reports `heartbeat: false` when the last one is older than 180 s: cron, scheduler or queue is stuck.
 - Failed messages: `bin/console messenger:failed:show`, retry with `messenger:failed:retry`.
 
@@ -68,3 +72,8 @@
 | --- | --- | --- |
 | `/health` | public | the PHP application answers |
 | `/health/ready` | header `X-Health-Token` | database, storage and heartbeat; `503` when degraded |
+
+## 7. Monitoring
+
+- **Uptime:** GitHub Actions workflow `uptime.yml` checks staging `/health` every 15 minutes with Basic Auth; a failed run sends a GitHub failure e-mail. It runs only from `main`. Replace it with an EU uptime service before live traffic (Step 10).
+- **Errors:** Sentry (EU region), `prod` only. `SentryEventScrubber` removes query strings, headers, cookies, bodies, IP addresses, e-mail addresses and IBANs before sending. Send a test event with `bin/console sentry:test --env=prod` after changing the DSN.

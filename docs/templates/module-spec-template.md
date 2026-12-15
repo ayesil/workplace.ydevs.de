@@ -6,7 +6,13 @@
 
 ## 1. Purpose
 
-What problem does the module solve, for whom, and how do we measure success?
+What validated problem does the module solve, for whom, and how will we know the workflow works? Separate observed evidence from assumptions. State the smallest useful scope and what this module does not own.
+
+Risk class: R0 | R1 | R2 (see [Quality Management](../01-rules/07-quality-management.md)).
+
+| Outcome signal | Baseline / source | Target or decision rule | Privacy limits |
+| --- | --- | --- | --- |
+| | | | |
 
 ## 2. Personas & jobs-to-be-done
 
@@ -83,3 +89,11 @@ Performance, limits (file sizes, list sizes), accessibility specifics.
 ## 13. Risks & open questions
 
 - `TODO(decision)` …
+
+## 14. Operations and recovery
+
+- Alerts and owner:
+- Retry / idempotency behavior:
+- Backup, restore, rollback or forward-recovery needs:
+- Failure modes visible to users:
+- Support and retention tasks:

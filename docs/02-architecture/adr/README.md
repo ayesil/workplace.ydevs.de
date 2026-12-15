@@ -11,3 +11,4 @@
 | [0005](./0005-tenant-isolation.md) | Tenant isolation: shared schema + enforced `tenant_id` | Accepted | 01 |
 | [0006](./0006-workplace-identity-provider.md) | Workplace as identity provider (SSO for company apps) | Accepted (library at Step 14 kickoff) | 14 |
 | [0007](./0007-zero-knowledge-password-vault.md) | Team password vault with zero-knowledge encryption | Accepted (crypto review before release) | 15 |
+| [0008](./0008-evidence-driven-quality-and-product-governance.md) | Evidence-driven quality and product governance | Accepted | 00 |

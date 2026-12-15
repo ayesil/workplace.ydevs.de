@@ -7,10 +7,11 @@ body:
     attributes:
       label: Severity (docs/01-rules/06-testing-rules.md §5)
       options:
-        - S1 — data leak, data loss or security
-        - S2 — core flow broken
-        - S3 — minor
-        - S4 — cosmetic
+        - S0 — active emergency, ongoing compromise or broad outage
+        - S1 — critical security, privacy, tenant isolation or data loss
+        - S2 — core or sensitive workflow broken
+        - S3 — moderate impact with a workaround
+        - S4 — low impact or cosmetic
     validations: { required: true }
   - type: input
     id: step

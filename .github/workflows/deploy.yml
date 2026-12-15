@@ -17,6 +17,11 @@ on:
     tags: ['v*']
   workflow_dispatch:
     inputs:
+      action:
+        description: Deploy a release or restore the previous release
+        type: choice
+        options: [deploy, rollback]
+        default: deploy
       stage:
         description: Target stage
         type: choice
@@ -34,21 +39,29 @@ jobs:
   deploy:
     if: >-
       vars.DEPLOY_ENABLED == 'true' && (
-        github.event_name != 'workflow_run' ||
-        github.event.workflow_run.conclusion == 'success'
+        github.event_name != 'workflow_run' || (
+          github.event.workflow_run.conclusion == 'success' &&
+          github.event.workflow_run.event == 'push' &&
+          github.event.workflow_run.head_repository.full_name == github.repository
+        )
       )
     runs-on: ubuntu-latest
     timeout-minutes: 20
     environment: ${{ (github.event_name == 'push' && 'live') || inputs.stage || 'staging' }}
     env:
       STAGE: ${{ (github.event_name == 'push' && 'live') || inputs.stage || 'staging' }}
+      DEPLOY_ACTION: ${{ inputs.action || 'deploy' }}
+      # The commit that CI tested; GITHUB_SHA points to the latest main commit on workflow_run.
+      DEPLOY_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
       DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
       DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
       DEPLOY_BASE_PATH: ${{ secrets.DEPLOY_BASE_PATH }}
+      STAGING_HTTP_USER: ${{ secrets.STAGING_HTTP_USER }}
+      STAGING_HTTP_PASSWORD: ${{ secrets.STAGING_HTTP_PASSWORD }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          ref: ${{ env.DEPLOY_SHA }}
           persist-credentials: false
 
       - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
@@ -76,13 +89,32 @@ jobs:
         with:
           ssh-private-key: ${{ secrets.DEPLOY_SSH_KEY }}
 
-      - name: Deploy
-        run: vendor/bin/dep deploy "$STAGE" -v
+      - name: Verify SSH access
+        shell: bash
+        run: |
+          ssh-add -l -E sha256
+          ssh -o BatchMode=yes -o ConnectTimeout=15 -o StrictHostKeyChecking=yes "$DEPLOY_USER@$DEPLOY_HOST" true
+
+      - name: Deploy or roll back
+        shell: bash
+        run: |
+          if [[ "$DEPLOY_ACTION" == rollback ]]; then
+            vendor/bin/dep rollback "$STAGE" -v
+          else
+            vendor/bin/dep deploy "$STAGE" --revision "$DEPLOY_SHA" -v
+          fi
 
       - name: Smoke test
         env:
           APP_URL: ${{ vars.APP_URL }}
+        shell: bash
         run: |
-          curl -fsS "$APP_URL/health" | grep -q '"status":"ok"'
-          curl -fsS "$APP_URL/.well-known/security.txt" | grep -q '^Contact:'
-          curl -fsSI "$APP_URL/" | grep -qi '^content-security-policy:'
+          auth=()
+          if [[ "$STAGE" == staging ]]; then
+            test -n "$STAGING_HTTP_USER"
+            test -n "$STAGING_HTTP_PASSWORD"
+            auth=(--user "$STAGING_HTTP_USER:$STAGING_HTTP_PASSWORD")
+          fi
+          curl -fsS "${auth[@]}" "$APP_URL/health" | grep -q '"status":"ok"'
+          curl -fsS "${auth[@]}" "$APP_URL/.well-known/security.txt" | grep -q '^Contact:'
+          curl -fsSI "${auth[@]}" "$APP_URL/" | grep -qi '^content-security-policy:'

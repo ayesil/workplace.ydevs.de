@@ -2,8 +2,10 @@
 
 - **Date:** YYYY-MM-DD
 - **Gate commit:** `<sha>`
+- **CI run for gate commit:** `<link and conclusion for every required job>`
 - **Tag:** `step-NN-done`
 - **Result:** ☐ PASSED ☐ FAILED
+- **Risk class:** R0 | R1 | R2
 
 ## 1. Summary
 
@@ -18,7 +20,7 @@ What was delivered in 3–5 sentences, and what changed compared to the plan.
 
 ## 3. Master check
 
-Paste Parts A–D of [master-check.md](../master-check.md) here and tick them.
+Paste Parts A–D of [master-check.md](../04-steps/master-check.md) here and tick them.
 
 ## 4. Evidence
 
@@ -37,8 +39,10 @@ Paste Parts A–D of [master-check.md](../master-check.md) here and tick them.
 
 ## 5. Bugs
 
-| ID | Severity | Status | Decision |
-| --- | --- | --- | --- |
+| ID | Severity | User impact | Workaround | Owner | Status | Decision / follow-up |
+| --- | --- | --- | --- | --- | --- | --- |
+
+No open S0/S1/S2 defects may remain at a passed gate. Record accepted S3/S4 defects here with an owner and follow-up.
 
 ## 6. Commands that could not be run
 
