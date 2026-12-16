@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Identity\Application\Session;
 
 use App\Identity\Application\Api\MembershipGate;
-use App\Identity\Application\Api\SessionPolicyProvider;
+use App\Identity\Application\Api\SecurityPolicyProvider;
 use App\Identity\Application\Api\SessionPrincipal;
 use App\Identity\Domain\Session\SessionEndReason;
 use App\Identity\Domain\Session\UserSession;
@@ -29,7 +29,7 @@ final readonly class SessionValidator
         private UserSessionRepository $sessions,
         private UserRepository $users,
         private MembershipGate $memberships,
-        private SessionPolicyProvider $policies,
+        private SecurityPolicyProvider $policies,
         private TenantContext $tenantContext,
         private TransactionRunner $transactions,
         private ClockInterface $clock,
@@ -60,7 +60,7 @@ final readonly class SessionValidator
 
     private function endReason(UserSession $session, DateTimeImmutable $now): ?SessionEndReason
     {
-        $policy = $this->policies->forTenant($session->tenantId());
+        $policy = $this->policies->forTenant($session->tenantId())->session;
         $expired = $session->expiryAt($now, $policy->idleSeconds(), $policy->absoluteSeconds());
         if ($expired instanceof SessionEndReason) {
             return $expired;

@@ -1,0 +1,7 @@
+password_reset:
+    subject: 'Passwort zurücksetzen'
+    greeting: 'Guten Tag {name},'
+    intro: 'Sie haben ein neues Passwort für Workplace angefordert. Über den folgenden Link legen Sie es fest.'
+    button: 'Neues Passwort festlegen'
+    expiry: 'Der Link gilt {minutes} Minuten und nur einmal.'
+    ignore: 'Wenn Sie kein neues Passwort angefordert haben, ignorieren Sie diese E-Mail. Ihr Passwort bleibt unverändert.'

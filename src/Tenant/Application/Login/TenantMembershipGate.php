@@ -55,6 +55,23 @@ final readonly class TenantMembershipGate implements MembershipGate
         return null;
     }
 
+    public function activeTenants(UserId $user): array
+    {
+        $memberships = $this->tenantContext->runAsPlatform(
+            'Account security: find the tenants of the account',
+            fn (): array => $this->memberships->activeForUser($user),
+        );
+
+        $tenants = [];
+        foreach ($memberships as $membership) {
+            if (true === $this->tenants->find($membership->tenantId())?->isActive()) {
+                $tenants[] = $membership->tenantId();
+            }
+        }
+
+        return $tenants;
+    }
+
     public function isActive(MembershipId $membership, TenantId $tenant): bool
     {
         if (true !== $this->tenants->find($tenant)?->isActive()) {

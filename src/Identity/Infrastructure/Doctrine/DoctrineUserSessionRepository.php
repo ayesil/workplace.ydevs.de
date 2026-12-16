@@ -9,6 +9,7 @@ use App\Identity\Domain\Session\UserSessionId;
 use App\Identity\Domain\Session\UserSessionRepository;
 use App\Shared\Application\Tenancy\TenantOwnership;
 use App\Shared\Domain\Exception\ResourceNotFound;
+use App\Shared\Domain\Id\UserId;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\DependencyInjection\Attribute\AsAlias;
@@ -39,6 +40,13 @@ final readonly class DoctrineUserSessionRepository implements UserSessionReposit
         } catch (ResourceNotFound) {
             return null;
         }
+    }
+
+    public function openForUser(UserId $user): array
+    {
+        $sessions = $this->entityManager->getRepository(UserSession::class)->findBy(['userId' => $user->uuid(), 'endedAt' => null], ['lastSeenAt' => 'DESC', 'id' => 'DESC']);
+
+        return array_values(array_map(fn (UserSession $session): UserSession => $this->ownership->require($session, 'UserSession'), $sessions));
     }
 
     public function purge(DateTimeImmutable $endedBefore, DateTimeImmutable $lastSeenBefore): int

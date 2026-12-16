@@ -32,3 +32,4 @@ when@test:
             autoconfigure: true
 
         App\Tests\Fixtures\Identity\InMemoryPersonnelNumberResolver: ~
+        App\Tests\Fixtures\Http\HibpMockResponses: ~

@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace App\Identity\Domain;
 
+use App\Identity\Domain\Event\PasswordChanged;
+use App\Shared\Domain\Event\EventRecording;
+use App\Shared\Domain\Event\RecordsEvents;
 use App\Shared\Domain\Id\UserId;
 use App\Shared\Domain\Privacy\PersonalData;
 use App\Shared\Domain\Privacy\PersonalDataCategory;
@@ -22,8 +25,10 @@ use Symfony\Component\Uid\Uuid;
 #[ORM\Table(name: 'identity_user')]
 #[ORM\UniqueConstraint(name: 'uniq_identity_user_email', columns: ['email'])]
 #[PlatformScoped(reason: 'One account can belong to several tenants.')]
-class User
+class User implements RecordsEvents
 {
+    use EventRecording;
+
     #[ORM\Id]
     #[ORM\Column(type: 'uuid')]
     private Uuid $id;
@@ -92,9 +97,16 @@ class User
         return null !== $this->passwordHash;
     }
 
+    /** Keeps the password but stores a new hash, for example after an algorithm upgrade. */
     public function changePasswordHash(string $hash): void
     {
         $this->passwordHash = $hash;
+    }
+
+    public function changePassword(string $hash, PasswordChanged $event): void
+    {
+        $this->passwordHash = $hash;
+        $this->recordThat($event);
     }
 
     public function disable(): void

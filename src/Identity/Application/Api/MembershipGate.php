@@ -21,4 +21,11 @@ interface MembershipGate
     public function activeMembership(UserId $user, ?string $tenantSlug): ?ActiveMembership;
 
     public function isActive(MembershipId $membership, TenantId $tenant): bool;
+
+    /**
+     * Every active tenant in which $user has an active membership.
+     *
+     * @return list<TenantId>
+     */
+    public function activeTenants(UserId $user): array;
 }

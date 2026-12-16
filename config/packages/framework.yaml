@@ -11,7 +11,7 @@ framework:
     # Sessions live in the database (S01-B15). The `__Host-` prefix makes the
     # browser reject the cookie unless it is Secure, host-only and on path `/`.
     session:
-        handler_id: Symfony\Component\HttpFoundation\Session\Storage\Handler\PdoSessionHandler
+        handler_id: App\Shared\Infrastructure\Session\HashedSessionIdHandler
         isolate_attributes: true
         name: __Host-wp_session
         cookie_secure: true

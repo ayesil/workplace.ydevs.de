@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Identity\Domain\Session;
 
+use App\Shared\Domain\Id\UserId;
 use DateTimeImmutable;
 
 /**
@@ -14,6 +15,13 @@ interface UserSessionRepository
     public function add(UserSession $session): void;
 
     public function find(UserSessionId $id): ?UserSession;
+
+    /**
+     * Sessions of $user that nobody ended yet, most recently used first.
+     *
+     * @return list<UserSession>
+     */
+    public function openForUser(UserId $user): array;
 
     /**
      * Deletes sessions that ended before $endedBefore and sessions without an

@@ -11,4 +11,5 @@ enum SessionEndReason: string
     case AbsoluteTimeout = 'absolute_timeout';
     case Revoked = 'revoked';
     case AccessLost = 'access_lost';
+    case PasswordChanged = 'password_changed';
 }

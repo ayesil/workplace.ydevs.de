@@ -1,0 +1,14 @@
+# yaml-language-server: $schema=../schema.json
+http_client:
+    scoped_clients:
+        hibp.client:
+            base_uri: 'https://api.pwnedpasswords.com/'
+            timeout: 3
+            max_duration: 5
+            headers:
+                User-Agent: 'Workplace password check'
+
+when@test:
+    http_client:
+        # No network in tests: every request needs a mock answer.
+        mock_response_factory: App\Tests\Fixtures\Http\HibpMockResponses

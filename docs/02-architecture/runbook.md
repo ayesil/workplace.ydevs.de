@@ -29,6 +29,7 @@
    CRON_HTTP_PASSWORD=<random password, unique per stage>
    CRON_HTTP_TIME_LIMIT=20
    MAILER_DSN=smtp://<user>:<password>@<kas-smtp-host>:587
+   MAILER_FROM="Workplace <noreply@<stage-host>>"   # a mailbox or alias that exists in KAS (SPF/DKIM of the domain)
    TRUSTED_PROXIES=127.0.0.1
    SENTRY_DSN=<project DSN from Sentry (EU)>
    SENTRY_ENVIRONMENT=staging   # or live
@@ -60,7 +61,8 @@
 - The scheduler sends a heartbeat every minute. `/health/ready` reports `heartbeat: false` when the last one is older than 180 s: cron, scheduler or queue is stuck.
 - Domain events: `app:cron:tick` first relays pending rows of `outbox_message` (up to 200 per tick), then consumes the queue. Rows that keep failing stop after 10 attempts with `last_error` set: `SELECT HEX(id), type, attempts, last_error FROM outbox_message WHERE relayed_at IS NULL AND attempts >= 10;` Fix the cause, then reset `attempts` to 0. Relayed rows are purged after 7 days.
 - Failed messages: `bin/console messenger:failed:show`, retry with `messenger:failed:retry`.
-- Sessions: PHP sessions are in `http_session` (garbage-collected by PHP, 1 % of requests, 24 h lifetime); sign-in records are in `identity_user_session` and are purged daily 30 days after they end. To sign out one account everywhere in an emergency, end its records: `UPDATE identity_user_session SET ended_at = UTC_TIMESTAMP(), end_reason = 'revoked' WHERE user_id = UNHEX(REPLACE('<user-uuid>', '-', '')) AND ended_at IS NULL;` The next request of each session returns 401.
+- Sessions: PHP sessions are in `http_session` under the SHA-256 hash of the cookie value (garbage-collected by PHP, 1 % of requests, 24 h lifetime); sign-in records are in `identity_user_session` and are purged daily 30 days after they end. To sign out one account everywhere in an emergency, end its records: `UPDATE identity_user_session SET ended_at = UTC_TIMESTAMP(), end_reason = 'revoked' WHERE user_id = UNHEX(REPLACE('<user-uuid>', '-', '')) AND ended_at IS NULL;` The next request of each session returns 401.
+- Tenant security policy (session timeouts, breached-password check, MFA for admins): `bin/console app:tenant:security-policy --tenant=<slug>` shows it; add `--idle=`, `--absolute=`, `--breach-check=on|off` or `--mfa-for-admins=on|off` to change it.
 
 ## 5. Logs and errors
 

@@ -128,6 +128,196 @@
                 }
             }
         },
+        "/api/v1/me/sessions": {
+            "get": {
+                "tags": [
+                    "Me"
+                ],
+                "summary": "List own sessions in the current tenant",
+                "operationId": "get_api_me_sessions",
+                "responses": {
+                    "200": {
+                        "description": "Valid sessions, most recently used first.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "required": [
+                                        "items"
+                                    ],
+                                    "properties": {
+                                        "items": {
+                                            "type": "array",
+                                            "items": {
+                                                "required": [
+                                                    "id",
+                                                    "current",
+                                                    "createdAt",
+                                                    "lastSeenAt",
+                                                    "device",
+                                                    "network",
+                                                    "mfaPassed"
+                                                ],
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "string",
+                                                        "format": "uuid"
+                                                    },
+                                                    "current": {
+                                                        "type": "boolean"
+                                                    },
+                                                    "createdAt": {
+                                                        "type": "string",
+                                                        "format": "date-time"
+                                                    },
+                                                    "lastSeenAt": {
+                                                        "type": "string",
+                                                        "format": "date-time"
+                                                    },
+                                                    "device": {
+                                                        "type": "string",
+                                                        "example": "Firefox on Windows"
+                                                    },
+                                                    "network": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ],
+                                                        "example": "203.0.113.0/24"
+                                                    },
+                                                    "mfaPassed": {
+                                                        "type": "boolean"
+                                                    }
+                                                },
+                                                "type": "object"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Not signed in."
+                    }
+                }
+            },
+            "delete": {
+                "tags": [
+                    "Me"
+                ],
+                "summary": "Sign out all other own sessions",
+                "operationId": "delete_api_me_sessions_revoke_others",
+                "responses": {
+                    "200": {
+                        "description": "Every session except the current one is ended.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "required": [
+                                        "revoked"
+                                    ],
+                                    "properties": {
+                                        "revoked": {
+                                            "type": "integer"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/me/sessions/{id}": {
+            "delete": {
+                "tags": [
+                    "Me"
+                ],
+                "summary": "Sign out one own session",
+                "operationId": "delete_api_me_session_revoke",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "[0-9a-f]{8}-[0-9a-f]{4}-[13-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "The session is ended; its next request returns 401."
+                    },
+                    "404": {
+                        "description": "Not an open session of the current member."
+                    }
+                }
+            }
+        },
+        "/api/v1/auth/password/forgot": {
+            "post": {
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "Request a password reset link",
+                "operationId": "post_api_auth_password_forgot",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ForgotPasswordRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "202": {
+                        "description": "Always returned, whether the address has an account or not."
+                    },
+                    "422": {
+                        "description": "The body is not valid."
+                    },
+                    "429": {
+                        "description": "Too many requests. See `Retry-After`."
+                    }
+                }
+            }
+        },
+        "/api/v1/auth/password/reset": {
+            "post": {
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "Set a new password with a reset link",
+                "operationId": "post_api_auth_password_reset",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ResetPasswordRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "204": {
+                        "description": "The password is changed and every session of the account is ended."
+                    },
+                    "422": {
+                        "description": "Invalid or expired link (`token`), or the password breaks the policy (`password`)."
+                    },
+                    "429": {
+                        "description": "Too many requests. See `Retry-After`."
+                    }
+                }
+            }
+        },
         "/health": {
             "get": {
                 "tags": [
@@ -261,18 +451,47 @@
             }
         }
     },
+    "components": {
+        "schemas": {
+            "ForgotPasswordRequest": {
+                "properties": {
+                    "email": {
+                        "type": "string",
+                        "default": "",
+                        "maxLength": 254
+                    }
+                },
+                "type": "object"
+            },
+            "ResetPasswordRequest": {
+                "properties": {
+                    "token": {
+                        "type": "string",
+                        "default": "",
+                        "maxLength": 100
+                    },
+                    "password": {
+                        "type": "string",
+                        "default": "",
+                        "maxLength": 4096
+                    }
+                },
+                "type": "object"
+            }
+        }
+    },
     "tags": [
         {
             "name": "Auth",
             "description": "Auth"
         },
         {
-            "name": "Health",
-            "description": "Health"
-        },
-        {
             "name": "Me",
             "description": "Me"
+        },
+        {
+            "name": "Health",
+            "description": "Health"
         }
     ]
 }

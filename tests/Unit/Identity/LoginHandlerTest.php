@@ -246,6 +246,11 @@ final class LoginHandlerTest extends TestCase
                 return null;
             }
 
+            public function openForUser(UserId $user): array
+            {
+                return [];
+            }
+
             public function purge(DateTimeImmutable $endedBefore, DateTimeImmutable $lastSeenBefore): int
             {
                 return 0;
@@ -268,6 +273,11 @@ final class LoginHandlerTest extends TestCase
             public function isActive(MembershipId $membership, TenantId $tenant): bool
             {
                 return true;
+            }
+
+            public function activeTenants(UserId $user): array
+            {
+                return [];
             }
         };
     }
