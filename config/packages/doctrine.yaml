@@ -17,6 +17,11 @@ doctrine:
         auto_mapping: false
         # Each module registers its own mapping directory.
         mappings:
+            SharedOutbox:
+                type: attribute
+                is_bundle: false
+                dir: '%kernel.project_dir%/src/Shared/Infrastructure/Outbox'
+                prefix: 'App\Shared\Infrastructure\Outbox'
             Identity:
                 type: attribute
                 is_bundle: false

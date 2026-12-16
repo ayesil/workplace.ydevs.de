@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Shared\UI\Cli;
 
+use App\Shared\Infrastructure\Outbox\OutboxRelay;
 use LogicException;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Attribute\Option;
@@ -14,17 +15,21 @@ use Symfony\Component\Console\Style\SymfonyStyle;
 use Symfony\Component\Lock\LockFactory;
 
 /**
- * Entry point for the minute cron on shared hosting (ADR-0002): runs due
- * scheduler tasks and consumes queued messages within a time box. A lock
- * prevents overlapping ticks.
+ * Entry point for the minute cron on shared hosting (ADR-0002): relays pending
+ * outbox events, then runs due scheduler tasks and consumes queued messages
+ * within a time box. A lock prevents overlapping ticks.
  */
 #[AsCommand(name: 'app:cron:tick', description: 'Run due scheduled tasks and consume queued messages (time-boxed).')]
 final readonly class CronTickCommand
 {
     public const array TRANSPORTS = ['scheduler_default', 'async'];
 
-    public function __construct(private LockFactory $locks)
-    {
+    public const int RELAY_BATCH = 200;
+
+    public function __construct(
+        private LockFactory $locks,
+        private OutboxRelay $outbox,
+    ) {
     }
 
     public function __invoke(
@@ -44,6 +49,8 @@ final readonly class CronTickCommand
         }
 
         try {
+            $this->outbox->relay(self::RELAY_BATCH);
+
             $application = $command->getApplication() ?? throw new LogicException('The command needs an application.');
 
             return $application->find('messenger:consume')->run(new ArrayInput([

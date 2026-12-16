@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace App\Tenant\Domain;
 
+use App\Shared\Domain\Event\EventRecording;
+use App\Shared\Domain\Event\RecordsEvents;
 use App\Shared\Domain\Tenancy\PlatformScoped;
 use App\Shared\Domain\Tenancy\TenantId;
+use App\Tenant\Domain\Event\TenantCreated;
 use DateTimeImmutable;
 use DateTimeZone;
 use Doctrine\ORM\Mapping as ORM;
@@ -20,8 +23,10 @@ use Symfony\Component\Uid\Uuid;
 #[ORM\Table(name: 'tenant')]
 #[ORM\UniqueConstraint(name: 'uniq_tenant_slug', columns: ['slug'])]
 #[PlatformScoped(reason: 'The tenant is the root of tenant isolation.')]
-class Tenant
+class Tenant implements RecordsEvents
 {
+    use EventRecording;
+
     public const string DEFAULT_COUNTRY = 'DE';
 
     public const string DEFAULT_LOCALE = 'de-DE';
@@ -74,6 +79,8 @@ class Tenant
         $this->name = $name;
         $this->country = $country;
         $this->timezone = $timezone;
+
+        $this->recordThat(new TenantCreated($id, $slug->value, $createdAt));
     }
 
     public function id(): TenantId

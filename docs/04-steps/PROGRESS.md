@@ -6,7 +6,7 @@
 
 ## Current step
 
-**Step 01 — Platform kernel: tenancy, identity, permissions, audit** · Status: 🟡 In progress (tenancy foundation, tenants, accounts, memberships, tenant console scope and personal-data registry done; next: outbox, then sessions and login) · Step 00 ✅ passed on 2026-12-15 ([gate report](./gate-reports/step-00.md))
+**Step 01 — Platform kernel: tenancy, identity, permissions, audit** · Status: 🟡 In progress (tenancy foundation, tenants, accounts, memberships, tenant console scope and personal-data registry and transactional outbox done; next: sessions and login) · Step 00 ✅ passed on 2026-12-15 ([gate report](./gate-reports/step-00.md))
 
 ## Steps
 

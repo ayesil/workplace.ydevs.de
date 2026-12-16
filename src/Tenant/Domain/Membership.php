@@ -4,10 +4,14 @@ declare(strict_types=1);
 
 namespace App\Tenant\Domain;
 
+use App\Shared\Domain\Event\EventRecording;
+use App\Shared\Domain\Event\RecordsEvents;
 use App\Shared\Domain\Id\MembershipId;
 use App\Shared\Domain\Id\UserId;
 use App\Shared\Domain\Tenancy\TenantId;
 use App\Shared\Domain\Tenancy\TenantOwned;
+use App\Tenant\Domain\Event\MembershipActivated;
+use App\Tenant\Domain\Event\MembershipSuspended;
 use DateTimeImmutable;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Uid\Uuid;
@@ -21,8 +25,10 @@ use Symfony\Component\Uid\Uuid;
 #[ORM\Table(name: 'tenant_membership')]
 #[ORM\UniqueConstraint(name: 'uniq_tenant_membership_user', columns: ['tenant_id', 'user_id'])]
 #[ORM\Index(name: 'idx_tenant_membership_status', columns: ['tenant_id', 'status'])]
-class Membership implements TenantOwned
+class Membership implements TenantOwned, RecordsEvents
 {
+    use EventRecording;
+
     #[ORM\Id]
     #[ORM\Column(type: 'uuid')]
     private Uuid $id;
@@ -81,11 +87,13 @@ class Membership implements TenantOwned
     {
         $this->transitionTo(MembershipStatus::Active);
         $this->joinedAt ??= $now;
+        $this->recordThat(new MembershipActivated($this->tenantId(), $this->id(), $this->userId(), $now));
     }
 
-    public function suspend(): void
+    public function suspend(DateTimeImmutable $now): void
     {
         $this->transitionTo(MembershipStatus::Suspended);
+        $this->recordThat(new MembershipSuspended($this->tenantId(), $this->id(), $this->userId(), $now));
     }
 
     public function remove(): void

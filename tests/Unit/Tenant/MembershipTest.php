@@ -24,7 +24,7 @@ final class MembershipTest extends TestCase
         self::assertNull($membership->joinedAt());
 
         $membership->activate(new DateTimeImmutable('2026-12-01 08:00'));
-        $membership->suspend();
+        $membership->suspend(new DateTimeImmutable('2026-12-03 08:00'));
         $membership->activate(new DateTimeImmutable('2026-12-05 08:00'));
 
         self::assertTrue($membership->isActive());
@@ -44,7 +44,7 @@ final class MembershipTest extends TestCase
     {
         $this->expectException(InvalidMembershipTransition::class);
 
-        $this->membership()->suspend();
+        $this->membership()->suspend(new DateTimeImmutable());
     }
 
     #[DataProvider('transitions')]

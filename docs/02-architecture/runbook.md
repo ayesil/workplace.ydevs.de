@@ -58,6 +58,7 @@
 
 - `app:cron:tick` runs due scheduler tasks and consumes the `async` queue for up to 50 s. A lock prevents overlapping ticks. On All-Inkl URL cron, `/_internal/cron/tick` runs the same command with a 20 s default time limit and HTTP Basic Auth. Tick results are stored in `<base>/<stage>/shared/var/log/cron-*.log`.
 - The scheduler sends a heartbeat every minute. `/health/ready` reports `heartbeat: false` when the last one is older than 180 s: cron, scheduler or queue is stuck.
+- Domain events: `app:cron:tick` first relays pending rows of `outbox_message` (up to 200 per tick), then consumes the queue. Rows that keep failing stop after 10 attempts with `last_error` set: `SELECT HEX(id), type, attempts, last_error FROM outbox_message WHERE relayed_at IS NULL AND attempts >= 10;` Fix the cause, then reset `attempts` to 0. Relayed rows are purged after 7 days.
 - Failed messages: `bin/console messenger:failed:show`, retry with `messenger:failed:retry`.
 
 ## 5. Logs and errors
