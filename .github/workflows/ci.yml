@@ -1,8 +1,9 @@
 name: CI
 
+# Manual only (ADR-0009): no automatic runs, so GitHub Actions minutes are used only on purpose.
+# The binding quality gate is the local `bin/check`.
 on:
-  push:
-  pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -38,7 +39,7 @@ jobs:
           key: ${{ runner.os }}-php-${{ env.PHP_VERSION }}-composer-${{ hashFiles('composer.lock') }}
           restore-keys: ${{ runner.os }}-php-${{ env.PHP_VERSION }}-composer-
       - name: Composer install
-        run: composer install --prefer-dist --no-interaction --no-progress
+        run: composer install --prefer-dist --no-interaction --no-progress || (sleep 30 && composer install --prefer-dist --no-interaction --no-progress)
       - name: Composer audit
         run: composer audit --locked
       - name: Warm up dev container (PHPStan Symfony extension)
@@ -82,7 +83,7 @@ jobs:
           key: ${{ runner.os }}-php-${{ env.PHP_VERSION }}-composer-${{ hashFiles('composer.lock') }}
           restore-keys: ${{ runner.os }}-php-${{ env.PHP_VERSION }}-composer-
       - name: Composer install
-        run: composer install --prefer-dist --no-interaction --no-progress
+        run: composer install --prefer-dist --no-interaction --no-progress || (sleep 30 && composer install --prefer-dist --no-interaction --no-progress)
       - name: Migrate test database (from empty)
         run: php bin/console doctrine:migrations:migrate --env=test --no-interaction
       - name: Schema validation
@@ -185,16 +186,34 @@ jobs:
           path: public/app
       - name: Install app (prod mode)
         run: |
-          composer install --prefer-dist --no-interaction --no-progress
+          composer install --prefer-dist --no-interaction --no-progress || (sleep 30 && composer install --prefer-dist --no-interaction --no-progress)
           php bin/console doctrine:migrations:migrate --no-interaction
           php bin/console cache:warmup
       - name: Start PHP server
         run: php -S 127.0.0.1:8000 -t public bin/dev-router.php > var/server.log 2>&1 &
-      - name: Install Playwright
+      - name: Install frontend dependencies
+        working-directory: frontend
+        run: npm ci --no-audit --no-fund
+      - name: Playwright version
+        id: playwright
+        working-directory: frontend
+        run: echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
+      # The browser download occasionally hangs on GitHub runners; time-box each attempt and retry.
+      - name: Install Playwright browsers
         working-directory: frontend
         run: |
-          npm ci --no-audit --no-fund
-          npx playwright install --with-deps chromium webkit
+          for attempt in 1 2 3; do
+            if timeout 300 npx playwright install --with-deps chromium webkit; then
+              exit 0
+            fi
+            echo "::warning::Playwright install attempt $attempt failed or timed out."
+            sleep 15
+          done
+          exit 1
       - name: Playwright
         working-directory: frontend
         run: npx playwright test

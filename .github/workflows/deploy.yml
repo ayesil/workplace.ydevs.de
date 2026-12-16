@@ -8,13 +8,9 @@ name: Deploy
 #   APP_URL           public URL for the smoke test
 # Deploys are skipped until the repository variable DEPLOY_ENABLED is 'true'.
 
+# Manual only (ADR-0009): no automatic runs, so GitHub Actions minutes are used only on purpose.
+# Deploy from your machine with `vendor/bin/dep deploy staging` after `bin/check` is green.
 on:
-  workflow_run:
-    workflows: [CI]
-    types: [completed]
-    branches: [main]
-  push:
-    tags: ['v*']
   workflow_dispatch:
     inputs:
       action:

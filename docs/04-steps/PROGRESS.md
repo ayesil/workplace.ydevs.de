@@ -6,14 +6,14 @@
 
 ## Current step
 
-**Step 00 — Project bootstrap & quality toolchain** · Status: 🔍 In gate review (68 / 70 items; the last two, uptime and Sentry on staging, need the merge of branch `step00_final` to `main`) · [gate report](./gate-reports/step-00.md)
+**Step 01 — Platform kernel: tenancy, identity, permissions, audit** · Status: 🟡 In progress (kickoff: decisions and module spec) · Step 00 ✅ passed on 2026-12-15 ([gate report](./gate-reports/step-00.md))
 
 ## Steps
 
 | Step | Title | Status | Kickoff | Gate passed | Tag | Gate report |
 | --- | --- | --- | --- | --- | --- | --- |
-| 00 | Project bootstrap & quality toolchain | 🔍 | 2026-12-11 | | | [interim](./gate-reports/step-00.md) |
-| 01 | Platform kernel | ⬜ | | | | |
+| 00 | Project bootstrap & quality toolchain | ✅ | 2026-12-11 | 2026-12-15 | `step-00-done` | [report](./gate-reports/step-00.md) |
+| 01 | Platform kernel | 🟡 | 2026-12-15 | | | |
 | 02 | Design system & app shell | ⬜ | | | | |
 | 03 | Organisation administration | ⬜ | | | | |
 | 04 | Workspace essentials | ⬜ | | | | |
@@ -60,6 +60,10 @@
 | 2026-12-14 | Error tracking: Sentry (EU region) | Product owner | [Step 00](./step-00-project-bootstrap.md) |
 | 2026-12-14 | Uptime: scheduled GitHub Actions check until Step 10 | Product owner | [runbook §7](../02-architecture/runbook.md#7-monitoring) |
 | 2026-12-14 | Remaining hosting measurements moved: SMTP → S01-O05, PHP-FPM limits → S04-O06, SSE → S07-O07 | Product owner | [ADR-0002](../02-architecture/adr/0002-hosting-allinkl-first.md) |
+| 2026-12-15 | `main` protection for a single developer: pull request and green CI required, no approval required (re-enable approvals when a second developer joins) | Product owner | [process rules §3](../01-rules/01-process-and-git.md#3-pull-requests) |
+| 2026-12-15 | Step-final PRs are merged with a merge commit (keeps the commit SHAs cited as gate evidence); all other PRs are squash-merged | Product owner | [process rules §1](../01-rules/01-process-and-git.md#1-branching-model) |
+| 2026-12-15 | Step 00 gate passed; tag `step-00-done` on `0299e6c` | Product owner | [gate report](./gate-reports/step-00.md) |
+| 2026-12-16 | No automatic GitHub Actions runs (cost); the local `bin/check` is the binding quality gate; deploy from the developer machine | Product owner | [ADR-0009](../02-architecture/adr/0009-local-quality-gate.md) |
 | 2026-12-13 | Initial product focus is a frontline-first German SME workplace. The candidate pilot focuses on employee communication, knowledge and learning; service desk and customer portal remain later, separately validated expansions. This hypothesis does not change the step order. | Product owner | [Product Strategy](../00-product/product-strategy.md) |
 | 2026-12-13 | Ticketing terminology distinguishes organisational teams, service queues and external customer organisations. Internal memberships and customer portal identities have separate access boundaries. Final contracts belong to the Step 16/17 kickoffs. | Product owner | [Product spec §3.9](../00-product/WORKPLACE_PRODUCT_SPEC.md#39-service-desk-and-customer-ticket-portal-jira-like) |
 | 2026-12-13 | Quality decisions use risk classes, exact-commit evidence, explicit residual risk and a defect policy. No gate may claim bug-free software. | Product owner | [ADR-0008](../02-architecture/adr/0008-evidence-driven-quality-and-product-governance.md) |

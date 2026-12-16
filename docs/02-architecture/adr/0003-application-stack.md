@@ -36,7 +36,7 @@ The product needs a premium, highly interactive UI: dashboards, chat, AI assista
 | Component | Version |
 | --- | --- |
 | PHP | 8.5 (DDEV 8.5.13; All-Inkl `/usr/bin/php85`) |
-| Symfony | 8.2.1 (standard support until 07/2027; plan the 8.4 LTS upgrade) |
+| Symfony | 8.2.2 (security release of 2026-12-16; was 8.2.1) (standard support until 07/2027; plan the 8.4 LTS upgrade) |
 | Doctrine ORM | 3.8.0 |
 | MariaDB | 10.11 (production 10.11.19) |
 | PHPUnit / PHPStan | 13.5.2 / 2.4.0 |

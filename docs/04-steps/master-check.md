@@ -4,7 +4,7 @@
 >
 > Copy this file's checklists into the gate report (`gate-reports/step-NN.md`) and tick them there. Do not tick them here.
 >
-> This check is release evidence, not proof that software contains no bugs. Record the exact candidate SHA, CI run, applicable manual evidence, known defects and residual risks. Use [quality management](../01-rules/07-quality-management.md) to classify risk and decide what blocks promotion.
+> This check is release evidence, not proof that software contains no bugs. Record the exact candidate SHA, the `bin/check` result line, applicable manual evidence, known defects and residual risks. Use [quality management](../01-rules/07-quality-management.md) to classify risk and decide what blocks promotion.
 
 ---
 
@@ -12,7 +12,7 @@
 
 ### A1. Build & static quality
 
-- [ ] All required CI jobs are green for the exact gate commit on `main`; no job is skipped, cancelled or stale ([testing rules §6](../01-rules/06-testing-rules.md#6-ci-pipeline-all-applicable-checks-must-pass)).
+- [ ] A full `bin/check` is green on the exact gate commit on `main` with a clean working tree; no check is skipped or masked ([testing rules §6](../01-rules/06-testing-rules.md#6-quality-gate-pipeline-all-applicable-checks-must-pass), [ADR-0009](../02-architecture/adr/0009-local-quality-gate.md)).
 - [ ] Zero warnings: PHPStan max, Deptrac, PHP-CS-Fixer, Rector dry run, Oxlint, `tsc`, Vite build, PHP deprecations.
 - [ ] `composer audit` and `npm audit --audit-level=high` show no unresolved high or critical issues (or accepted risks are documented in the gate report).
 - [ ] `openapi.json` is up to date; the generated TS client has no drift.

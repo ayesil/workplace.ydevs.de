@@ -75,5 +75,5 @@
 
 ## 7. Monitoring
 
-- **Uptime:** GitHub Actions workflow `uptime.yml` checks staging `/health` every 15 minutes with Basic Auth; a failed run sends a GitHub failure e-mail. It runs only from `main`. Replace it with an EU uptime service before live traffic (Step 10).
+- **Uptime:** the scheduled check is stopped (ADR-0009); `uptime.yml` runs only by hand. Check `/health` after every deploy and at each step gate. An external EU uptime service is set up before live traffic (Step 10).
 - **Errors:** Sentry (EU region), `prod` only. `SentryEventScrubber` removes query strings, headers, cookies, bodies, IP addresses, e-mail addresses and IBANs before sending. Send a test event with `bin/console sentry:test --env=prod` after changing the DSN.

@@ -30,6 +30,10 @@ Step: SNN · Checklist items: …
 - [ ] Docs / module spec / ADR updated
 - [ ] No secrets, no real personal data, no debug leftovers
 
+## Quality gate
+
+<!-- Paste the last line of `bin/check` (full), e.g. `bin/check full PASSED on abc1234 (2026-12-16T10:00Z)` -->
+
 ## Not tested / could not run
 
 <!-- Golden rule G51: be explicit -->

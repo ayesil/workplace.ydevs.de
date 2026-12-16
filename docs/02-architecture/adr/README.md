@@ -12,3 +12,4 @@
 | [0006](./0006-workplace-identity-provider.md) | Workplace as identity provider (SSO for company apps) | Accepted (library at Step 14 kickoff) | 14 |
 | [0007](./0007-zero-knowledge-password-vault.md) | Team password vault with zero-knowledge encryption | Accepted (crypto review before release) | 15 |
 | [0008](./0008-evidence-driven-quality-and-product-governance.md) | Evidence-driven quality and product governance | Accepted | 00 |
+| [0009](./0009-local-quality-gate.md) | Local quality gate instead of automatic GitHub Actions | Accepted | 01 |

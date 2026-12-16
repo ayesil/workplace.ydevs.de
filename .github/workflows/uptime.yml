@@ -4,9 +4,9 @@ name: Uptime
 # A failed run makes GitHub send a failure notification to the repository owner.
 # Replace with a dedicated EU uptime service when live traffic starts (Step 10).
 
+# Manual only (ADR-0009): no automatic runs, so GitHub Actions minutes are used only on purpose.
+# The binding quality gate is the local `bin/check`.
 on:
-  schedule:
-    - cron: '*/15 * * * *'
   workflow_dispatch:
 
 permissions:

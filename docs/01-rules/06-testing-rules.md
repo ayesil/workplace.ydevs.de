@@ -52,12 +52,14 @@ For every new tenant-owned resource:
 
 Severity describes impact, not how difficult a fix is. Security, privacy, tenant-isolation and data-integrity findings cannot be downgraded just to pass a gate. A software defect fix includes a regression test referencing its issue. Incidents also require containment, root-cause review and user communication where appropriate; see [quality management](./07-quality-management.md).
 
-## 6. CI pipeline (all applicable checks must pass)
+## 6. Quality gate pipeline (all applicable checks must pass)
+
+The pipeline runs locally with `bin/check` (full) and `bin/check --quick` ([ADR-0009](../02-architecture/adr/0009-local-quality-gate.md)). The GitHub Actions `CI` workflow runs the same checks, but only when started by hand.
 
 1. `composer validate`, `composer audit`, `npm audit --audit-level=high`
 2. PHP-CS-Fixer (dry run), Rector (dry run), PHPStan max, Deptrac
 3. Oxlint (type-aware), Prettier check, `tsc -b`
-4. PHPUnit (unit, integration, API) with MySQL service
+4. PHPUnit (unit, integration, API) with MariaDB 10.11
 5. Vitest + Storybook tests
 6. Build (Vite) + size-limit
 7. Playwright E2E + axe

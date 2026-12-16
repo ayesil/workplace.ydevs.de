@@ -32,6 +32,10 @@ Step: SNN · Checklist items: …
 - [ ] No open S0/S1/S2 defect introduced; accepted S3/S4 issues have owner and follow-up
 - [ ] Migration, deployment and recovery impact reviewed when applicable
 
+## Quality gate
+
+<!-- Paste the last line of `bin/check` (full), e.g. `bin/check full PASSED on abc1234 (2026-12-16T10:00Z)` -->
+
 ## Not tested / could not run
 
 <!-- Golden rule G51: be explicit -->

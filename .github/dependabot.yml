@@ -2,7 +2,7 @@ version: 2
 updates:
   - package-ecosystem: composer
     directory: /
-    schedule: { interval: weekly, day: monday }
+    schedule: { interval: monthly }
     open-pull-requests-limit: 5
     groups:
       symfony: { patterns: ['symfony/*'] }
@@ -10,7 +10,7 @@ updates:
       qa: { patterns: ['phpstan/*', 'rector/*', 'friendsofphp/*', 'deptrac/*', 'infection/*', 'phpunit/*'] }
   - package-ecosystem: npm
     directory: /frontend
-    schedule: { interval: weekly, day: monday }
+    schedule: { interval: monthly }
     open-pull-requests-limit: 5
     groups:
       react: { patterns: ['react', 'react-dom', '@types/react*'] }
@@ -22,4 +22,4 @@ updates:
     schedule: { interval: monthly }
   - package-ecosystem: github-actions
     directory: /
-    schedule: { interval: weekly, day: monday }
+    schedule: { interval: monthly }
