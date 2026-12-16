@@ -57,11 +57,11 @@
 
 ### B — Backend
 
-- [ ] S01-B01 `Shared/Domain`: `TenantId`, `UserId`, `MembershipId` value objects (UUIDv7, `BINARY(16)`), `TenantOwned` interface and `#[PlatformScoped]` attribute.
-- [ ] S01-B02 `TenantContext` service: immutable per request, set only from the authenticated active membership, throws `TenantContextMissing` when read before resolution; `runAsPlatform(reason, callable)` is the only way to bypass the filter and writes an audit event.
-- [ ] S01-B03 Doctrine SQL filter `TenantFilter` appends `tenant_id = :tenant` to every `TenantOwned` entity and is enabled for every request, console command and message handler by default.
-- [ ] S01-B04 Base repository helper asserts `loaded->tenantId() === context` and throws a `NotFound` (mapped to 404 Problem Details) on mismatch.
-- [ ] S01-B05 Messenger `TenantStamp` + middleware: messages for tenant-owned work carry the tenant ID, the handler context is set from the stamp, and messages without a stamp for `TenantOwned` work are rejected to the failed transport with a logged reason.
+- [x] S01-B01 `Shared/Domain`: `TenantId`, `UserId`, `MembershipId` value objects (UUIDv7, `BINARY(16)`), `TenantOwned` interface and `#[PlatformScoped]` attribute. _Done: `EntityId` base with `TenantId`, `UserId`, `MembershipId` (type-safe equality, 404 on malformed input); `TenantOwned`; `#[PlatformScoped(reason)]`. UUIDs are stored as `BINARY(16)` on MariaDB 10.11._
+- [ ] S01-B02 `TenantContext` service: immutable per request, set only from the authenticated active membership, throws `TenantContextMissing` when read before resolution; `runAsPlatform(reason, callable)` is the only way to bypass the filter and writes an audit event. _Status: `TenantContext` (immutable per request/message, `runAsTenant`, `runAsPlatform` with a reason of ≥ 10 characters, reset between messages) is done and unit-tested. Platform access is written to the security log; the audit event follows with the Audit module (S01-B29)._
+- [x] S01-B03 Doctrine SQL filter `TenantFilter` appends `tenant_id = :tenant` to every `TenantOwned` entity and is enabled for every request, console command and message handler by default. _Done: `TenantFilter` enabled for all requests, commands and handlers; fails closed without a tenant; tenant is part of the query-cache key. Integration-tested on MariaDB for find, findBy, DQL, QueryBuilder, joins and cache separation._
+- [x] S01-B04 Base repository helper asserts `loaded->tenantId() === context` and throws a `NotFound` (mapped to 404 Problem Details) on mismatch. _Done: `TenantOwnership::require()` returns the entity or throws `ResourceNotFound` (404 Problem Details, same as a missing ID)._
+- [x] S01-B05 Messenger `TenantStamp` + middleware: messages for tenant-owned work carry the tenant ID, the handler context is set from the stamp, and messages without a stamp for `TenantOwned` work are rejected to the failed transport with a logged reason. _Done: `TenantStamp` + `TenantMiddleware`: stamps on dispatch, runs handlers in the stamped tenant, rejects received messages with a missing or invalid stamp to the failed transport (unit-tested)._
 - [ ] S01-B06 Console commands that touch tenant data require an explicit `--tenant=<id>` option (or `runAsPlatform` with a reason); a shared base command enforces this.
 - [ ] S01-B07 Transactional outbox: `outbox_message` table written in the same transaction as the aggregate; `app:cron:tick` relays messages to Messenger; relay is idempotent (unique message ID) and survives a crash mid-batch.
 - [ ] S01-B08 `#[PersonalData(category: …, retention: …)]` attribute and a `PersonalDataRegistry` that builds a machine-readable map (`app:personal-data:map --format=json`) of every tagged field.
@@ -113,7 +113,7 @@
 
 - [ ] S01-S01 Cross-tenant tests for every new resource (`Membership`, `Role`, `MembershipRole`, `ModuleEntitlement`, `TenantSetting`, `AuditEvent`, `user_session`) using the `CrossTenantAccessTest` trait: other tenant's ID → 404, lists never contain other tenants' rows.
 - [ ] S01-S02 Permission tests: every Step 01 endpoint returns 403 without its permission and 401 without a session (generated from the route list so a new route without a test fails CI).
-- [ ] S01-S03 A custom PHPStan rule fails when a Doctrine entity is neither `TenantOwned` nor `#[PlatformScoped]`.
+- [x] S01-S03 A custom PHPStan rule fails when a Doctrine entity is neither `TenantOwned` nor `#[PlatformScoped]`. _Done: `Workplace\\PHPStan\\Rules\\EntityTenancyRule` (identifier `workplace.entityTenancy`), rule-tested and proven on a probe entity in `src`._
 - [ ] S01-S04 A client-supplied `tenantId` (body, query or header) is ignored for scoping; a test sends TenantB's ID while logged into TenantA and gets TenantA data only (or 404).
 - [ ] S01-S05 Session cookie flags verified: `HttpOnly`, `Secure`, `SameSite=Lax`, `__Host-` prefix, no tokens in `localStorage` or URLs.
 - [ ] S01-S06 Login timing test: unknown account vs. wrong password differ by less than a defined tolerance (dummy hash verification for unknown accounts).
@@ -131,8 +131,8 @@
 - [ ] S01-T01 `CrossTenantAccessTest` trait + two-tenant fixture (`TenantA`, `TenantB`, each with owner, admin, employee, auditor) loaded in every integration and API test.
 - [ ] S01-T02 Cross-tenant coverage report (`bin/console app:tests:tenant-coverage`) lists every `TenantOwned` entity and fails CI when one has no cross-tenant test.
 - [ ] S01-T03 Unit tests for value objects, membership state machine, delegation rule, last-admin guard, TOTP verification window and replay rejection, audit hash computation.
-- [ ] S01-T04 Integration tests on real MySQL: tenant filter on find/findBy/DQL/QueryBuilder/associations, outbox relay crash recovery, audit chain under concurrent writes.
-- [ ] S01-T05 Message handler tests: missing `TenantStamp` → rejected; stamp sets context; context is reset between messages in the same worker run.
+- [ ] S01-T04 Integration tests on real MySQL: tenant filter on find/findBy/DQL/QueryBuilder/associations, outbox relay crash recovery, audit chain under concurrent writes. _Status: Tenant filter on find/findBy/DQL/QueryBuilder/joins done (`TenantFilterTest`). Outbox crash recovery and audit chain concurrency follow with S01-B07 and S01-B30._
+- [ ] S01-T05 Message handler tests: missing `TenantStamp` → rejected; stamp sets context; context is reset between messages in the same worker run. _Status: Missing stamp → rejected, stamp sets the context, context reset after the message: unit-tested in `TenantMiddlewareTest`. A worker-level test with two messages follows with the outbox._
 - [ ] S01-T06 Rate-limit tests for login, MFA verify and password reset (429 + `Retry-After`).
 - [ ] S01-T07 Infection on `src/Shared/Domain`, `src/Identity/Domain`, `src/Tenant/Domain`, `src/Audit/Domain` with covered-code MSI ≥ 80 % (now enforced).
 - [ ] S01-T08 Playwright E2E `@step-01`: login → logout; login with MFA; forgot password via Mailpit → reset → old sessions revoked; revoke another session; switch tenant; wrong-tenant deep link → 404 screen.

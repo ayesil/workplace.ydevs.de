@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Shared\UI\Http\ProblemDetails;
 
+use App\Shared\Domain\Exception\InvalidIdentifier;
+use App\Shared\Domain\Exception\ResourceNotFound;
 use App\Shared\Infrastructure\Http\RequestId;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
@@ -59,7 +61,12 @@ final readonly class ProblemDetailsListener
         }
 
         $throwable = $event->getThrowable();
-        $status = $throwable instanceof HttpExceptionInterface ? $throwable->getStatusCode() : 500;
+        $status = match (true) {
+            $throwable instanceof HttpExceptionInterface => $throwable->getStatusCode(),
+            // Unknown, malformed and other tenants' IDs all look the same (ADR-0005).
+            $throwable instanceof ResourceNotFound, $throwable instanceof InvalidIdentifier => 404,
+            default => 500,
+        };
         [$slug, $title] = self::SLUGS[$status] ?? ($status >= 500 ? ['internal-error', 'Internal error'] : ['error', 'Error']);
 
         $violations = [];

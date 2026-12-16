@@ -7,6 +7,8 @@ messenger:
         messenger.bus.default:
             default_middleware:
                 allow_no_handlers: false
+            middleware:
+                - App\Shared\Infrastructure\Messenger\TenantMiddleware
 
     transports:
         async:

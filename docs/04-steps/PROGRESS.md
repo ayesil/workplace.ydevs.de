@@ -6,7 +6,7 @@
 
 ## Current step
 
-**Step 01 — Platform kernel: tenancy, identity, permissions, audit** · Status: 🟡 In progress (kickoff done: decisions and module spec; next: tenancy foundation) · Step 00 ✅ passed on 2026-12-15 ([gate report](./gate-reports/step-00.md))
+**Step 01 — Platform kernel: tenancy, identity, permissions, audit** · Status: 🟡 In progress (tenancy foundation done: context, filter, ownership guard, message stamp, entity rule; next: tenants, users and memberships) · Step 00 ✅ passed on 2026-12-15 ([gate report](./gate-reports/step-00.md))
 
 ## Steps
 
