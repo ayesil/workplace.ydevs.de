@@ -19,6 +19,7 @@ open https://workplace.ddev.site
 
 | Task | Command |
 | --- | --- |
+| **Quality gate (required before merge)** | `bin/check` (full) · `bin/check --quick` (fast loop) |
 | Backend static checks | `ddev composer qa` |
 | Backend tests | `ddev composer test` (regression only: `ddev composer test:regression`) |
 | Apply code style fixes | `ddev composer fix` |
@@ -28,7 +29,7 @@ open https://workplace.ddev.site
 | E2E + accessibility | `ddev exec -d /var/www/html/frontend "E2E_BASE_URL=http://localhost npm run test:e2e"` |
 | Regenerate API contract + TS types | `ddev composer api:dump && ddev exec -d /var/www/html/frontend npm run api:generate` |
 | Run the cron tick by hand | `ddev exec php bin/console app:cron:tick --time-limit=55` |
-| Deploy (CI does this) | `vendor/bin/dep deploy staging` (see [runbook](docs/02-architecture/runbook.md)) |
+| Deploy staging (after a green `bin/check`) | `vendor/bin/dep deploy staging` (see [runbook](docs/02-architecture/runbook.md)) |
 
 ## Stack
 

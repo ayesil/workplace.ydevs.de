@@ -5,9 +5,9 @@
 - **Trunk-based development.** `main` is always deployable and protected.
 - Short-lived branches (maximum 3 days) are named `<type>/<step>-<short-topic>`, for example `feat/s05-announcement-audience` or `fix/s03-invite-expiry`.
 - Branch types: `feat`, `fix`, `refactor`, `docs`, `test`, `chore`, `perf`, `security`.
-- Direct pushes to `main` are forbidden (branch protection: pull request and green CI required).
+- Direct pushes to `main` are forbidden (branch protection: pull request required). A pull request is merged only after a green full `bin/check` on its final commit ([ADR-0009](../02-architecture/adr/0009-local-quality-gate.md)).
 - Feature PRs are **squash-merged**. The **step-final PR** that closes a step gate is merged with a **merge commit**, because the gate report cites its commit SHAs as evidence.
-- While there is a single developer, `main` requires no approving review; the CI gates and an AI or human code review on the PR replace it. Re-enable required approvals when a second developer joins.
+- While there is a single developer, `main` requires no approving review; the local quality gate (`bin/check`) and an AI or human code review replace it. Re-enable required approvals when a second developer joins.
 
 ## 2. Commits
 
@@ -25,7 +25,7 @@ Every PR:
 2. References the step and checklist items it completes, for example `S05-B3`.
 3. Contains tests, docs and translations for the change.
 4. Includes screenshots or a short screen recording for UI changes in light **and** dark mode, on desktop **and** mobile.
-5. Passes CI with zero warnings.
+5. Has a green full `bin/check` on its final commit with zero warnings; the description contains the `bin/check ... PASSED on <sha>` line.
 6. Is reviewed. R0/R1 changes receive a reviewer read-through and automated checks. R2 changes receive an independent review by someone other than the implementer with relevant security or domain expertise. AI review can find issues but does not count as independent approval.
 
 ## 4. Versioning and releases

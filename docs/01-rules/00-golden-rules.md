@@ -11,7 +11,7 @@
 | # | Rule |
 | --- | --- |
 | G1 | **Steps are sequential.** Work only on the current step in [PROGRESS.md](../04-steps/PROGRESS.md). The next step starts only after the current step checklist **and** the full [master check](../04-steps/master-check.md) pass. |
-| G2 | **No green, no promotion.** All required CI and release checks pass on the exact candidate commit. Open S0, S1 and S2 defects block promotion. See [quality management](./07-quality-management.md). |
+| G2 | **No green, no promotion.** All required checks pass on the exact candidate commit, proven by a green full `bin/check` run on that commit ([ADR-0009](../02-architecture/adr/0009-local-quality-gate.md)). Open S0, S1 and S2 defects block promotion. See [quality management](./07-quality-management.md). |
 | G3 | **A software defect fix ships with a regression test** that fails without the fix. For non-executable documentation or configuration corrections, record the most appropriate regression evidence. |
 | G4 | **Docs are part of the change.** If behaviour, a rule or a decision changes, the related doc changes in the same PR. |
 | G5 | **Small vertical slices.** Each PR delivers one reviewable, working increment (DB → API → UI → tests when applicable). Around 400 changed lines is a review heuristic, not a hard limit. |

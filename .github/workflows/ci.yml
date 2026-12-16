@@ -1,8 +1,9 @@
 name: CI
 
+# Manual only (ADR-0009): no automatic runs, so GitHub Actions minutes are used only on purpose.
+# The binding quality gate is the local `bin/check`.
 on:
-  push:
-  pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read

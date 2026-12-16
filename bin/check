@@ -1,0 +1,60 @@
+#!/usr/bin/env bash
+# Local quality gate (ADR-0009). Run on the host from the project root; every
+# check runs inside DDEV. Exit code 0 only when all checks pass.
+#
+#   bin/check          full gate (required before a pull request is merged)
+#   bin/check --quick  static checks and unit-level tests only (no E2E, no mutation)
+set -uo pipefail
+cd "$(dirname "$0")/.."
+
+quick=false
+[[ "${1:-}" == "--quick" ]] && quick=true
+
+failed=()
+log_dir=var/check
+mkdir -p "$log_dir"
+
+run() {
+    local name=$1; shift
+    local log="$log_dir/${name//[^a-zA-Z0-9]/-}.log"
+    local start=$SECONDS
+    if "$@" >"$log" 2>&1; then
+        printf 'PASS  %-34s %4ss\n' "$name" $((SECONDS - start))
+    else
+        printf 'FAIL  %-34s %4ss  (see %s)\n' "$name" $((SECONDS - start)) "$log"
+        failed+=("$name")
+    fi
+}
+
+ddev mutagen sync >/dev/null 2>&1 || true
+fe=(ddev exec -d /var/www/html/frontend)
+
+run "composer validate + audit" ddev exec "composer validate --strict && composer audit --locked"
+run "backend qa"                ddev exec "composer qa"
+run "migrations (test db)"      ddev exec "php bin/console doctrine:migrations:migrate --env=test --no-interaction --allow-no-migration -q"
+run "phpunit"                   ddev exec "php bin/phpunit"
+run "npm audit"                 "${fe[@]}" "npm audit --audit-level=high"
+run "api types drift"           "${fe[@]}" "npm run api:generate >/dev/null && git diff --exit-code -- src/lib/api/schema.d.ts"
+run "frontend qa"               "${fe[@]}" "npm run qa"
+run "vitest + coverage"         "${fe[@]}" "npm run test:coverage"
+run "build + size"              "${fe[@]}" "npm run build && npm run size"
+if ! $quick; then
+    run "infection"             ddev exec "vendor/bin/infection --threads=max --show-mutations=0 --no-progress"
+    run "storybook build"       "${fe[@]}" "npm run storybook:build"
+    run "e2e + axe"             "${fe[@]}" "E2E_BASE_URL=http://localhost npx playwright test"
+    if command -v docker >/dev/null; then
+        run "gitleaks"          docker run --rm -v "$PWD:/repo" zricethezav/gitleaks:latest git /repo --no-banner --redact
+    else
+        failed+=("gitleaks (docker missing)")
+    fi
+fi
+
+echo
+commit=$(git rev-parse --short HEAD)
+dirty=$([[ -n "$(git status --porcelain)" ]] && echo " + uncommitted changes" || echo "")
+if ((${#failed[@]})); then
+    echo "bin/check FAILED on ${commit}${dirty}: ${failed[*]}"
+    exit 1
+fi
+mode=$($quick && echo "quick" || echo "full")
+echo "bin/check ${mode} PASSED on ${commit}${dirty} ($(date -u +%Y-%m-%dT%H:%MZ))"

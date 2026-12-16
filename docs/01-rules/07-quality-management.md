@@ -8,7 +8,7 @@ No checklist, test suite or review process can guarantee that software has no bu
 
 A gate may pass only when:
 
-- Required CI checks and applicable manual checks have passed on the exact candidate commit.
+- The full `bin/check` and the applicable manual checks have passed on the exact candidate commit ([ADR-0009](../02-architecture/adr/0009-local-quality-gate.md)).
 - No open S0, S1 or S2 defect remains in the product or its dependencies.
 - Every accepted S3/S4 defect has an owner, rationale, user impact, workaround where relevant and a follow-up record.
 - Unrun, flaky, blocked or inconclusive checks are listed with their risk and next action.
@@ -24,7 +24,7 @@ Classify each change before implementation. Use the highest class that applies.
 | R1 — Business data | CRUD, workflow, notifications, search, files | Domain and API tests, validation, permission denial, tenant isolation, migration and rollback review |
 | R2 — High impact | Authentication, tenant boundary, external portal, employee/HR, financial records, AI retrieval/actions, cryptography, destructive bulk work | Threat model, abuse and failure cases, independent security review, audit/retention proof, negative tests and recovery plan |
 
-Risk class determines review depth; it never waives CI, authorization or privacy requirements.
+Risk class determines review depth; it never waives the quality gate, authorization or privacy requirements.
 
 ## 3. Defect severity and release policy
 
