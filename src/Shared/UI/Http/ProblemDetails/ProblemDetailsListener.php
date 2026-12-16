@@ -6,6 +6,7 @@ namespace App\Shared\UI\Http\ProblemDetails;
 
 use App\Shared\Domain\Exception\InvalidIdentifier;
 use App\Shared\Domain\Exception\ResourceNotFound;
+use App\Shared\Infrastructure\Http\CsrfTokenInvalid;
 use App\Shared\Infrastructure\Http\RequestId;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
@@ -68,6 +69,9 @@ final readonly class ProblemDetailsListener
             default => 500,
         };
         [$slug, $title] = self::SLUGS[$status] ?? ($status >= 500 ? ['internal-error', 'Internal error'] : ['error', 'Error']);
+        if ($throwable instanceof CsrfTokenInvalid) {
+            [$slug, $title] = ['csrf-token-invalid', 'CSRF token missing or invalid'];
+        }
 
         $violations = [];
         $previous = $throwable->getPrevious();

@@ -41,4 +41,14 @@ final readonly class IdentityFacade
 
         return $user->id();
     }
+
+    public function accountSummary(UserId $id): ?AccountSummary
+    {
+        $user = $this->users->find($id);
+        if (!$user instanceof User) {
+            return null;
+        }
+
+        return new AccountSummary($user->id(), $user->displayName(), $user->email()?->value, $user->locale());
+    }
 }

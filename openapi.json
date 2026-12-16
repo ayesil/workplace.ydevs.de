@@ -6,6 +6,128 @@
         "version": "1.0.0"
     },
     "paths": {
+        "/api/v1/auth/csrf": {
+            "get": {
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "Get a CSRF token",
+                "operationId": "get_api_auth_csrf",
+                "responses": {
+                    "200": {
+                        "description": "A token for the current session.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "required": [
+                                        "token"
+                                    ],
+                                    "properties": {
+                                        "token": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/auth/login": {
+            "post": {
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "Sign in with e-mail address or personnel number",
+                "operationId": "post_api_auth_login",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "identifier",
+                                    "password"
+                                ],
+                                "properties": {
+                                    "identifier": {
+                                        "description": "E-mail address, or personnel number together with `tenant`.",
+                                        "type": "string",
+                                        "maxLength": 254
+                                    },
+                                    "password": {
+                                        "type": "string",
+                                        "format": "password"
+                                    },
+                                    "tenant": {
+                                        "description": "Tenant slug from the tenant login URL.",
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ]
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Signed in. The session ID is new and CSRF tokens are rotated, so fetch a new token before the next state-changing request.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "required": [
+                                        "status"
+                                    ],
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "enum": [
+                                                "authenticated"
+                                            ]
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Malformed request body."
+                    },
+                    "401": {
+                        "description": "Invalid credentials. The response is the same for every reason."
+                    },
+                    "403": {
+                        "description": "Missing or invalid CSRF token."
+                    },
+                    "429": {
+                        "description": "Too many attempts. See `Retry-After`."
+                    }
+                }
+            }
+        },
+        "/api/v1/auth/logout": {
+            "post": {
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "Sign out",
+                "operationId": "post_api_auth_logout",
+                "responses": {
+                    "204": {
+                        "description": "Signed out. Also returned when no one was signed in."
+                    },
+                    "403": {
+                        "description": "Missing or invalid CSRF token."
+                    }
+                }
+            }
+        },
         "/health": {
             "get": {
                 "tags": [
@@ -32,12 +154,125 @@
                     }
                 }
             }
+        },
+        "/api/v1/me": {
+            "get": {
+                "tags": [
+                    "Me"
+                ],
+                "summary": "The signed-in user and the active membership",
+                "operationId": "get_api_me",
+                "responses": {
+                    "200": {
+                        "description": "Current session.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "required": [
+                                        "user",
+                                        "membership",
+                                        "tenant",
+                                        "permissions",
+                                        "modules"
+                                    ],
+                                    "properties": {
+                                        "user": {
+                                            "required": [
+                                                "id",
+                                                "displayName",
+                                                "email",
+                                                "locale"
+                                            ],
+                                            "properties": {
+                                                "id": {
+                                                    "type": "string",
+                                                    "format": "uuid"
+                                                },
+                                                "displayName": {
+                                                    "type": "string"
+                                                },
+                                                "email": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ],
+                                                    "format": "email"
+                                                },
+                                                "locale": {
+                                                    "type": "string"
+                                                }
+                                            },
+                                            "type": "object"
+                                        },
+                                        "membership": {
+                                            "required": [
+                                                "id"
+                                            ],
+                                            "properties": {
+                                                "id": {
+                                                    "type": "string",
+                                                    "format": "uuid"
+                                                }
+                                            },
+                                            "type": "object"
+                                        },
+                                        "tenant": {
+                                            "required": [
+                                                "id",
+                                                "slug",
+                                                "name"
+                                            ],
+                                            "properties": {
+                                                "id": {
+                                                    "type": "string",
+                                                    "format": "uuid"
+                                                },
+                                                "slug": {
+                                                    "type": "string"
+                                                },
+                                                "name": {
+                                                    "type": "string"
+                                                }
+                                            },
+                                            "type": "object"
+                                        },
+                                        "permissions": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "string"
+                                            }
+                                        },
+                                        "modules": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "string"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Not signed in or the session has expired."
+                    }
+                }
+            }
         }
     },
     "tags": [
         {
+            "name": "Auth",
+            "description": "Auth"
+        },
+        {
             "name": "Health",
             "description": "Health"
+        },
+        {
+            "name": "Me",
+            "description": "Me"
         }
     ]
 }

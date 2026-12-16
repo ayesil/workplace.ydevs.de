@@ -134,7 +134,7 @@ Role templates: **Owner**, **Admin**, **Employee**, **Auditor** (read-only). Pla
 | Method | Path | Permission | Notes |
 | --- | --- | --- | --- |
 | GET | `/api/v1/auth/csrf` | public | CSRF token for the SPA |
-| POST | `/api/v1/auth/login` | public, rate-limited | `{identifier, password, tenant?}` |
+| POST | `/api/v1/auth/login` | public, rate-limited | `{identifier, password, tenant?}`; regenerates the session ID and rotates CSRF tokens, so the SPA fetches a new token after sign-in |
 | POST | `/api/v1/auth/mfa/verify` | pending-MFA session | TOTP or recovery code, 5 attempts per challenge |
 | POST | `/api/v1/auth/logout` | authenticated | |
 | POST | `/api/v1/auth/password/forgot` | public, rate-limited | always 202 |

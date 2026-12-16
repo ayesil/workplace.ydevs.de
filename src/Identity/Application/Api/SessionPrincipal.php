@@ -1,0 +1,22 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Identity\Application\Api;
+
+use App\Identity\Domain\Session\UserSessionId;
+use App\Shared\Domain\Id\MembershipId;
+use App\Shared\Domain\Id\UserId;
+use App\Shared\Domain\Tenancy\TenantId;
+
+/** Who acts in the current request. */
+final readonly class SessionPrincipal
+{
+    public function __construct(
+        public UserSessionId $sessionId,
+        public UserId $userId,
+        public MembershipId $membershipId,
+        public TenantId $tenantId,
+    ) {
+    }
+}

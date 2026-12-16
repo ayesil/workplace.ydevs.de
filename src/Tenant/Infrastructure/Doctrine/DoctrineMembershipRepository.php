@@ -9,6 +9,7 @@ use App\Shared\Domain\Id\MembershipId;
 use App\Shared\Domain\Id\UserId;
 use App\Tenant\Domain\Membership;
 use App\Tenant\Domain\MembershipRepository;
+use App\Tenant\Domain\MembershipStatus;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\DependencyInjection\Attribute\AsAlias;
 
@@ -36,6 +37,16 @@ final readonly class DoctrineMembershipRepository implements MembershipRepositor
         $membership = $this->entityManager->getRepository(Membership::class)->findOneBy(['userId' => $user->uuid()]);
 
         return null === $membership ? null : $this->ownership->require($membership, 'Membership');
+    }
+
+    public function activeForUser(UserId $user): array
+    {
+        $memberships = $this->entityManager->getRepository(Membership::class)->findBy(
+            ['userId' => $user->uuid(), 'status' => MembershipStatus::Active],
+            ['joinedAt' => 'ASC'],
+        );
+
+        return array_values(array_map(fn (Membership $membership): Membership => $this->ownership->require($membership, 'Membership'), $memberships));
     }
 
     public function all(): array
