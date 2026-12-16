@@ -4,6 +4,10 @@ All notable changes are listed here. Entries follow [Conventional Commits](https
 
 ## Unreleased
 
+### Security
+
+- Symfony 8.2.1 → 8.2.2: fixes the advisories published on 2026-12-16 (among them CVE-2026-151738 in `symfony/validator` and CVE-2026-151742 in `symfony/workflow`).
+
 ## step-00-done — 2026-12-15
 
 <!-- BEGIN GENERATED COMMIT SUMMARY -->
