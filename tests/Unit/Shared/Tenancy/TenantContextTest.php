@@ -160,4 +160,17 @@ final class TenantContextTest extends TestCase
     {
         return TenantId::fromUuid(Uuid::v7());
     }
+
+    public function testAReasonOfExactlyTheMinimumLengthIsAccepted(): void
+    {
+        self::assertTrue($this->context->runAsPlatform(str_repeat('ü', TenantContext::MIN_REASON_LENGTH), static fn (): bool => true));
+    }
+
+    public function testRunAsTenantCannotSwitchAwayFromTheEnteredTenant(): void
+    {
+        $this->context->enter($this->tenant());
+
+        $this->expectException(TenantContextAlreadySet::class);
+        $this->context->runAsTenant($this->tenant(), static fn (): null => null);
+    }
 }

@@ -1,0 +1,67 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Tenant\Application\CreateTenant;
+
+use App\Identity\Application\Api\IdentityFacade;
+use App\Shared\Application\Tenancy\TenantContext;
+use App\Shared\Application\Transaction\TransactionRunner;
+use App\Shared\Domain\Id\IdGenerator;
+use App\Shared\Domain\Id\MembershipId;
+use App\Shared\Domain\Tenancy\TenantId;
+use App\Tenant\Domain\Membership;
+use App\Tenant\Domain\MembershipRepository;
+use App\Tenant\Domain\Tenant;
+use App\Tenant\Domain\TenantRepository;
+use App\Tenant\Domain\TenantSlug;
+use Psr\Clock\ClockInterface;
+
+/**
+ * Creates a tenant with its first owner in one transaction (S01-B09). The owner
+ * account is reused when the e-mail address already exists. The owner role is
+ * assigned when roles exist (S01-B25); the set-password e-mail follows with the
+ * password reset flow (S01-B17).
+ */
+final readonly class CreateTenantHandler
+{
+    public function __construct(
+        private TenantRepository $tenants,
+        private MembershipRepository $memberships,
+        private IdentityFacade $identity,
+        private TenantContext $context,
+        private TransactionRunner $transaction,
+        private IdGenerator $ids,
+        private ClockInterface $clock,
+    ) {
+    }
+
+    /**
+     * @throws TenantSlugTaken
+     */
+    public function __invoke(CreateTenant $command): CreatedTenant
+    {
+        $slug = TenantSlug::fromString($command->slug);
+
+        return $this->transaction->run(function () use ($command, $slug): CreatedTenant {
+            if ($this->tenants->findBySlug($slug) instanceof Tenant) {
+                throw TenantSlugTaken::create($slug->value);
+            }
+
+            $now = $this->clock->now();
+            $tenant = new Tenant(TenantId::fromUuid($this->ids->generate()), $slug, $command->name, $now);
+            $this->tenants->add($tenant);
+
+            $ownerId = $this->identity->findOrCreateAccount($command->ownerEmail, $command->ownerName, $tenant->locale());
+
+            return $this->context->runAsTenant($tenant->id(), function () use ($tenant, $ownerId, $now): CreatedTenant {
+                $membership = new Membership(MembershipId::fromUuid($this->ids->generate()), $tenant->id(), $ownerId, $now);
+                $membership->activate($now);
+
+                $this->memberships->add($membership);
+
+                return new CreatedTenant($tenant->id(), $ownerId, $membership->id());
+            });
+        });
+    }
+}

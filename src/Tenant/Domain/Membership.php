@@ -1,0 +1,104 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Tenant\Domain;
+
+use App\Shared\Domain\Id\MembershipId;
+use App\Shared\Domain\Id\UserId;
+use App\Shared\Domain\Tenancy\TenantId;
+use App\Shared\Domain\Tenancy\TenantOwned;
+use DateTimeImmutable;
+use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Uid\Uuid;
+
+/**
+ * Links an account to a tenant (S01-B12). Only active memberships can sign in.
+ * The user is referenced by ID only, so the Tenant module does not depend on
+ * Identity entities.
+ */
+#[ORM\Entity]
+#[ORM\Table(name: 'tenant_membership')]
+#[ORM\UniqueConstraint(name: 'uniq_tenant_membership_user', columns: ['tenant_id', 'user_id'])]
+#[ORM\Index(name: 'idx_tenant_membership_status', columns: ['tenant_id', 'status'])]
+class Membership implements TenantOwned
+{
+    #[ORM\Id]
+    #[ORM\Column(type: 'uuid')]
+    private Uuid $id;
+
+    #[ORM\Column(type: 'uuid')]
+    private Uuid $tenantId;
+
+    #[ORM\Column(type: 'uuid')]
+    private Uuid $userId;
+
+    #[ORM\Column(length: 20, enumType: MembershipStatus::class)]
+    private MembershipStatus $status = MembershipStatus::Invited;
+
+    #[ORM\Column(nullable: true)]
+    private ?DateTimeImmutable $joinedAt = null;
+
+    public function __construct(MembershipId $id, TenantId $tenant, UserId $user, #[ORM\Column]
+        private DateTimeImmutable $createdAt)
+    {
+        $this->id = $id->uuid();
+        $this->tenantId = $tenant->uuid();
+        $this->userId = $user->uuid();
+    }
+
+    public function id(): MembershipId
+    {
+        return MembershipId::fromUuid($this->id);
+    }
+
+    public function tenantId(): TenantId
+    {
+        return TenantId::fromUuid($this->tenantId);
+    }
+
+    public function userId(): UserId
+    {
+        return UserId::fromUuid($this->userId);
+    }
+
+    public function status(): MembershipStatus
+    {
+        return $this->status;
+    }
+
+    public function isActive(): bool
+    {
+        return MembershipStatus::Active === $this->status;
+    }
+
+    public function joinedAt(): ?DateTimeImmutable
+    {
+        return $this->joinedAt;
+    }
+
+    public function activate(DateTimeImmutable $now): void
+    {
+        $this->transitionTo(MembershipStatus::Active);
+        $this->joinedAt ??= $now;
+    }
+
+    public function suspend(): void
+    {
+        $this->transitionTo(MembershipStatus::Suspended);
+    }
+
+    public function remove(): void
+    {
+        $this->transitionTo(MembershipStatus::Removed);
+    }
+
+    private function transitionTo(MembershipStatus $next): void
+    {
+        if (!$this->status->canBecome($next)) {
+            throw InvalidMembershipTransition::between($this->status, $next);
+        }
+
+        $this->status = $next;
+    }
+}

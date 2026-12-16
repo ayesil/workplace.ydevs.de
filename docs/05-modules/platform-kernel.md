@@ -219,3 +219,5 @@ None. AI never takes part in authentication or authorisation decisions (G20).
 - Personnel-number login depends on Organisation (Step 03): Step 01 ships a `LoginIdentifierResolver` interface with the e-mail resolver and a test double for personnel numbers.
 - Break-glass with write access is **not** offered (decision 2026-12-16). If support ever needs to change tenant data, the tenant owner does it or grants a temporary role.
 - Roles live in the Tenant module for now (decision 2026-12-16); moving them to Organisation is reviewed at the Step 03 kickoff.
+- No database foreign keys between `tenant_membership` and `tenant` / `identity_user` yet: membership references users by ID only, so the Tenant module does not depend on Identity entities. Integrity is enforced in the use cases; tenants and accounts are not hard-deleted before the deletion tooling of Step 03, which revisits adding foreign keys.
+- E-mail addresses with internationalised domains must be entered in Punycode (`xn--…`); PHP's validator rejects Unicode domains. Revisit if a pilot customer needs Unicode domains.
