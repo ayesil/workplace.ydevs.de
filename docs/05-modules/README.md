@@ -4,7 +4,7 @@
 
 | Module | Spec | Step | Status |
 | --- | --- | --- | --- |
-| Platform kernel (Identity, Tenant, Audit) | `platform-kernel.md` | 01 | ⬜ to write |
+| Platform kernel (Identity, Tenant, Audit) | [platform-kernel.md](./platform-kernel.md) | 01 | ✅ reviewed |
 | Design system | see [03-design/design-system.md](../03-design/design-system.md) | 02 | ✅ baseline |
 | Organisation | `organisation.md` | 03 | ⬜ |
 | Workspace essentials (Notification, Inbox, Dashboard, Search, Files, Directory) | `workspace-essentials.md` | 04 | ⬜ |

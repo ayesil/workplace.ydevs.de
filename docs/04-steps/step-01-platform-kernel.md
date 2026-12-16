@@ -47,7 +47,7 @@
 
 ### P — Product & spec
 
-- [ ] S01-P01 Module spec [platform-kernel.md](../05-modules/platform-kernel.md) written and reviewed (personas, user stories US-001 and US-003, acceptance criteria, permissions, data, retention, AI skills = none, risks).
+- [x] S01-P01 Module spec [platform-kernel.md](../05-modules/platform-kernel.md) written and reviewed (personas, user stories US-001 and US-003, acceptance criteria, permissions, data, retention, AI skills = none, risks). _Done: [platform-kernel.md](../05-modules/platform-kernel.md) with the kickoff decisions of 2026-12-16._
 - [ ] S01-P02 Permission catalogue for Step 01 listed in the spec with description, owning module and default role templates, for example `tenant.settings.read`, `tenant.settings.update`, `tenant.security_policy.update`, `tenant.role.read`, `tenant.role.manage`, `tenant.role.assign`, `tenant.membership.read`, `tenant.entitlement.manage`, `audit.event.read`, `audit.event.export`, `identity.session.revoke_any`.
 - [ ] S01-P03 Role templates defined as permission bundles for the spec §5.2 roles that are relevant now (`tenant_owner`, `tenant_admin`, `it_admin`, `hr_admin`, `manager`, `employee`, `auditor_read_only`); the remaining templates are listed with the step that fills them.
 - [ ] S01-P04 Membership lifecycle documented as a state diagram: `invited → active → suspended → deactivated` (plus `anonymised` from Step 03), with who may trigger each transition.
@@ -85,12 +85,12 @@
 - [ ] S01-B26 `PermissionChecker` + base Voter: deny by default, permission result cached per request only, never across requests; a tenant admin can assign only permissions they hold themselves (delegation rule).
 - [ ] S01-B27 Guard against lock-out: the last member holding `tenant.role.manage` cannot lose it or be deactivated (409 Problem Details with a translation key).
 - [ ] S01-B28 Feature entitlements skeleton: `ModuleEntitlement` (tenant, module key, enabled), `FeatureEntitlements` facade, `#[RequiresModule('<key>')]` on controllers → 404 when disabled; kernel modules cannot be disabled.
-- [ ] S01-B29 `AuditEvent` (append-only): tenant ID (nullable for platform events), sequence per chain, occurred at (UTC), actor (user/membership/system/platform operator), action, subject type + ID, metadata (allowlisted keys), `prev_hash`, `hash = SHA-256(prev_hash ‖ canonical JSON)`.
+- [ ] S01-B29 `AuditEvent` (append-only): tenant ID (nullable for platform events), sequence per chain, occurred at (UTC), actor (user/membership/system/platform operator), action, subject type + ID, metadata (allowlisted keys), `prev_hash`, `hash = SHA-256(prev_hash ‖ canonical JSON)`. `BEFORE UPDATE`/`BEFORE DELETE` triggers reject changes (verified possible on All-Inkl, 2026-12-16).
 - [ ] S01-B30 `AuditLogger` writes inside the use-case transaction; concurrent writers in the same chain are serialised (row lock on the chain head) and a test proves no forks under parallel writes.
 - [ ] S01-B31 `app:audit:verify [--tenant=]` recomputes the chain and reports the first broken sequence; no repository method can update or delete audit rows (checked by a PHPStan/Deptrac rule).
 - [ ] S01-B32 Audit events written for: login succeeded/failed (failed without the submitted identifier in clear), logout, MFA enabled/disabled, recovery codes regenerated, password changed/reset, session revoked, role created/changed, role assigned/removed, entitlement changed, security policy changed, active tenant switched, break-glass started/ended.
 - [ ] S01-B33 Rate limits (Symfony RateLimiter, PDO/filesystem storage): login per IP and per hashed identifier with progressive delay, MFA verify max 5 attempts per challenge, password reset 3/hour per identifier and 20/hour per IP; 429 responses carry `Retry-After`.
-- [ ] S01-B34 Break-glass: `app:platform:break-glass --tenant= --reason= --ticket= --minutes=` requires a platform operator account with MFA, creates a `BreakGlassGrant`, audits it in the platform **and** tenant chain, emails the tenant owners, is read-only unless `--write` is explicitly approved, and auto-expires.
+- [ ] S01-B34 Break-glass: `app:platform:break-glass --tenant= --reason= --ticket= --minutes=` requires the platform operator account (product owner only) with MFA, creates a `BreakGlassGrant`, audits it in the platform **and** tenant chain, emails the tenant owners, is **read-only** (no write option, decision 2026-12-16) and auto-expires after at most 60 minutes.
 - [ ] S01-B35 Domain events via the outbox: `TenantCreated`, `MembershipActivated`, `MembershipSuspended`, `RoleAssigned`, `RoleRevoked`, `PasswordChanged`, `MfaEnabled`, `MfaDisabled`, `EntitlementChanged`.
 - [ ] S01-B36 Scheduled cleanup jobs (each < 45 s, chunked): expired sessions, expired reset tokens, consumed outbox messages older than 7 days.
 - [ ] S01-B37 All endpoints documented with OpenAPI attributes; every error is RFC 9457 with a stable `type` and translation key; `openapi.json` committed.
@@ -193,9 +193,11 @@
 
 ## Open questions
 
-- `TODO(decision)` Default idle/absolute session timeouts and the range tenants may configure.
-- `TODO(decision)` Default audit log retention period (to be reviewed with legal counsel; may differ for security vs. HR-related events).
-- `TODO(decision)` Is the HIBP breach-password check on by default for new tenants (requires an outbound call to a third party with k-anonymity)?
-- `TODO(decision)` Should roles, permissions and memberships stay in the Tenant module or move to Organisation in Step 03 (module map update)?
-- `TODO(decision)` Can All-Inkl MySQL users be restricted (no `UPDATE`/`DELETE` on `audit_event`) or are DB triggers allowed? If not, append-only is enforced in code only — document the residual risk.
-- `TODO(decision)` Break-glass: who besides the product owner may act as platform operator, and must a second person approve write access (four-eyes)?
+Resolved at the kickoff on 2026-12-16 (see the [module spec](../05-modules/platform-kernel.md#9-personal-data-security--retention)):
+
+- Session timeouts: 30 minutes idle, 12 hours absolute; tenants may set 15 minutes–24 hours.
+- Audit retention: 2 years (legal review in Step 10).
+- Breach-password check (HIBP k-anonymity): on by default, tenants may switch it off.
+- Roles, permissions and memberships stay in the Tenant module; a move to Organisation is reviewed at the Step 03 kickoff.
+- Audit protection: `BEFORE UPDATE`/`DELETE` triggers (verified on All-Inkl) + hash chain + code rule; the residual risk (DB user can drop triggers) is documented, with a chain-head export planned for Step 10.
+- Break-glass: product owner only, read-only, at most 60 minutes, tenant owners notified.

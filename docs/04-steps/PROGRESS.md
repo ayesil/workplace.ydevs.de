@@ -6,7 +6,7 @@
 
 ## Current step
 
-**Step 01 — Platform kernel: tenancy, identity, permissions, audit** · Status: 🟡 In progress (kickoff: decisions and module spec) · Step 00 ✅ passed on 2026-12-15 ([gate report](./gate-reports/step-00.md))
+**Step 01 — Platform kernel: tenancy, identity, permissions, audit** · Status: 🟡 In progress (kickoff done: decisions and module spec; next: tenancy foundation) · Step 00 ✅ passed on 2026-12-15 ([gate report](./gate-reports/step-00.md))
 
 ## Steps
 
@@ -64,6 +64,7 @@
 | 2026-12-15 | Step-final PRs are merged with a merge commit (keeps the commit SHAs cited as gate evidence); all other PRs are squash-merged | Product owner | [process rules §1](../01-rules/01-process-and-git.md#1-branching-model) |
 | 2026-12-15 | Step 00 gate passed; tag `step-00-done` on `0299e6c` | Product owner | [gate report](./gate-reports/step-00.md) |
 | 2026-12-16 | No automatic GitHub Actions runs (cost); the local `bin/check` is the binding quality gate; deploy from the developer machine | Product owner | [ADR-0009](../02-architecture/adr/0009-local-quality-gate.md) |
+| 2026-12-16 | Step 01 kickoff: sessions 30 min / 12 h (tenant range 15 min–24 h), audit retention 2 years, HIBP on by default, roles in the Tenant module, audit triggers + hash chain, break-glass read-only for the product owner only | Product owner | [platform-kernel spec](../05-modules/platform-kernel.md) |
 | 2026-12-13 | Initial product focus is a frontline-first German SME workplace. The candidate pilot focuses on employee communication, knowledge and learning; service desk and customer portal remain later, separately validated expansions. This hypothesis does not change the step order. | Product owner | [Product Strategy](../00-product/product-strategy.md) |
 | 2026-12-13 | Ticketing terminology distinguishes organisational teams, service queues and external customer organisations. Internal memberships and customer portal identities have separate access boundaries. Final contracts belong to the Step 16/17 kickoffs. | Product owner | [Product spec §3.9](../00-product/WORKPLACE_PRODUCT_SPEC.md#39-service-desk-and-customer-ticket-portal-jira-like) |
 | 2026-12-13 | Quality decisions use risk classes, exact-commit evidence, explicit residual risk and a defect policy. No gate may claim bug-free software. | Product owner | [ADR-0008](../02-architecture/adr/0008-evidence-driven-quality-and-product-governance.md) |
