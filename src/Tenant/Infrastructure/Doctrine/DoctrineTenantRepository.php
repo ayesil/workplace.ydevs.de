@@ -32,4 +32,9 @@ final readonly class DoctrineTenantRepository implements TenantRepository
     {
         return $this->entityManager->getRepository(Tenant::class)->findOneBy(['slug' => $slug->value]);
     }
+
+    public function all(): array
+    {
+        return array_values($this->entityManager->getRepository(Tenant::class)->findBy([], ['createdAt' => 'ASC']));
+    }
 }

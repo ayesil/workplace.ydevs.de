@@ -53,7 +53,7 @@ final class AuthenticationTest extends WebTestCase
         self::assertSame($email, $this->field('user.email'));
         self::assertSame($created->ownerMembershipId->toString(), $this->field('membership.id'));
         self::assertSame($created->tenantId->toString(), $this->field('tenant.id'));
-        self::assertSame([], $this->field('permissions'));
+        self::assertContains('tenant.role.manage', (array) $this->field('permissions'), 'The tenant creator is the owner.');
     }
 
     public function testSessionCookieHasTheSecureFlags(): void

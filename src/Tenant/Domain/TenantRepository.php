@@ -13,4 +13,9 @@ interface TenantRepository
     public function find(TenantId $id): ?Tenant;
 
     public function findBySlug(TenantSlug $slug): ?Tenant;
+
+    /**
+     * @return list<Tenant>
+     */
+    public function all(): array;
 }

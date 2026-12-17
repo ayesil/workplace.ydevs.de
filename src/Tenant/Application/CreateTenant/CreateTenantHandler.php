@@ -5,13 +5,17 @@ declare(strict_types=1);
 namespace App\Tenant\Application\CreateTenant;
 
 use App\Identity\Application\Api\IdentityFacade;
+use App\Shared\Application\Permission\RoleTemplate;
 use App\Shared\Application\Tenancy\TenantContext;
 use App\Shared\Application\Transaction\TransactionRunner;
 use App\Shared\Domain\Id\IdGenerator;
 use App\Shared\Domain\Id\MembershipId;
 use App\Shared\Domain\Tenancy\TenantId;
+use App\Tenant\Application\Roles\TemplateRoles;
 use App\Tenant\Domain\Membership;
 use App\Tenant\Domain\MembershipRepository;
+use App\Tenant\Domain\Role\MembershipRole;
+use App\Tenant\Domain\Role\RoleRepository;
 use App\Tenant\Domain\Tenant;
 use App\Tenant\Domain\TenantRepository;
 use App\Tenant\Domain\TenantSlug;
@@ -19,9 +23,9 @@ use Psr\Clock\ClockInterface;
 
 /**
  * Creates a tenant with its first owner in one transaction (S01-B09). The owner
- * account is reused when the e-mail address already exists. The owner role is
- * assigned when roles exist (S01-B25); the set-password e-mail follows with the
- * password reset flow (S01-B17).
+ * account is reused when the e-mail address already exists. The tenant gets
+ * the template roles and the owner gets the owner role (S01-B25). The owner
+ * sets a password through "forgot password" (S01-B17).
  */
 final readonly class CreateTenantHandler
 {
@@ -29,6 +33,8 @@ final readonly class CreateTenantHandler
         private TenantRepository $tenants,
         private MembershipRepository $memberships,
         private IdentityFacade $identity,
+        private TemplateRoles $templateRoles,
+        private RoleRepository $roles,
         private TenantContext $context,
         private TransactionRunner $transaction,
         private IdGenerator $ids,
@@ -59,6 +65,8 @@ final readonly class CreateTenantHandler
                 $membership->activate($now);
 
                 $this->memberships->add($membership);
+                $owner = $this->templateRoles->ensure($tenant->id())[RoleTemplate::Owner->value];
+                $this->roles->assign(new MembershipRole($this->ids->generate(), $tenant->id(), $membership->id(), $owner->id(), $now));
 
                 return new CreatedTenant($tenant->id(), $ownerId, $membership->id());
             });

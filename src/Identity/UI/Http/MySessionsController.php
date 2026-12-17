@@ -6,6 +6,7 @@ namespace App\Identity\UI\Http;
 
 use App\Identity\Application\Api\CurrentSession;
 use App\Identity\Application\Api\SessionPrincipal;
+use App\Identity\Application\IdentityPermissions;
 use App\Identity\Application\Session\MySessions;
 use App\Identity\Domain\Session\UserSession;
 use App\Identity\Domain\Session\UserSessionId;
@@ -15,11 +16,8 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Requirement\Requirement;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
-/**
- * Permission `identity.session.manage_own` belongs to every member; the check
- * moves to the permission voter with S01-B26.
- */
 final readonly class MySessionsController
 {
     public function __construct(
@@ -29,6 +27,7 @@ final readonly class MySessionsController
     }
 
     #[Route('/api/v1/me/sessions', name: 'api_me_sessions', methods: ['GET'])]
+    #[IsGranted(IdentityPermissions::SESSION_MANAGE_OWN)]
     #[OA\Get(summary: 'List own sessions in the current tenant', tags: ['Me'])]
     #[OA\Response(response: 200, description: 'Valid sessions, most recently used first.', content: new OA\JsonContent(required: ['items'], properties: [
         new OA\Property(property: 'items', type: 'array', items: new OA\Items(required: ['id', 'current', 'createdAt', 'lastSeenAt', 'device', 'network', 'mfaPassed'], properties: [
@@ -58,6 +57,7 @@ final readonly class MySessionsController
     }
 
     #[Route('/api/v1/me/sessions/{id}', name: 'api_me_session_revoke', requirements: ['id' => Requirement::UUID], methods: ['DELETE'])]
+    #[IsGranted(IdentityPermissions::SESSION_MANAGE_OWN)]
     #[OA\Delete(summary: 'Sign out one own session', tags: ['Me'])]
     #[OA\Response(response: 204, description: 'The session is ended; its next request returns 401.')]
     #[OA\Response(response: 404, description: 'Not an open session of the current member.')]
@@ -69,6 +69,7 @@ final readonly class MySessionsController
     }
 
     #[Route('/api/v1/me/sessions', name: 'api_me_sessions_revoke_others', methods: ['DELETE'])]
+    #[IsGranted(IdentityPermissions::SESSION_MANAGE_OWN)]
     #[OA\Delete(summary: 'Sign out all other own sessions', tags: ['Me'])]
     #[OA\Response(response: 200, description: 'Every session except the current one is ended.', content: new OA\JsonContent(required: ['revoked'], properties: [new OA\Property(property: 'revoked', type: 'integer')]))]
     public function revokeOthers(): JsonResponse

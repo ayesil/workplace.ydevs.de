@@ -1,0 +1,173 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Tenant\Application\Roles;
+
+use App\Shared\Application\Permission\PermissionChecker;
+use App\Shared\Application\Permission\PermissionRegistry;
+use App\Shared\Application\Permission\RoleTemplate;
+use App\Shared\Application\Tenancy\TenantContext;
+use App\Shared\Application\Transaction\TransactionRunner;
+use App\Shared\Domain\Id\IdGenerator;
+use App\Shared\Domain\Id\MembershipId;
+use App\Tenant\Application\TenantPermissions;
+use App\Tenant\Domain\MembershipRepository;
+use App\Tenant\Domain\Role\MembershipRole;
+use App\Tenant\Domain\Role\Role;
+use App\Tenant\Domain\Role\RoleId;
+use App\Tenant\Domain\Role\RoleRepository;
+use Doctrine\ORM\EntityManagerInterface;
+use Psr\Clock\ClockInterface;
+
+/**
+ * Role changes by a member (S01-B25–B27):
+ * - delegation: a member can grant or take away only permissions they hold;
+ * - the owner role cannot be changed;
+ * - at least one active member keeps `tenant.role.manage`.
+ */
+final readonly class ManageRoles
+{
+    public function __construct(
+        private RoleRepository $roles,
+        private MembershipRepository $memberships,
+        private PermissionChecker $actor,
+        private PermissionRegistry $registry,
+        private TenantContext $tenantContext,
+        private TransactionRunner $transactions,
+        private EntityManagerInterface $entityManager,
+        private IdGenerator $ids,
+        private ClockInterface $clock,
+    ) {
+    }
+
+    /**
+     * @param list<string> $permissions
+     *
+     * @throws RoleProblem
+     */
+    public function create(string $name, array $permissions): Role
+    {
+        $this->assertDelegable($permissions);
+
+        return $this->transactions->run(function () use ($name, $permissions): Role {
+            if ($this->roles->findByName($name) instanceof Role) {
+                throw RoleProblem::nameTaken();
+            }
+
+            $role = new Role(RoleId::fromUuid($this->ids->generate()), $this->tenantContext->tenantId(), $name, null, $this->clock->now());
+            $role->replacePermissions($permissions);
+
+            $this->roles->add($role);
+
+            return $role;
+        });
+    }
+
+    /**
+     * @param list<string>|null $permissions
+     *
+     * @throws RoleProblem
+     */
+    public function update(RoleId $id, ?string $name, ?array $permissions): Role
+    {
+        return $this->transactions->run(function () use ($id, $name, $permissions): Role {
+            $role = $this->roles->get($id);
+            if (RoleTemplate::Owner->value === $role->template()) {
+                throw RoleProblem::ownerRoleLocked();
+            }
+
+            if (null !== $name && trim($name) !== $role->name()) {
+                $other = $this->roles->findByName($name);
+                if ($other instanceof Role && !$other->id()->equals($role->id())) {
+                    throw RoleProblem::nameTaken();
+                }
+
+                $role->rename($name);
+            }
+
+            if (null !== $permissions) {
+                $current = $role->permissionNames();
+                $this->assertDelegable([...array_diff($permissions, $current), ...array_diff($current, $permissions)]);
+                $role->replacePermissions($permissions);
+            }
+
+            $this->assertRolesStayManageable();
+
+            return $role;
+        });
+    }
+
+    /**
+     * Replaces the roles of a membership.
+     *
+     * @param list<RoleId> $roleIds
+     *
+     * @throws RoleProblem
+     */
+    public function assign(MembershipId $membershipId, array $roleIds): void
+    {
+        $this->transactions->run(function () use ($membershipId, $roleIds): void {
+            $this->memberships->get($membershipId);
+            $wanted = [];
+            foreach ($roleIds as $roleId) {
+                $wanted[$roleId->toString()] = $this->roles->get($roleId);
+            }
+
+            $current = [];
+            foreach ($this->roles->assignmentsOf($membershipId) as $assignment) {
+                $current[$assignment->roleId()->toString()] = $assignment;
+            }
+
+            $changed = [];
+            foreach (array_diff_key($wanted, $current) as $role) {
+                $changed[] = $role;
+                $this->roles->assign(new MembershipRole($this->ids->generate(), $this->tenantContext->tenantId(), $membershipId, $role->id(), $this->clock->now()));
+            }
+
+            foreach (array_diff_key($current, $wanted) as $assignment) {
+                $changed[] = $this->roles->get($assignment->roleId());
+                $this->roles->unassign($assignment);
+            }
+
+            $changedPermissions = [];
+            foreach ($changed as $role) {
+                foreach ($role->permissionNames() as $permission) {
+                    $changedPermissions[$permission] = true;
+                }
+            }
+
+            $this->assertDelegable(array_keys($changedPermissions));
+            $this->assertRolesStayManageable();
+        });
+    }
+
+    /**
+     * @param list<string> $permissions
+     *
+     * @throws RoleProblem
+     */
+    private function assertDelegable(array $permissions): void
+    {
+        foreach ($permissions as $permission) {
+            if (!$this->registry->has($permission)) {
+                throw RoleProblem::unknownPermission();
+            }
+
+            if (!$this->actor->isGranted($permission)) {
+                throw RoleProblem::delegationDenied();
+            }
+        }
+    }
+
+    /**
+     * @throws RoleProblem
+     */
+    private function assertRolesStayManageable(): void
+    {
+        $this->entityManager->flush();
+        if ($this->roles->countActiveMembershipsWith(TenantPermissions::ROLE_MANAGE) < 1) {
+            throw RoleProblem::lastRoleManager();
+        }
+    }
+}

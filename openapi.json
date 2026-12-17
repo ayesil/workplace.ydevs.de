@@ -741,10 +741,339 @@
                     }
                 }
             }
+        },
+        "/api/v1/permissions": {
+            "get": {
+                "tags": [
+                    "Roles"
+                ],
+                "summary": "List all permissions",
+                "operationId": "get_api_permissions",
+                "responses": {
+                    "200": {
+                        "description": "Registered permissions, sorted by name.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "required": [
+                                        "items"
+                                    ],
+                                    "properties": {
+                                        "items": {
+                                            "type": "array",
+                                            "items": {
+                                                "required": [
+                                                    "name",
+                                                    "module",
+                                                    "description",
+                                                    "administrative"
+                                                ],
+                                                "properties": {
+                                                    "name": {
+                                                        "type": "string",
+                                                        "example": "tenant.role.manage"
+                                                    },
+                                                    "module": {
+                                                        "type": "string",
+                                                        "example": "tenant"
+                                                    },
+                                                    "description": {
+                                                        "type": "string"
+                                                    },
+                                                    "administrative": {
+                                                        "type": "boolean"
+                                                    }
+                                                },
+                                                "type": "object"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/roles": {
+            "get": {
+                "tags": [
+                    "Roles"
+                ],
+                "summary": "List roles",
+                "operationId": "get_api_roles",
+                "responses": {
+                    "200": {
+                        "description": "Roles of the current tenant, sorted by name.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "required": [
+                                        "items"
+                                    ],
+                                    "properties": {
+                                        "items": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/Role"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "post": {
+                "tags": [
+                    "Roles"
+                ],
+                "summary": "Create a custom role",
+                "operationId": "post_api_roles_create",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "name"
+                                ],
+                                "properties": {
+                                    "name": {
+                                        "type": "string",
+                                        "maxLength": 80
+                                    },
+                                    "permissions": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "string"
+                                        }
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Created.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Role"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Missing permission, or a permission the member does not hold (`permission-delegation-denied`)."
+                    },
+                    "409": {
+                        "description": "Name taken (`role-name-taken`)."
+                    },
+                    "422": {
+                        "description": "Invalid body or unknown permission."
+                    }
+                }
+            }
+        },
+        "/api/v1/roles/{id}": {
+            "get": {
+                "tags": [
+                    "Roles"
+                ],
+                "summary": "Get a role",
+                "operationId": "get_api_role",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "[0-9a-f]{8}-[0-9a-f]{4}-[13-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The role.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Role"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Not a role of the current tenant."
+                    }
+                }
+            },
+            "patch": {
+                "tags": [
+                    "Roles"
+                ],
+                "summary": "Rename a role or replace its permissions",
+                "operationId": "patch_api_role_update",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "[0-9a-f]{8}-[0-9a-f]{4}-[13-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "name": {
+                                        "type": "string",
+                                        "maxLength": 80
+                                    },
+                                    "permissions": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "string"
+                                        }
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Updated.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Role"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Missing permission or delegation denied."
+                    },
+                    "409": {
+                        "description": "`owner-role-locked`, `role-name-taken` or `last-role-manager`."
+                    }
+                }
+            }
+        },
+        "/api/v1/memberships/{id}/roles": {
+            "put": {
+                "tags": [
+                    "Roles"
+                ],
+                "summary": "Replace the roles of a membership",
+                "operationId": "put_api_membership_roles",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "[0-9a-f]{8}-[0-9a-f]{4}-[13-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "roleIds"
+                                ],
+                                "properties": {
+                                    "roleIds": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "string",
+                                            "format": "uuid"
+                                        }
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "204": {
+                        "description": "Roles replaced."
+                    },
+                    "403": {
+                        "description": "Missing permission or delegation denied."
+                    },
+                    "404": {
+                        "description": "Membership or role not in the current tenant."
+                    },
+                    "409": {
+                        "description": "`last-role-manager`."
+                    }
+                }
+            }
         }
     },
     "components": {
         "schemas": {
+            "Role": {
+                "required": [
+                    "id",
+                    "name",
+                    "template",
+                    "permissions",
+                    "memberCount"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "template": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "enum": [
+                            "owner",
+                            "admin",
+                            "employee",
+                            "auditor",
+                            null
+                        ]
+                    },
+                    "permissions": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "memberCount": {
+                        "type": "integer"
+                    }
+                },
+                "type": "object"
+            },
             "MfaCodeRequest": {
                 "properties": {
                     "code": {
@@ -789,6 +1118,43 @@
                     }
                 },
                 "type": "object"
+            },
+            "RoleRequest": {
+                "properties": {
+                    "name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "default": null,
+                        "maxLength": 80
+                    },
+                    "permissions": {
+                        "type": [
+                            "array",
+                            "null"
+                        ],
+                        "items": {
+                            "type": "string"
+                        },
+                        "default": null,
+                        "maxItems": 500
+                    }
+                },
+                "type": "object"
+            },
+            "MembershipRolesRequest": {
+                "properties": {
+                    "roleIds": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        },
+                        "default": [],
+                        "maxItems": 50
+                    }
+                },
+                "type": "object"
             }
         }
     },
@@ -804,6 +1170,10 @@
         {
             "name": "Health",
             "description": "Health"
+        },
+        {
+            "name": "Roles",
+            "description": "Roles"
         }
     ]
 }

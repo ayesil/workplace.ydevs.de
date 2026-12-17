@@ -6,6 +6,7 @@ namespace App\Identity\UI\Http;
 
 use App\Identity\Application\Api\CurrentSession;
 use App\Identity\Application\Api\SessionPrincipal;
+use App\Identity\Application\IdentityPermissions;
 use App\Identity\Application\Mfa\ManageTotp;
 use App\Identity\Application\Mfa\MfaProblem;
 use App\Identity\Application\Mfa\VerifyMfaChallenge;
@@ -25,11 +26,8 @@ use Symfony\Component\HttpKernel\Exception\TooManyRequestsHttpException;
 use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
-/**
- * Permission `identity.mfa.manage_own` belongs to every member; the check moves
- * to the permission voter with S01-B26.
- */
 final readonly class MfaController
 {
     public function __construct(
@@ -98,6 +96,7 @@ final readonly class MfaController
     }
 
     #[Route('/api/v1/me/mfa', name: 'api_me_mfa', methods: ['GET'])]
+    #[IsGranted(IdentityPermissions::MFA_MANAGE_OWN)]
     #[OA\Get(summary: 'MFA status of the own account', tags: ['Me'])]
     #[OA\Response(response: 200, description: 'Status.', content: new OA\JsonContent(required: ['enabled', 'recoveryCodesLeft'], properties: [
         new OA\Property(property: 'enabled', type: 'boolean'),
@@ -109,6 +108,7 @@ final readonly class MfaController
     }
 
     #[Route('/api/v1/me/mfa/totp', name: 'api_me_mfa_totp_start', methods: ['POST'])]
+    #[IsGranted(IdentityPermissions::MFA_MANAGE_OWN)]
     #[OA\Post(summary: 'Start the TOTP enrolment', tags: ['Me'])]
     #[OA\Response(response: 201, description: 'Scan the QR code or type the key, then confirm with a code.', content: new OA\JsonContent(required: ['manualKey', 'provisioningUri', 'qrCode'], properties: [
         new OA\Property(property: 'manualKey', type: 'string', example: 'JBSW Y3DP EHPK 3PXP'),
@@ -128,6 +128,7 @@ final readonly class MfaController
     }
 
     #[Route('/api/v1/me/mfa/totp/confirm', name: 'api_me_mfa_totp_confirm', methods: ['POST'])]
+    #[IsGranted(IdentityPermissions::MFA_MANAGE_OWN)]
     #[OA\Post(summary: 'Activate TOTP with a first code', tags: ['Me'])]
     #[OA\RequestBody(required: true, content: new OA\JsonContent(required: ['code'], properties: [new OA\Property(property: 'code', type: 'string', pattern: '^\d{6}$')]))]
     #[OA\Response(response: 200, description: 'Enabled. The recovery codes are shown only this once.', content: new OA\JsonContent(required: ['recoveryCodes'], properties: [new OA\Property(property: 'recoveryCodes', type: 'array', items: new OA\Items(type: 'string'), maxItems: 10, minItems: 10)]))]
@@ -139,6 +140,7 @@ final readonly class MfaController
     }
 
     #[Route('/api/v1/me/mfa/totp', name: 'api_me_mfa_totp_disable', methods: ['DELETE'])]
+    #[IsGranted(IdentityPermissions::MFA_MANAGE_OWN)]
     #[OA\Delete(summary: 'Disable TOTP (needs re-authentication)', tags: ['Me'])]
     #[OA\Response(response: 204, description: 'Disabled; the recovery codes are deleted.')]
     #[OA\Response(response: 403, description: 'Re-authentication needed (`reauthentication-required`).')]
@@ -153,6 +155,7 @@ final readonly class MfaController
     }
 
     #[Route('/api/v1/me/mfa/recovery-codes', name: 'api_me_mfa_recovery_codes', methods: ['POST'])]
+    #[IsGranted(IdentityPermissions::MFA_MANAGE_OWN)]
     #[OA\Post(summary: 'Replace the recovery codes (needs re-authentication)', tags: ['Me'])]
     #[OA\Response(response: 200, description: 'New codes, shown only this once; the old ones stop working.', content: new OA\JsonContent(required: ['recoveryCodes'], properties: [new OA\Property(property: 'recoveryCodes', type: 'array', items: new OA\Items(type: 'string'), maxItems: 10, minItems: 10)]))]
     #[OA\Response(response: 403, description: 'Re-authentication needed (`reauthentication-required`).')]

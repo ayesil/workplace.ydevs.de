@@ -5,6 +5,17 @@ nelmio_api_doc:
             title: Workplace API
             description: Internal JSON API of the Workplace platform. Errors use RFC 9457 Problem Details.
             version: 1.0.0
+        components:
+            schemas:
+                Role:
+                    type: object
+                    required: [id, name, template, permissions, memberCount]
+                    properties:
+                        id: { type: string, format: uuid }
+                        name: { type: string }
+                        template: { type: [string, 'null'], enum: [owner, admin, employee, auditor, null] }
+                        permissions: { type: array, items: { type: string } }
+                        memberCount: { type: integer }
     areas:
         default:
             path_patterns:

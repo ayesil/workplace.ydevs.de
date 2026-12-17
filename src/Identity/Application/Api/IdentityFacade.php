@@ -9,6 +9,7 @@ use App\Identity\Domain\User;
 use App\Identity\Domain\UserRepository;
 use App\Shared\Domain\Id\IdGenerator;
 use App\Shared\Domain\Id\UserId;
+use InvalidArgumentException;
 use Psr\Clock\ClockInterface;
 
 /**
@@ -40,6 +41,15 @@ final readonly class IdentityFacade
         $this->users->add($user);
 
         return $user->id();
+    }
+
+    public function accountIdByEmail(string $email): ?UserId
+    {
+        try {
+            return $this->users->findByEmail(EmailAddress::fromString($email))?->id();
+        } catch (InvalidArgumentException) {
+            return null;
+        }
     }
 
     public function accountSummary(UserId $id): ?AccountSummary

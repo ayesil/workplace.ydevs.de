@@ -104,6 +104,11 @@ task('deploy:opcache', static function (): void {
     run('touch {{current_path}}/public/index.php');
 });
 
+desc('Sync registered permissions and template roles (S01-B24)');
+task('deploy:permissions', static function (): void {
+    run('cd {{release_path}} && {{bin/console}} app:permissions:sync --env=prod --no-interaction');
+});
+
 desc('Smoke test the published release');
 task('deploy:smoke', static function (): void {
     run('cd {{current_path}} && {{bin/console}} about --env=prod > /dev/null');
@@ -118,6 +123,7 @@ task('deploy', [
     'deploy:assets',
     'deploy:cache:clear',
     'database:migrate',
+    'deploy:permissions',
     'deploy:publish',
     'deploy:opcache',
     'deploy:smoke',
