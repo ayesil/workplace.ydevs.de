@@ -3,7 +3,7 @@
 - **Date:** 2026-12-17 (gate review started)
 - **Candidate commit:** `79c423a` on branch `step01` (last full `bin/check` on `4c303f8`; `79c423a` changes documentation and one Storybook label only)
 - **Tag:** — (after the merge to `main` and the staging checks below)
-- **Result:** ☐ PASSED ☐ FAILED — **in gate review**: 95 / 97 items done; S01-O04 and S01-O05 need staging and the product owner.
+- **Result:** ☐ PASSED ☐ FAILED — **in gate review**: 96 / 97 items done; S01-O04 needs staging and the product owner.
 
 ## 1. Summary
 
@@ -24,9 +24,9 @@ Decisions are recorded in ADR-0010 (database sessions) and ADR-0011 (audit hash 
 
 ## 2. Step checklist
 
-- Items total: 97 · checked: 95 · open: 2.
+- Items total: 97 · checked: 96 · open: 1.
 - **S01-O04:** reset and break-glass e-mails on staging over SMTP.
-- **S01-O05:** All-Inkl SMTP hourly limit, measured or confirmed by KAS support.
+- **S01-O05:** moved to S04-O07 by product-owner decision on 2026-12-17 (needed for the SMTP budget in Step 04).
 - The product owner confirmed the three decisions of 2026-12-17 (permission catalogue, reset token in the URL fragment, ADR-0010/0011).
 
 ## 3. Evidence (local, DDEV, 2026-12-17)
@@ -64,7 +64,6 @@ Decisions are recorded in ADR-0010 (database sessions) and ADR-0011 (audit hash 
 | Command / check | Reason | Follow-up |
 | --- | --- | --- |
 | Reset and break-glass e-mail on staging (S01-O04) | Deploys go from `main` only; staging `shared/.env.local` still needs `MAILER_FROM` and `MFA_ENCRYPTION_KEY` | Product owner sets the keys; merge, deploy, request a reset link on staging |
-| SMTP hourly limit (S01-O05) | Needs a KAS support answer or a measurement on the hosting account | Product owner asks KAS support; record the value in ADR-0002 |
 | Staging log sample, security headers grade, login p95 | Need the deployed gate commit | After the staging deploy |
 | Manual screen-reader pass | Needs a person | Product owner, VoiceOver on macOS |
 
