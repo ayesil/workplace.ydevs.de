@@ -19,6 +19,8 @@ final readonly class SessionPrincipal
         public TenantId $tenantId,
         /** Password checked, MFA code not yet: the session may only verify the code or sign out. */
         public bool $mfaPending = false,
+        /** The tenant requires MFA for this admin, who has none yet: the session may only enrol MFA or sign out (S01-B21). */
+        public bool $mfaEnrolmentRequired = false,
     ) {
     }
 }

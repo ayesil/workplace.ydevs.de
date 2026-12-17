@@ -131,12 +131,21 @@ final readonly class MfaController
     #[IsGranted(IdentityPermissions::MFA_MANAGE_OWN)]
     #[OA\Post(summary: 'Activate TOTP with a first code', tags: ['Me'])]
     #[OA\RequestBody(required: true, content: new OA\JsonContent(required: ['code'], properties: [new OA\Property(property: 'code', type: 'string', pattern: '^\d{6}$')]))]
-    #[OA\Response(response: 200, description: 'Enabled. The recovery codes are shown only this once.', content: new OA\JsonContent(required: ['recoveryCodes'], properties: [new OA\Property(property: 'recoveryCodes', type: 'array', items: new OA\Items(type: 'string'), maxItems: 10, minItems: 10)]))]
+    #[OA\Response(response: 200, description: 'Enabled. The recovery codes are shown only this once. A session that had to enrol MFA becomes a full session with a new ID.', content: new OA\JsonContent(required: ['recoveryCodes'], properties: [new OA\Property(property: 'recoveryCodes', type: 'array', items: new OA\Items(type: 'string'), maxItems: 10, minItems: 10)]))]
     #[OA\Response(response: 409, description: 'No enrolment to confirm (`mfa-no-pending-enrolment`).')]
     #[OA\Response(response: 422, description: 'Wrong code (`mfa-invalid-code`).')]
-    public function confirm(#[MapRequestPayload] MfaCodeRequest $payload): JsonResponse
+    public function confirm(Request $request, #[MapRequestPayload] MfaCodeRequest $payload): JsonResponse
     {
-        return new JsonResponse(['recoveryCodes' => $this->totp->confirm($this->principal(), $payload->code)], headers: ['Cache-Control' => 'no-store']);
+        $principal = $this->principal();
+        $codes = $this->totp->confirm($principal, $payload->code);
+
+        if ($principal->mfaEnrolmentRequired) {
+            // The restricted session becomes a full one, with a new session ID.
+            $this->security->login(AuthenticatedMember::fromPrincipal(new SessionPrincipal($principal->sessionId, $principal->userId, $principal->membershipId, $principal->tenantId)), LoginAuthenticator::class);
+            $request->getSession()->migrate(true);
+        }
+
+        return new JsonResponse(['recoveryCodes' => $codes], headers: ['Cache-Control' => 'no-store']);
     }
 
     #[Route('/api/v1/me/mfa/totp', name: 'api_me_mfa_totp_disable', methods: ['DELETE'])]

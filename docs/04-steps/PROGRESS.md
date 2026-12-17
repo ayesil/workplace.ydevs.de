@@ -6,7 +6,7 @@
 
 ## Current step
 
-**Step 01 — Platform kernel: tenancy, identity, permissions, audit** · Status: 🟡 In progress (tenancy foundation, tenants, accounts, memberships, tenant console scope and personal-data registry, transactional outbox, login, CSRF, database sessions, session list, tenant security policy, password policy, password reset, TOTP MFA, recovery codes and re-authentication done; next: permissions, roles and entitlements) · Step 00 ✅ passed on 2026-12-15 ([gate report](./gate-reports/step-00.md))
+**Step 01 — Platform kernel: tenancy, identity, permissions, audit** · Status: 🟡 In progress (tenancy foundation, tenants, accounts, memberships, tenant console scope and personal-data registry, transactional outbox, login, CSRF, database sessions, session list, tenant security policy, password policy, password reset, TOTP MFA, recovery codes, re-authentication, permissions, roles, module entitlements and MFA for admins done; next: audit log with hash chain) · Step 00 ✅ passed on 2026-12-15 ([gate report](./gate-reports/step-00.md))
 
 ## Steps
 

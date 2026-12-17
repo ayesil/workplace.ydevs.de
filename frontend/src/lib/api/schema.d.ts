@@ -454,7 +454,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Signed in. The session ID is new and CSRF tokens are rotated, so fetch a new token before the next state-changing request. */
+            /** @description Signed in. The session ID is new and CSRF tokens are rotated, so fetch a new token before the next state-changing request. `mfa_required`: send the code to `/api/v1/auth/mfa/verify`. `mfa_enrolment_required`: the tenant requires MFA for this admin; only the own MFA endpoints work until TOTP is confirmed. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -462,7 +462,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         /** @enum {string} */
-                        status: "authenticated";
+                        status: "authenticated" | "mfa_required" | "mfa_enrolment_required";
                     };
                 };
             };
@@ -715,7 +715,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Enabled. The recovery codes are shown only this once. */
+            /** @description Enabled. The recovery codes are shown only this once. A session that had to enrol MFA becomes a full session with a new ID. */
             200: {
                 headers: {
                     [name: string]: unknown;

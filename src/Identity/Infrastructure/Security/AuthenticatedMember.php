@@ -24,12 +24,13 @@ final readonly class AuthenticatedMember implements UserInterface
         private string $membershipId,
         private string $tenantId,
         private bool $mfaPending = false,
+        private bool $mfaEnrolmentRequired = false,
     ) {
     }
 
     public static function fromPrincipal(SessionPrincipal $principal): self
     {
-        return new self($principal->sessionId->toString(), $principal->userId->toString(), $principal->membershipId->toString(), $principal->tenantId->toString(), $principal->mfaPending);
+        return new self($principal->sessionId->toString(), $principal->userId->toString(), $principal->membershipId->toString(), $principal->tenantId->toString(), $principal->mfaPending, $principal->mfaEnrolmentRequired);
     }
 
     public function principal(): SessionPrincipal
@@ -40,6 +41,7 @@ final readonly class AuthenticatedMember implements UserInterface
             MembershipId::fromString($this->membershipId),
             TenantId::fromString($this->tenantId),
             $this->mfaPending,
+            $this->mfaEnrolmentRequired,
         );
     }
 
@@ -48,13 +50,24 @@ final readonly class AuthenticatedMember implements UserInterface
         return $this->mfaPending;
     }
 
+    public function isMfaEnrolmentRequired(): bool
+    {
+        return $this->mfaEnrolmentRequired;
+    }
+
     /**
-     * A session waiting for its MFA code holds only ROLE_MFA_PENDING, which
-     * access_control allows on the verify endpoint and nowhere else.
+     * A session waiting for its MFA code holds only ROLE_MFA_PENDING (verify
+     * endpoint); an admin who must enrol MFA first holds only
+     * ROLE_MFA_ENROLMENT (own MFA endpoints). access_control allows nothing
+     * else for them.
      */
     public function getRoles(): array
     {
-        return $this->mfaPending ? ['ROLE_MFA_PENDING'] : ['ROLE_MEMBER'];
+        return match (true) {
+            $this->mfaPending => ['ROLE_MFA_PENDING'],
+            $this->mfaEnrolmentRequired => ['ROLE_MFA_ENROLMENT'],
+            default => ['ROLE_MEMBER'],
+        };
     }
 
     /**

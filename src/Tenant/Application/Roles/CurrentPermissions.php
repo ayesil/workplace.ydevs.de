@@ -6,6 +6,7 @@ namespace App\Tenant\Application\Roles;
 
 use App\Identity\Application\Api\CurrentSession;
 use App\Identity\Application\Api\SessionPrincipal;
+use App\Identity\Application\IdentityPermissions;
 use App\Shared\Application\Module\Entitlements;
 use App\Shared\Application\Permission\PermissionChecker;
 use App\Shared\Application\Permission\PermissionRegistry;
@@ -49,7 +50,10 @@ final class CurrentPermissions implements PermissionChecker, ResetInterface
             return [];
         }
 
-        return $this->cache[$principal->membershipId->toString()] ??= $this->load($principal);
+        $granted = $this->cache[$principal->membershipId->toString()] ??= $this->load($principal);
+
+        // An admin who must enrol MFA first may only manage their own MFA (S01-B21).
+        return $principal->mfaEnrolmentRequired ? array_values(array_intersect($granted, [IdentityPermissions::MFA_MANAGE_OWN])) : $granted;
     }
 
     public function reset(): void

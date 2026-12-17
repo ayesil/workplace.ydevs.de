@@ -6,6 +6,7 @@ namespace App\Identity\Application\Login;
 
 use App\Identity\Application\Api\ActiveMembership;
 use App\Identity\Application\Api\MembershipGate;
+use App\Identity\Application\Api\MfaRequirement;
 use App\Identity\Application\Api\SessionPrincipal;
 use App\Identity\Domain\Mfa\MfaTotpRepository;
 use App\Identity\Domain\Session\IpPrefix;
@@ -42,6 +43,7 @@ final readonly class LoginHandler
         private UserSessionRepository $sessions,
         private MfaTotpRepository $totps,
         private MembershipGate $memberships,
+        private MfaRequirement $mfaRequirement,
         private PasswordHasher $hasher,
         private TenantContext $tenantContext,
         private TransactionRunner $transactions,
@@ -92,7 +94,9 @@ final readonly class LoginHandler
 
                 $mfaPending = true === $this->totps->findForUser($user->id())?->isConfirmed();
 
-                return new SessionPrincipal($session->id(), $user->id(), $membership->membershipId, $membership->tenantId, $mfaPending);
+                $enrolmentRequired = !$mfaPending && $this->mfaRequirement->isRequired($membership->membershipId, $membership->tenantId);
+
+                return new SessionPrincipal($session->id(), $user->id(), $membership->membershipId, $membership->tenantId, $mfaPending, $enrolmentRequired);
             });
         });
     }

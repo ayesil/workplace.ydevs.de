@@ -72,7 +72,11 @@ final class LoginAuthenticator extends AbstractAuthenticator implements Authenti
     public function onAuthenticationSuccess(Request $request, TokenInterface $token, string $firewallName): JsonResponse
     {
         $user = $token->getUser();
-        $status = $user instanceof AuthenticatedMember && $user->isMfaPending() ? 'mfa_required' : 'authenticated';
+        $status = match (true) {
+            $user instanceof AuthenticatedMember && $user->isMfaPending() => 'mfa_required',
+            $user instanceof AuthenticatedMember && $user->isMfaEnrolmentRequired() => 'mfa_enrolment_required',
+            default => 'authenticated',
+        };
 
         return new JsonResponse(['status' => $status], Response::HTTP_OK, ['Cache-Control' => 'no-store']);
     }

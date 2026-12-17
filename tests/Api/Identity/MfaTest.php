@@ -4,9 +4,12 @@ declare(strict_types=1);
 
 namespace App\Tests\Api\Identity;
 
+use App\Identity\Application\Api\SecurityPolicy;
 use App\Identity\Domain\Event\RecoveryCodesRegenerated;
 use App\Identity\Domain\Mfa\Base32;
 use App\Identity\Domain\Mfa\Totp;
+use App\Tenant\Application\Settings\TenantSecurityPolicy;
+use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\Group;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
@@ -183,6 +186,37 @@ final class MfaTest extends WebTestCase
         self::assertIsString($newCodes[0]);
         $this->verify($newCodes[0]);
         self::assertResponseIsSuccessful();
+    }
+
+    public function testAdminsMustEnrolMfaWhenTheTenantRequiresIt(): void
+    {
+        [$email, $tenant] = $this->account();
+        [$employeeEmail] = $this->addMember($tenant, 'employee');
+        self::getContainer()->get(TenantSecurityPolicy::class)->save($tenant->tenantId, new SecurityPolicy(mfaRequiredForAdmins: true));
+        self::getContainer()->get(EntityManagerInterface::class)->flush();
+
+        $this->login($employeeEmail, self::PASSWORD);
+        self::assertSame('authenticated', $this->field('status'), 'The policy applies to administrative permissions only.');
+        $this->client->getCookieJar()->clear();
+
+        $this->login($email, self::PASSWORD);
+        self::assertSame('mfa_enrolment_required', $this->field('status'));
+        $this->client->request('GET', '/api/v1/me');
+        self::assertResponseStatusCodeSame(403);
+        $this->client->request('GET', '/api/v1/roles');
+        self::assertResponseStatusCodeSame(403);
+        $this->client->request('GET', '/api/v1/me/mfa');
+        self::assertResponseIsSuccessful();
+
+        $before = $this->sessionCookie()?->getValue();
+        $secret = $this->startEnrolment();
+        $this->post('/api/v1/me/mfa/totp/confirm', ['code' => $this->code($secret, -1)]);
+        self::assertResponseIsSuccessful();
+        self::assertCount(10, (array) $this->field('recoveryCodes'));
+        self::assertNotSame($before, $this->sessionCookie()?->getValue());
+
+        $this->client->request('GET', '/api/v1/roles');
+        self::assertResponseIsSuccessful('After enrolment the session is a full one.');
     }
 
     public function testRecoveryCodesAreStoredOnlyAsKeyedHashes(): void

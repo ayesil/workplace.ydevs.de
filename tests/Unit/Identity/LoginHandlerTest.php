@@ -6,6 +6,7 @@ namespace App\Tests\Unit\Identity;
 
 use App\Identity\Application\Api\ActiveMembership;
 use App\Identity\Application\Api\MembershipGate;
+use App\Identity\Application\Api\MfaRequirement;
 use App\Identity\Application\Api\SessionPrincipal;
 use App\Identity\Application\Login\EmailIdentifierResolver;
 use App\Identity\Application\Login\LoginAttempt;
@@ -173,6 +174,12 @@ final class LoginHandlerTest extends TestCase
             $this->sessionRepository(),
             $this->totpRepository(),
             $this->gate(),
+            new class implements MfaRequirement {
+                public function isRequired(MembershipId $membership, TenantId $tenant): bool
+                {
+                    return false;
+                }
+            },
             $this->hasher(),
             new TenantContext(self::createStub(TenantScope::class), self::createStub(PlatformAccessRecorder::class)),
             new class implements TransactionRunner {
