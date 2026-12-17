@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace App\Tenant\Infrastructure\Security;
 
+use App\Shared\Application\Module\Entitlements;
 use App\Shared\Application\Permission\PermissionChecker;
 use App\Shared\Application\Permission\PermissionRegistry;
+use App\Shared\Application\Security\ReadOnlyOperator;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Component\Security\Core\Authorization\Voter\Vote;
 use Symfony\Component\Security\Core\Authorization\Voter\Voter;
@@ -22,6 +24,7 @@ final class PermissionVoter extends Voter
     public function __construct(
         private readonly PermissionChecker $permissions,
         private readonly PermissionRegistry $registry,
+        private readonly Entitlements $entitlements,
     ) {
     }
 
@@ -32,6 +35,11 @@ final class PermissionVoter extends Voter
 
     protected function voteOnAttribute(string $attribute, mixed $subject, TokenInterface $token, ?Vote $vote = null): bool
     {
+        // Break-glass is read-only: only `*.*.view` permissions (S01-B34).
+        if ($token->getUser() instanceof ReadOnlyOperator) {
+            return str_ends_with($attribute, '.view') && $this->entitlements->isEnabled($this->registry->get($attribute)->module());
+        }
+
         return $this->permissions->isGranted($attribute);
     }
 }

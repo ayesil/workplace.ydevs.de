@@ -48,6 +48,10 @@ class User implements RecordsEvents
     #[ORM\Column(length: 20, enumType: UserStatus::class)]
     private UserStatus $status = UserStatus::Active;
 
+    /** The product owner's account for break-glass access (S01-B34); set by console only. */
+    #[ORM\Column(options: ['default' => false])]
+    private bool $platformOperator = false;
+
     public function __construct(UserId $id, ?EmailAddress $email, string $displayName, #[ORM\Column(length: 10)]
         private string $locale, #[ORM\Column]
         private DateTimeImmutable $createdAt)
@@ -107,6 +111,16 @@ class User implements RecordsEvents
     {
         $this->passwordHash = $hash;
         $this->recordThat($event);
+    }
+
+    public function isPlatformOperator(): bool
+    {
+        return $this->platformOperator;
+    }
+
+    public function setPlatformOperator(bool $operator): void
+    {
+        $this->platformOperator = $operator;
     }
 
     public function disable(): void

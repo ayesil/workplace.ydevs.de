@@ -1,0 +1,13 @@
+{% trans_default_domain 'emails' %}
+{{ 'break_glass.greeting'|trans({'name': name}, locale: locale) }}
+
+{{ 'break_glass.intro'|trans({'tenant': tenant, 'minutes': minutes}, locale: locale) }}
+
+{{ 'break_glass.reason'|trans(locale: locale) }}: {{ reason }}
+{{ 'break_glass.ticket'|trans(locale: locale) }}: {{ ticket }}
+{{ 'break_glass.until'|trans(locale: locale) }}: {{ expiresAt|date('d.m.Y H:i', 'Europe/Berlin') }}
+
+{{ 'break_glass.read_only'|trans(locale: locale) }}
+
+-- 
+Workplace

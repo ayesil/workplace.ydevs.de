@@ -612,6 +612,59 @@
                 }
             }
         },
+        "/api/v1/auth/break-glass": {
+            "post": {
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "Enter a tenant with a break-glass token (platform operator only)",
+                "operationId": "post_api_auth_break_glass",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "token"
+                                ],
+                                "properties": {
+                                    "token": {
+                                        "type": "string"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Read-only session in the granted tenant until the grant ends.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "required": [
+                                        "status"
+                                    ],
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "enum": [
+                                                "break_glass"
+                                            ]
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Unknown, used or expired token."
+                    }
+                }
+            }
+        },
         "/health": {
             "get": {
                 "tags": [

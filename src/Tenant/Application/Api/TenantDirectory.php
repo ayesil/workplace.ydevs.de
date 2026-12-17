@@ -1,0 +1,78 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Tenant\Application\Api;
+
+use App\Shared\Application\Permission\RoleTemplate;
+use App\Shared\Application\Tenancy\TenantContext;
+use App\Shared\Domain\Id\UserId;
+use App\Shared\Domain\Tenancy\TenantId;
+use App\Tenant\Domain\MembershipRepository;
+use App\Tenant\Domain\Role\Role;
+use App\Tenant\Domain\Role\RoleRepository;
+use App\Tenant\Domain\Tenant;
+use App\Tenant\Domain\TenantRepository;
+use App\Tenant\Domain\TenantSlug;
+use InvalidArgumentException;
+use Symfony\Component\Uid\Uuid;
+
+/** What other modules may ask the Tenant module about tenants. */
+final readonly class TenantDirectory
+{
+    public function __construct(
+        private TenantRepository $tenants,
+        private MembershipRepository $memberships,
+        private RoleRepository $roles,
+        private TenantContext $tenantContext,
+    ) {
+    }
+
+    /** An active tenant by ID or slug, or null. */
+    public function activeTenantId(string $idOrSlug): ?TenantId
+    {
+        $idOrSlug = trim($idOrSlug);
+        try {
+            $tenant = Uuid::isValid($idOrSlug) ? $this->tenants->find(TenantId::fromString($idOrSlug)) : $this->tenants->findBySlug(TenantSlug::fromString($idOrSlug));
+        } catch (InvalidArgumentException) {
+            return null;
+        }
+
+        return $tenant instanceof Tenant && $tenant->isActive() ? $tenant->id() : null;
+    }
+
+    public function name(TenantId $tenant): ?string
+    {
+        return $this->tenants->find($tenant)?->name();
+    }
+
+    /**
+     * Accounts with an active membership and the owner role.
+     *
+     * @return list<UserId>
+     */
+    public function ownerAccounts(TenantId $tenant): array
+    {
+        return $this->tenantContext->runAsTenant($tenant, function (): array {
+            $owner = $this->roles->findByTemplate(RoleTemplate::Owner->value);
+            if (!$owner instanceof Role) {
+                return [];
+            }
+
+            $accounts = [];
+            foreach ($this->memberships->all() as $membership) {
+                if (!$membership->isActive()) {
+                    continue;
+                }
+
+                foreach ($this->roles->assignmentsOf($membership->id()) as $assignment) {
+                    if ($assignment->roleId()->equals($owner->id())) {
+                        $accounts[] = $membership->userId();
+                    }
+                }
+            }
+
+            return $accounts;
+        });
+    }
+}
