@@ -12,14 +12,53 @@ doctrine:
         validate_xml_mapping: true
         naming_strategy: doctrine.orm.naming_strategy.underscore
         enable_native_lazy_objects: true
+        # Opt in now; required by Doctrine ORM 4 (https://github.com/doctrine/orm/pull/12780).
+        use_schema_editor_api: true
         auto_mapping: false
-        # Each module registers its own mapping when it gets its first entity (Step 01+).
-        mappings: {}
+        # Each module registers its own mapping directory.
+        mappings:
+            SharedOutbox:
+                type: attribute
+                is_bundle: false
+                dir: '%kernel.project_dir%/src/Shared/Infrastructure/Outbox'
+                prefix: 'App\Shared\Infrastructure\Outbox'
+            Identity:
+                type: attribute
+                is_bundle: false
+                dir: '%kernel.project_dir%/src/Identity/Domain'
+                prefix: 'App\Identity\Domain'
+            Tenant:
+                type: attribute
+                is_bundle: false
+                dir: '%kernel.project_dir%/src/Tenant/Domain'
+                prefix: 'App\Tenant\Domain'
+            Audit:
+                type: attribute
+                is_bundle: false
+                dir: '%kernel.project_dir%/src/Audit/Domain'
+                prefix: 'App\Audit\Domain'
+            Platform:
+                type: attribute
+                is_bundle: false
+                dir: '%kernel.project_dir%/src/Platform/Domain'
+                prefix: 'App\Platform\Domain'
+        # Tenant isolation (ADR-0005): enabled for every request, command and message.
+        filters:
+            tenant:
+                class: App\Shared\Infrastructure\Doctrine\TenantFilter
+                enabled: true
 
 when@test:
     doctrine:
         dbal:
             dbname_suffix: '_test%env(default::TEST_TOKEN)%'
+        orm:
+            mappings:
+                TenancyFixtures:
+                    type: attribute
+                    is_bundle: false
+                    dir: '%kernel.project_dir%/tests/Fixtures/Tenancy'
+                    prefix: 'App\Tests\Fixtures\Tenancy'
 
 when@prod:
     doctrine:

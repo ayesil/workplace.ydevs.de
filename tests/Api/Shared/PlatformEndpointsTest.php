@@ -6,11 +6,14 @@ namespace App\Tests\Api\Shared;
 
 use App\Shared\Infrastructure\Health\HeartbeatStore;
 use App\Shared\Infrastructure\Http\SecurityHeadersSubscriber;
+use App\Shared\Infrastructure\Outbox\OutboxMessage;
 use DateTimeImmutable;
+use Doctrine\DBAL\Connection;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+use Symfony\Component\Uid\Uuid;
 
 #[Group('regression')]
 #[Group('step-00')]
@@ -44,13 +47,35 @@ final class PlatformEndpointsTest extends WebTestCase
     public function testReadinessReportsChecksWithToken(): void
     {
         self::getContainer()->get(HeartbeatStore::class)->record(new DateTimeImmutable(), new DateTimeImmutable());
+        // Other tests leave rows at the attempt limit on purpose.
+        self::getContainer()->get(Connection::class)->executeStatement('DELETE FROM outbox_message WHERE attempts >= ?', [OutboxMessage::MAX_ATTEMPTS]);
 
         $this->client->request('GET', '/health/ready', server: ['HTTP_X_HEALTH_TOKEN' => 'test-ready-token']);
 
         self::assertResponseIsSuccessful();
         $body = $this->json();
         self::assertSame('ok', $body['status']);
-        self::assertSame(['database' => true, 'storage' => true, 'heartbeat' => true], $body['checks']);
+        self::assertSame(['database' => true, 'storage' => true, 'heartbeat' => true, 'outbox' => true], $body['checks']);
+        self::assertIsInt($body['outboxPending']);
+    }
+
+    public function testReadinessIsDegradedWhenAnOutboxRowIsStuck(): void
+    {
+        self::getContainer()->get(HeartbeatStore::class)->record(new DateTimeImmutable(), new DateTimeImmutable());
+        self::getContainer()->get(Connection::class)->insert('outbox_message', [
+            'id' => Uuid::v7()->toBinary(),
+            'type' => 'stuck',
+            'payload' => '{}',
+            'created_at' => '2026-01-01 00:00:00',
+            'attempts' => OutboxMessage::MAX_ATTEMPTS,
+        ]);
+
+        $this->client->request('GET', '/health/ready', server: ['HTTP_X_HEALTH_TOKEN' => 'test-ready-token']);
+
+        self::assertResponseStatusCodeSame(503);
+        $checks = $this->json()['checks'];
+        self::assertIsArray($checks);
+        self::assertFalse($checks['outbox']);
     }
 
     public function testReadinessIsDegradedWhenHeartbeatIsStale(): void

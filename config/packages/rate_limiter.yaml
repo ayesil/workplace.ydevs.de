@@ -1,0 +1,43 @@
+# yaml-language-server: $schema=../schema.json
+# Login limits (platform-kernel spec, security defaults). The storage is the
+# filesystem cache on shared hosting; Redis from Step 13.
+rate_limiter:
+    limiters:
+        login_ip:
+            policy: sliding_window
+            limit: 20
+            interval: '1 minute'
+        login_identifier:
+            policy: sliding_window
+            limit: 5
+            interval: '1 minute'
+        login_identifier_hourly:
+            policy: sliding_window
+            limit: 20
+            interval: '1 hour'
+        password_reset_identifier:
+            policy: sliding_window
+            limit: 3
+            interval: '1 hour'
+        password_reset_ip:
+            policy: sliding_window
+            limit: 20
+            interval: '1 hour'
+        reauthenticate:
+            policy: sliding_window
+            limit: 5
+            interval: '5 minutes'
+
+# DDEV only: the E2E suite signs in and requests reset links many times from
+# one address. The per-account limits stay as in production.
+when@dev:
+    rate_limiter:
+        limiters:
+            login_ip:
+                policy: sliding_window
+                limit: 1000
+                interval: '1 minute'
+            password_reset_ip:
+                policy: sliding_window
+                limit: 1000
+                interval: '1 hour'

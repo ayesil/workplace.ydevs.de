@@ -1,10 +1,17 @@
+rules:
+    - Workplace\PHPStan\Rules\EntityTenancyRule
+
 parameters:
     level: max
     paths:
         - src
         - tests
         - migrations
+        - tools
     tmpDir: var/cache/phpstan
+    excludePaths:
+        analyseAndScan:
+            - tests/Unit/Tools/PHPStan/data
     checkUninitializedProperties: true
     checkImplicitMixed: true
     checkBenevolentUnionTypes: true

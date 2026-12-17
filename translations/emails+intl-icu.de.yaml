@@ -1,0 +1,15 @@
+password_reset:
+    subject: 'Passwort zurücksetzen'
+    greeting: 'Guten Tag {name},'
+    intro: 'Sie haben ein neues Passwort für Workplace angefordert. Über den folgenden Link legen Sie es fest.'
+    button: 'Neues Passwort festlegen'
+    expiry: 'Der Link gilt {minutes} Minuten und nur einmal.'
+    ignore: 'Wenn Sie kein neues Passwort angefordert haben, ignorieren Sie diese E-Mail. Ihr Passwort bleibt unverändert.'
+break_glass:
+    subject: 'Support-Zugriff auf {tenant} gestartet'
+    greeting: 'Guten Tag {name},'
+    intro: 'der Workplace-Betrieb hat für {minutes} Minuten lesenden Zugriff auf {tenant} gestartet.'
+    reason: 'Grund'
+    ticket: 'Ticket'
+    until: 'Endet spätestens'
+    read_only: 'Der Zugriff kann nichts ändern. Jeder Zugriff steht im Audit-Protokoll Ihres Unternehmens.'

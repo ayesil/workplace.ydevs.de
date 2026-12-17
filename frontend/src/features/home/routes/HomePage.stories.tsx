@@ -3,8 +3,9 @@ import { expect, within } from 'storybook/test';
 import { HomePage } from './HomePage';
 
 const meta = {
-  title: 'App/HomePage (Step 00 placeholder)',
+  title: 'App/HomePage',
   component: HomePage,
+  args: { name: 'Anna Schmidt', tenant: 'Muster GmbH' },
 } satisfies Meta<typeof HomePage>;
 
 export default meta;
@@ -15,7 +16,7 @@ export const German: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(
-      await canvas.findByRole('heading', { level: 1, name: 'Bald verfügbar' }),
+      await canvas.findByRole('heading', { level: 1, name: 'Willkommen, Anna Schmidt' }),
     ).toBeInTheDocument();
   },
 };
@@ -25,7 +26,7 @@ export const English: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(
-      await canvas.findByRole('heading', { level: 1, name: 'Coming soon' }),
+      await canvas.findByRole('heading', { level: 1, name: 'Welcome, Anna Schmidt' }),
     ).toBeInTheDocument();
   },
 };

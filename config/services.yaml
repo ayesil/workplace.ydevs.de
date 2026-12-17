@@ -13,6 +13,39 @@ services:
             - '../src/Kernel.php'
             - '../src/*/Domain/**/*Exception.php'
 
+    # A separate PDO connection: the handler opens its own transactions, which
+    # must not mix with Doctrine's unit of work. No row lock (lock_mode 0), so
+    # parallel SPA requests are not serialised; the session holds only the
+    # security token, and the server-side state is in identity_user_session.
+    Symfony\Component\HttpFoundation\Session\Storage\Handler\PdoSessionHandler:
+        arguments:
+            - '%env(DATABASE_URL)%'
+            - { db_table: http_session, lock_mode: 0 }
+
+    # The session handler is wrapped by HashedSessionIdHandler, so the schema
+    # listener must see the PDO handler itself; otherwise migrations:diff
+    # treats http_session as unknown and drops it.
+    doctrine.orm.listeners.pdo_session_handler_schema_listener:
+        class: Symfony\Bridge\Doctrine\SchemaListener\PdoSessionHandlerSchemaListener
+        arguments: ['@Symfony\Component\HttpFoundation\Session\Storage\Handler\PdoSessionHandler']
+        tags: [{ name: doctrine.event_listener, event: postGenerateSchema }]
+
 when@test:
     parameters:
         app.spa_index: '%kernel.project_dir%/tests/Fixtures/spa/index.html'
+
+    services:
+        _defaults:
+            autowire: true
+            autoconfigure: true
+
+        App\Tests\Fixtures\Identity\InMemoryPersonnelNumberResolver: ~
+        App\Tests\Fixtures\Http\HibpMockResponses: ~
+        App\Tests\Fixtures\Module\:
+            resource: '../tests/Fixtures/Module/'
+        App\Tests\Fixtures\Audit\:
+            resource: '../tests/Fixtures/Audit/'
+        App\Tests\Fixtures\OpenApi\:
+            resource: '../tests/Fixtures/OpenApi/'
+        App\Tests\Fixtures\Messenger\:
+            resource: '../tests/Fixtures/Messenger/'

@@ -2,11 +2,20 @@
 # Phase 1 (All-Inkl): Doctrine transport, consumed by `app:cron:tick` (ADR-0002).
 messenger:
     failure_transport: failed
+    default_bus: messenger.bus.default
 
     buses:
         messenger.bus.default:
             default_middleware:
                 allow_no_handlers: false
+            middleware:
+                - App\Shared\Infrastructure\Messenger\TenantMiddleware
+        # Domain events from the outbox (S01-B07). An event may have no handler yet.
+        event.bus:
+            default_middleware:
+                allow_no_handlers: true
+            middleware:
+                - App\Shared\Infrastructure\Messenger\TenantMiddleware
 
     transports:
         async:
@@ -24,6 +33,7 @@ messenger:
     routing:
         Symfony\Component\Mailer\Messenger\SendEmailMessage: async
         App\Shared\Application\Message\AsyncMessage: async
+        App\Shared\Domain\Event\DomainEvent: async
 
 when@test:
     messenger:

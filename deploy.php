@@ -22,6 +22,7 @@ namespace Deployer;
 
 require 'recipe/symfony.php';
 require_once __DIR__.'/tools/deploy/SshIdentityConfigurator.php';
+require_once __DIR__.'/tools/deploy/DatabaseErrorMasker.php';
 
 $localEnv = __DIR__.'/.env.deploy.local';
 if (is_file($localEnv)) {
@@ -104,10 +105,32 @@ task('deploy:opcache', static function (): void {
     run('touch {{current_path}}/public/index.php');
 });
 
+/**
+ * Runs a console command whose failure output may contain database
+ * credentials and prints only a generic message instead (S01-O06).
+ */
+$runMasked = static function (string $step, string $command): void {
+    try {
+        run($command);
+    } catch (Exception\RunException $exception) {
+        throw error(\Workplace\Deploy\DatabaseErrorMasker::message($step, $exception->getExitCode(), $exception->getOutput().$exception->getErrorOutput()));
+    }
+};
+
+desc('Run database migrations without showing connection details');
+task('database:migrate', static function () use ($runMasked): void {
+    $runMasked('database:migrate', 'cd {{release_or_current_path}} && {{bin/console}} doctrine:migrations:migrate --allow-no-migration {{console_options}}');
+});
+
+desc('Sync registered permissions and template roles (S01-B24)');
+task('deploy:permissions', static function () use ($runMasked): void {
+    $runMasked('deploy:permissions', 'cd {{release_path}} && {{bin/console}} app:permissions:sync --env=prod --no-interaction');
+});
+
 desc('Smoke test the published release');
-task('deploy:smoke', static function (): void {
+task('deploy:smoke', static function () use ($runMasked): void {
     run('cd {{current_path}} && {{bin/console}} about --env=prod > /dev/null');
-    run('cd {{current_path}} && {{bin/console}} doctrine:migrations:up-to-date --env=prod');
+    $runMasked('deploy:smoke', 'cd {{current_path}} && {{bin/console}} doctrine:migrations:up-to-date --env=prod');
 });
 
 desc('Deploys Workplace');
@@ -118,6 +141,7 @@ task('deploy', [
     'deploy:assets',
     'deploy:cache:clear',
     'database:migrate',
+    'deploy:permissions',
     'deploy:publish',
     'deploy:opcache',
     'deploy:smoke',

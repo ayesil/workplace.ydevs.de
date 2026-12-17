@@ -47,7 +47,7 @@ src/
 ## 4. Identity, tenancy and permissions
 
 - IDs are **UUIDv7** (`symfony/uid`) stored as `BINARY(16)`. Do not use auto-increment IDs in public APIs.
-- Every tenant-owned entity implements `TenantOwned` and has a non-null `tenant_id` foreign key with an index that starts with `tenant_id`.
+- Every tenant-owned entity implements `TenantOwned` and has a non-null `tenant_id` foreign key with an index that starts with `tenant_id`. Step by step: [guide: add a tenant-owned resource](../06-guides/tenant-owned-resource.md).
 - Isolation is defence in depth:
   1. `TenantContext` is resolved from the authenticated membership, never from the request body.
   2. A Doctrine SQL filter adds `tenant_id = :current` automatically.

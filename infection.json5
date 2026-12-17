@@ -1,10 +1,19 @@
 {
   "$schema": "vendor/infection/infection/resources/schema.json",
-  "source": { "directories": ["src"] },
+  // Domain code and the tenancy core are mutation-tested (docs/01-rules/06-testing-rules.md, S01-T07).
+  "source": {
+    "directories": [
+      "src/Shared/Domain",
+      "src/Shared/Application/Tenancy",
+      "src/Identity/Domain",
+      "src/Tenant/Domain",
+      "src/Audit/Domain",
+      "src/Platform/Domain"
+    ]
+  },
   "phpUnit": { "configDir": "." },
   "testFrameworkOptions": "--testsuite=unit",
   "logs": { "text": "var/infection.log", "summary": "var/infection-summary.log" },
   "mutators": { "@default": true },
-  // Domain thresholds are enforced from Step 01 (docs/01-rules/06-testing-rules.md).
-  "minCoveredMsi": 0
+  "minCoveredMsi": 80
 }

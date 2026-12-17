@@ -4,6 +4,11 @@ declare(strict_types=1);
 
 namespace App\Shared\UI\Http\ProblemDetails;
 
+use App\Shared\Application\Problem\ProblemAware;
+use App\Shared\Application\Problem\RetryAfter;
+use App\Shared\Domain\Exception\InvalidIdentifier;
+use App\Shared\Domain\Exception\ResourceNotFound;
+use App\Shared\Infrastructure\Http\CsrfTokenInvalid;
 use App\Shared\Infrastructure\Http\RequestId;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
@@ -59,8 +64,21 @@ final readonly class ProblemDetailsListener
         }
 
         $throwable = $event->getThrowable();
-        $status = $throwable instanceof HttpExceptionInterface ? $throwable->getStatusCode() : 500;
+        $status = match (true) {
+            $throwable instanceof HttpExceptionInterface => $throwable->getStatusCode(),
+            $throwable instanceof ProblemAware => $throwable->problemStatus(),
+            // Unknown, malformed and other tenants' IDs all look the same (ADR-0005).
+            $throwable instanceof ResourceNotFound, $throwable instanceof InvalidIdentifier => 404,
+            default => 500,
+        };
         [$slug, $title] = self::SLUGS[$status] ?? ($status >= 500 ? ['internal-error', 'Internal error'] : ['error', 'Error']);
+        if ($throwable instanceof CsrfTokenInvalid) {
+            [$slug, $title] = ['csrf-token-invalid', 'CSRF token missing or invalid'];
+        }
+
+        if ($throwable instanceof ProblemAware) {
+            [$slug, $title] = [$throwable->problemSlug(), $throwable->problemTitle()];
+        }
 
         $violations = [];
         $previous = $throwable->getPrevious();
@@ -94,6 +112,10 @@ final readonly class ProblemDetailsListener
         $headers = ['Content-Type' => ProblemDetails::CONTENT_TYPE];
         if ($throwable instanceof HttpExceptionInterface) {
             $headers += array_intersect_key($throwable->getHeaders(), ['Allow' => true, 'Retry-After' => true]);
+        }
+
+        if ($throwable instanceof RetryAfter) {
+            $headers['Retry-After'] = (string) $throwable->retryAfterSeconds();
         }
 
         $event->setResponse(new JsonResponse($problem->toArray(), $status, $headers));

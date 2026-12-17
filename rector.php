@@ -6,6 +6,7 @@ use Rector\Config\RectorConfig;
 
 return RectorConfig::configure()
     ->withPaths([__DIR__.'/src', __DIR__.'/tests', __DIR__.'/migrations'])
+    ->withSkip([__DIR__.'/tests/Unit/Tools/PHPStan/data'])
     ->withCache(__DIR__.'/var/cache/rector')
     ->withPhpSets()
     ->withComposerBased(doctrine: true, phpunit: true, symfony: true)

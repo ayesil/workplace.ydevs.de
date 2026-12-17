@@ -1,0 +1,133 @@
+{
+  "login": {
+    "title": "Sign in",
+    "tenantTitle": "Sign in to {{tenant}}",
+    "identifier": "E-mail address or personnel number",
+    "password": "Password",
+    "submit": "Sign in",
+    "submitting": "Signing in …",
+    "forgot": "Forgot your password?",
+    "required": "Please fill in this field."
+  },
+  "mfa": {
+    "title": "Confirm sign-in",
+    "intro": "Enter the 6-digit code from your authenticator app.",
+    "recoveryIntro": "Enter one of your recovery codes. Each code works once.",
+    "code": "Code",
+    "recoveryCode": "Recovery code",
+    "useRecovery": "Use a recovery code",
+    "useApp": "Use a code from the app",
+    "submit": "Confirm"
+  },
+  "forgot": {
+    "title": "Forgot password",
+    "intro": "We send you a link to set a new password.",
+    "email": "E-mail address",
+    "submit": "Send link",
+    "sent": "If an account exists for this address, an e-mail is on its way. The link works for 30 minutes.",
+    "back": "Back to sign-in"
+  },
+  "reset": {
+    "title": "Set a new password",
+    "password": "New password",
+    "hint": "At least 12 characters. A long sentence is easy to remember and safe.",
+    "confirm": "Repeat the password",
+    "mismatch": "The passwords do not match.",
+    "submit": "Save password",
+    "done": "Your password is changed. All sessions were ended.",
+    "requestNew": "Request a new link"
+  },
+  "security": {
+    "title": "Security",
+    "loading": "Loading …",
+    "loadError": "The data could not be loaded.",
+    "retry": "Try again",
+    "cancel": "Cancel",
+    "sessions": {
+      "title": "Signed-in devices",
+      "current": "This device",
+      "lastSeen": "Last active: {{time}}",
+      "network": "Network: {{network}}",
+      "revoke": "Sign out",
+      "revokeConfirm": "Sign out {{device}}?",
+      "revokeOthers": "Sign out all other devices",
+      "revokeOthersConfirm": "Sign out all other devices?",
+      "revokedOthers": "Sessions ended: {{count}}",
+      "revoked": "The device is signed out.",
+      "empty": "You are signed in on this device only."
+    },
+    "password": {
+      "title": "Change password",
+      "new": "New password",
+      "confirm": "Repeat the new password",
+      "submit": "Change password",
+      "done": "Your password is changed. Other sessions were ended."
+    },
+    "mfa": {
+      "title": "Two-factor sign-in",
+      "on": "On: every sign-in asks for a code from your authenticator app.",
+      "off": "Off. A second factor protects your account much better.",
+      "codesLeft": "Recovery codes left: {{count}}",
+      "enable": "Set up two-factor sign-in",
+      "disable": "Turn off two-factor sign-in",
+      "disabled": "Two-factor sign-in is off.",
+      "regenerate": "Create new recovery codes",
+      "scan": "Scan the QR code with your authenticator app or type the key.",
+      "qrAlt": "QR code for the authenticator app",
+      "manualKey": "Key",
+      "code": "Code from the app",
+      "confirm": "Finish set-up",
+      "required": "Your company requires two-factor sign-in for administrators. Please set it up now."
+    },
+    "recovery": {
+      "title": "Recovery codes",
+      "intro": "Each code works once if you cannot use your app. Keep the codes safe: they are shown only now.",
+      "copy": "Copy codes",
+      "copied": "The codes are in the clipboard.",
+      "download": "Download as text file",
+      "done": "I have saved the codes"
+    },
+    "reauth": {
+      "title": "Confirm your password",
+      "intro": "Confirm this change with your password.",
+      "password": "Password",
+      "submit": "Confirm"
+    }
+  },
+  "shell": {
+    "nav": "Main navigation",
+    "home": "Home",
+    "security": "Security",
+    "logout": "Sign out",
+    "tenant": "Company",
+    "switch": "Switch company",
+    "breakGlass": "Support access (read only)"
+  },
+  "expired": {
+    "title": "Session expired",
+    "intro": "Your session has expired. Please sign in again. Your input on this page stays.",
+    "toLogin": "Go to the sign-in page"
+  },
+  "problem": {
+    "invalid-credentials": "The sign-in details are not correct.",
+    "too-many-requests": "Too many attempts. Please wait {{seconds}} seconds.",
+    "mfa-invalid-code": "The code is not valid.",
+    "mfa-attempts-exceeded": "Too many wrong codes. Please sign in again.",
+    "mfa-already-enabled": "Two-factor sign-in is already on.",
+    "reauthentication-required": "Please confirm your password first.",
+    "forbidden": "You do not have permission for this.",
+    "not-found": "Not found.",
+    "validation-failed": "Please check your input.",
+    "error": "Something went wrong. Please try again."
+  },
+  "validation": {
+    "password": {
+      "too_short": "The password needs at least 12 characters.",
+      "too_long": "The password may have at most 128 characters.",
+      "breached": "This password is known from data leaks. Please choose another one."
+    },
+    "reset_token": {
+      "invalid": "The link is not valid or has expired."
+    }
+  }
+}

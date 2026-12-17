@@ -70,6 +70,8 @@
 - [ ] S17-B14 CSAT: one response per resolved ticket per contact, token-protected email link and in-portal form; aggregated per queue/team; events `CsatSubmitted`.
 - [ ] S17-B15 Domain events via outbox: `CustomerContactInvited`, `PortalTicketCreated`, `InboundEmailReceived`, `InboundEmailRejected`, `CustomerReplied`, `CsatSubmitted`.
 - [ ] S17-B16 Rate limiting (Redis): portal login, magic-link requests, ticket creation, replies, uploads and inbound mail per sender/IP/tenant, with Problem Details 429 and `Retry-After`.
+- [ ] S17-B17 Request participants: a contact can add colleagues of the **same** customer organisation to a ticket (like "Request participants" in Jira Service Management); participants see and answer the public thread and get notifications; agents can add participants too; contacts of other organisations can never be added.
+- [ ] S17-B18 Portal and customer emails show only the requester-facing status from S16-B19 and never show internal statuses, queue names, assignee names (configurable: first name or team name), restricted or internal notes.
 
 ### F — Frontend & design
 
@@ -82,6 +84,7 @@
 - [ ] S17-F07 Five states on every portal and admin view: skeleton, helpful empty, recoverable error, success, permission-limited (e.g. contact seeing only own tickets).
 - [ ] S17-F08 Accessibility WCAG 2.2 AA for portal (axe + screen-reader pass), mobile at 360 px, reduced motion respected.
 - [ ] S17-F09 de and en translations complete (namespaces `portal`, `customerportal`), plus tenant-editable email templates in both languages.
+- [ ] S17-F10 Portal ticket detail shows a clear progress line (Eingegangen → In Bearbeitung → Wartet auf Sie → Gelöst), the participants list with "Kollegen hinzufügen", and a highlighted call to action when the status is "Wartet auf Sie".
 
 ### A — AI
 
@@ -139,6 +142,7 @@
 - [ ] S17-R08 Rate limits on login, magic links, ticket creation and uploads return 429.
 - [ ] S17-R09 Only customer-visible, published KB articles are served to the portal.
 - [ ] S17-R10 Disabling `customer_portal` returns 404 on all portal routes and pauses inbound processing.
+- [ ] S17-R11 Participants can be added only from the same customer organisation, and the portal shows only requester-facing statuses.
 
 ## Demo script
 

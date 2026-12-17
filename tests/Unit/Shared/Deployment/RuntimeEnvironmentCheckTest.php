@@ -19,6 +19,7 @@ final class RuntimeEnvironmentCheckTest extends TestCase
             'HEALTH_READY_TOKEN='.$secret,
             'CRON_HTTP_USER=staging-cron',
             'CRON_HTTP_PASSWORD='.$secret,
+            'MFA_ENCRYPTION_KEY='.base64_encode(str_repeat('k', 32)),
             'APP_DEBUG=0',
         ]));
 
@@ -47,6 +48,27 @@ final class RuntimeEnvironmentCheckTest extends TestCase
         self::assertStringNotContainsString($secret, $result['stdout'].$result['stderr']);
     }
 
+    public function testMfaKeyMustBeThirtyTwoBytes(): void
+    {
+        $base = [
+            'APP_ENV=prod',
+            'APP_SECRET=s',
+            'DEFAULT_URI=https://staging.example.test',
+            'DATABASE_URL=mysql://u:p@localhost/db',
+            'HEALTH_READY_TOKEN=t',
+            'CRON_HTTP_USER=c',
+            'CRON_HTTP_PASSWORD=p',
+        ];
+
+        foreach (['', 'MFA_ENCRYPTION_KEY=', 'MFA_ENCRYPTION_KEY='.base64_encode('too short')] as $line) {
+            $result = $this->runChecker(implode("\n", [...$base, $line]));
+            self::assertSame(1, $result['exitCode']);
+            self::assertStringContainsString('MFA_ENCRYPTION_KEY', $result['stderr']);
+        }
+
+        self::assertSame(0, $this->runChecker(implode("\n", [...$base, 'MFA_ENCRYPTION_KEY='.base64_encode(random_bytes(32))]))['exitCode']);
+    }
+
     public function testSentryDsnRequiresAStageEnvironment(): void
     {
         $base = [
@@ -57,6 +79,7 @@ final class RuntimeEnvironmentCheckTest extends TestCase
             'HEALTH_READY_TOKEN=t',
             'CRON_HTTP_USER=c',
             'CRON_HTTP_PASSWORD=p',
+            'MFA_ENCRYPTION_KEY='.base64_encode(str_repeat('k', 32)),
             'SENTRY_DSN=https://key@sentry.example.test/1',
         ];
 

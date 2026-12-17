@@ -65,5 +65,10 @@
 | Entitlement | Modulfreischaltung | Module access | Modül yetkisi | Which modules a tenant has |
 | Permission | Berechtigung | Permission | Yetki | `module.resource.action` |
 | Role | Rolle | Role | Rol | Bundle of permissions |
+| Role template | Rollenvorlage | Role template | Rol şablonu | Predefined permission bundle every tenant gets at creation (`owner`, `admin`, `employee`, `auditor`) |
+| Active membership | Aktives Unternehmen | Active company | Aktif üyelik | The membership a session currently works in; the tenant switcher changes it |
+| Break-glass | Support-Zugriff | Support access | Acil erişim | Time-limited, read-only operator access to one tenant, started with MFA, announced to the owners and audited |
+| Outbox | — | — | Giden kutusu (olay tablosu) | Table that stores domain events in the same transaction as the change; `app:cron:tick` relays them to the queue |
+| Hash chain | — | — | Hash zinciri | Audit entries linked by hashes per tenant, so a change is detectable (`app:audit:verify`) |
 | Step gate | — | — | Adım kapısı (geçiş kontrolü) | Checkpoint before the next step |
 | Master check | — | — | Ana kontrol | Cumulative regression check of all steps |

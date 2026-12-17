@@ -1,0 +1,133 @@
+{
+  "login": {
+    "title": "Anmelden",
+    "tenantTitle": "Anmelden bei {{tenant}}",
+    "identifier": "E-Mail-Adresse oder Personalnummer",
+    "password": "Passwort",
+    "submit": "Anmelden",
+    "submitting": "Anmeldung läuft …",
+    "forgot": "Passwort vergessen?",
+    "required": "Bitte füllen Sie dieses Feld aus."
+  },
+  "mfa": {
+    "title": "Anmeldung bestätigen",
+    "intro": "Geben Sie den 6-stelligen Code aus Ihrer Authenticator-App ein.",
+    "recoveryIntro": "Geben Sie einen Ihrer Wiederherstellungscodes ein. Jeder Code funktioniert einmal.",
+    "code": "Code",
+    "recoveryCode": "Wiederherstellungscode",
+    "useRecovery": "Wiederherstellungscode verwenden",
+    "useApp": "Code aus der App verwenden",
+    "submit": "Bestätigen"
+  },
+  "forgot": {
+    "title": "Passwort vergessen",
+    "intro": "Wir senden Ihnen einen Link, mit dem Sie ein neues Passwort festlegen.",
+    "email": "E-Mail-Adresse",
+    "submit": "Link senden",
+    "sent": "Wenn zu dieser Adresse ein Konto existiert, ist eine E-Mail unterwegs. Der Link gilt 30 Minuten.",
+    "back": "Zur Anmeldung"
+  },
+  "reset": {
+    "title": "Neues Passwort festlegen",
+    "password": "Neues Passwort",
+    "hint": "Mindestens 12 Zeichen. Ein langer Satz ist leicht zu merken und sicher.",
+    "confirm": "Passwort wiederholen",
+    "mismatch": "Die Passwörter stimmen nicht überein.",
+    "submit": "Passwort speichern",
+    "done": "Ihr Passwort ist geändert. Alle Sitzungen wurden beendet.",
+    "requestNew": "Neuen Link anfordern"
+  },
+  "security": {
+    "title": "Sicherheit",
+    "loading": "Lädt …",
+    "loadError": "Die Daten konnten nicht geladen werden.",
+    "retry": "Erneut versuchen",
+    "cancel": "Abbrechen",
+    "sessions": {
+      "title": "Angemeldete Geräte",
+      "current": "Dieses Gerät",
+      "lastSeen": "Zuletzt aktiv: {{time}}",
+      "network": "Netzwerk: {{network}}",
+      "revoke": "Abmelden",
+      "revokeConfirm": "{{device}} wirklich abmelden?",
+      "revokeOthers": "Alle anderen Geräte abmelden",
+      "revokeOthersConfirm": "Alle anderen Geräte wirklich abmelden?",
+      "revokedOthers": "Beendete Sitzungen: {{count}}",
+      "revoked": "Das Gerät ist abgemeldet.",
+      "empty": "Sie sind nur auf diesem Gerät angemeldet."
+    },
+    "password": {
+      "title": "Passwort ändern",
+      "new": "Neues Passwort",
+      "confirm": "Neues Passwort wiederholen",
+      "submit": "Passwort ändern",
+      "done": "Ihr Passwort ist geändert. Andere Sitzungen wurden beendet."
+    },
+    "mfa": {
+      "title": "Zwei-Faktor-Anmeldung",
+      "on": "Aktiv: Bei jeder Anmeldung wird ein Code aus Ihrer Authenticator-App abgefragt.",
+      "off": "Nicht aktiv. Mit einem zweiten Faktor ist Ihr Konto deutlich besser geschützt.",
+      "codesLeft": "Verbleibende Wiederherstellungscodes: {{count}}",
+      "enable": "Zwei-Faktor-Anmeldung einrichten",
+      "disable": "Zwei-Faktor-Anmeldung deaktivieren",
+      "disabled": "Die Zwei-Faktor-Anmeldung ist deaktiviert.",
+      "regenerate": "Neue Wiederherstellungscodes erzeugen",
+      "scan": "Scannen Sie den QR-Code mit Ihrer Authenticator-App oder geben Sie den Schlüssel von Hand ein.",
+      "qrAlt": "QR-Code für die Authenticator-App",
+      "manualKey": "Schlüssel",
+      "code": "Code aus der App",
+      "confirm": "Einrichtung abschließen",
+      "required": "Ihr Unternehmen verlangt für Administratorinnen und Administratoren eine Zwei-Faktor-Anmeldung. Bitte richten Sie sie jetzt ein."
+    },
+    "recovery": {
+      "title": "Wiederherstellungscodes",
+      "intro": "Jeder Code funktioniert einmal, falls Sie keinen Zugriff auf Ihre App haben. Bewahren Sie die Codes sicher auf: Sie werden nur jetzt angezeigt.",
+      "copy": "Codes kopieren",
+      "copied": "Die Codes sind in der Zwischenablage.",
+      "download": "Als Textdatei herunterladen",
+      "done": "Ich habe die Codes gespeichert"
+    },
+    "reauth": {
+      "title": "Passwort bestätigen",
+      "intro": "Bestätigen Sie diese Änderung mit Ihrem Passwort.",
+      "password": "Passwort",
+      "submit": "Bestätigen"
+    }
+  },
+  "shell": {
+    "nav": "Hauptnavigation",
+    "home": "Start",
+    "security": "Sicherheit",
+    "logout": "Abmelden",
+    "tenant": "Unternehmen",
+    "switch": "Unternehmen wechseln",
+    "breakGlass": "Support-Zugriff (nur lesen)"
+  },
+  "expired": {
+    "title": "Sitzung abgelaufen",
+    "intro": "Ihre Sitzung ist abgelaufen. Melden Sie sich erneut an. Ihre Eingaben auf dieser Seite bleiben erhalten.",
+    "toLogin": "Zur Anmeldeseite"
+  },
+  "problem": {
+    "invalid-credentials": "Die Anmeldedaten sind nicht korrekt.",
+    "too-many-requests": "Zu viele Versuche. Bitte warten Sie {{seconds}} Sekunden.",
+    "mfa-invalid-code": "Der Code ist nicht gültig.",
+    "mfa-attempts-exceeded": "Zu viele falsche Codes. Bitte melden Sie sich erneut an.",
+    "mfa-already-enabled": "Die Zwei-Faktor-Anmeldung ist bereits aktiv.",
+    "reauthentication-required": "Bitte bestätigen Sie zuerst Ihr Passwort.",
+    "forbidden": "Dafür fehlt Ihnen die Berechtigung.",
+    "not-found": "Nicht gefunden.",
+    "validation-failed": "Bitte prüfen Sie Ihre Eingaben.",
+    "error": "Etwas ist schiefgelaufen. Bitte versuchen Sie es erneut."
+  },
+  "validation": {
+    "password": {
+      "too_short": "Das Passwort braucht mindestens 12 Zeichen.",
+      "too_long": "Das Passwort darf höchstens 128 Zeichen haben.",
+      "breached": "Dieses Passwort ist aus Datenlecks bekannt. Bitte wählen Sie ein anderes."
+    },
+    "reset_token": {
+      "invalid": "Der Link ist ungültig oder abgelaufen."
+    }
+  }
+}

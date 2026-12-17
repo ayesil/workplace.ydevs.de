@@ -1,0 +1,57 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Shared\Application\Audit;
+
+/**
+ * Every audited action with the metadata keys it may carry (S01-B32). Keys
+ * outside the list are rejected, so passwords, tokens, codes, e-mail
+ * addresses or full IP addresses cannot end up in the audit log (S01-S10).
+ */
+enum AuditAction: string
+{
+    case TenantCreated = 'tenant.created';
+    case LoginSucceeded = 'login.succeeded';
+    case LoginFailed = 'login.failed';
+    case Logout = 'logout';
+    case SessionRevoked = 'session.revoked';
+    case TenantSwitched = 'tenant.switched';
+    case MfaEnabled = 'mfa.enabled';
+    case MfaDisabled = 'mfa.disabled';
+    case RecoveryCodesRegenerated = 'mfa.recovery_codes_regenerated';
+    case PasswordReset = 'password.reset';
+    case PasswordChanged = 'password.changed';
+    case RoleCreated = 'role.created';
+    case RoleChanged = 'role.changed';
+    case RoleAssigned = 'role.assigned';
+    case RoleRemoved = 'role.removed';
+    case EntitlementChanged = 'entitlement.changed';
+    case SecurityPolicyChanged = 'security_policy.changed';
+    case BreakGlassStarted = 'break_glass.started';
+    case BreakGlassEnded = 'break_glass.ended';
+    case PlatformAccess = 'platform.access';
+
+    /**
+     * @return list<string>
+     */
+    public function allowedMetadata(): array
+    {
+        return match ($this) {
+            self::TenantCreated => ['slug'],
+            self::LoginSucceeded => ['ipPrefix', 'userAgentFamily', 'mfaPending'],
+            self::LoginFailed => ['identifierHash', 'reason', 'ipPrefix'],
+            self::SessionRevoked => ['count', 'scope'],
+            self::TenantSwitched => ['fromTenantId'],
+            self::RoleCreated => ['name', 'permissions'],
+            self::RoleChanged => ['name', 'permissionsAdded', 'permissionsRemoved'],
+            self::RoleAssigned, self::RoleRemoved => ['roleId', 'roleName'],
+            self::EntitlementChanged => ['module', 'enabled'],
+            self::SecurityPolicyChanged => ['sessionIdleMinutes', 'sessionAbsoluteMinutes', 'breachedPasswordCheck', 'mfaRequiredForAdmins'],
+            self::BreakGlassStarted => ['grantId', 'reason', 'ticket', 'minutes'],
+            self::BreakGlassEnded => ['grantId', 'endReason'],
+            self::PlatformAccess => ['reason', 'tenantId'],
+            default => [],
+        };
+    }
+}

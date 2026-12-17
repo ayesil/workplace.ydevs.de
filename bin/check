@@ -41,9 +41,12 @@ run "build + size"              "${fe[@]}" "npm run build && npm run size"
 if ! $quick; then
     run "infection"             ddev exec "vendor/bin/infection --threads=max --show-mutations=0 --no-progress"
     run "storybook build"       "${fe[@]}" "npm run storybook:build"
-    run "e2e + axe"             "${fe[@]}" "E2E_BASE_URL=http://localhost npx playwright test"
+    # HTTPS: the session cookie is Secure with the __Host- prefix.
+    run "e2e + axe"             "${fe[@]}" "E2E_BASE_URL=https://workplace.ddev.site npx playwright test"
     if command -v docker >/dev/null; then
-        run "gitleaks"          docker run --rm -v "$PWD:/repo" zricethezav/gitleaks:latest git /repo --no-banner --redact
+        # History, then the staged changes that the next commit will contain.
+        run "gitleaks"          docker run --rm -v "$PWD:/repo" -w /repo zricethezav/gitleaks:latest git /repo --no-banner --redact
+        run "gitleaks (staged)" docker run --rm -v "$PWD:/repo" -w /repo zricethezav/gitleaks:latest git /repo --pre-commit --staged --no-banner --redact
     else
         failed+=("gitleaks (docker missing)")
     fi

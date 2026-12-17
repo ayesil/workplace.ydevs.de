@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Tests\Unit\Shared\ProblemDetails;
 
+use App\Shared\Domain\Exception\InvalidIdentifier;
+use App\Shared\Domain\Exception\ResourceNotFound;
 use App\Shared\Infrastructure\Http\RequestId;
 use App\Shared\UI\Http\ProblemDetails\ProblemDetailsListener;
 use PHPUnit\Framework\TestCase;
@@ -47,6 +49,17 @@ final class ProblemDetailsListenerTest extends TestCase
         self::assertSame('problem.internal-error', $body['translationKey']);
         self::assertArrayNotHasKey('detail', $body);
         self::assertStringNotContainsString('SQLSTATE', (string) json_encode($body));
+    }
+
+    public function testNotFoundAndMalformedIdsBecome404(): void
+    {
+        foreach ([ResourceNotFound::of('Note'), InvalidIdentifier::forType('TenantId')] as $exception) {
+            $body = $this->handle($exception, debug: true);
+
+            self::assertSame(404, $body['status']);
+            self::assertSame('problem.not-found', $body['translationKey']);
+            self::assertArrayNotHasKey('detail', $body);
+        }
     }
 
     public function testNonJsonRoutesAreLeftToTheFramework(): void

@@ -4,6 +4,11 @@ All notable changes are listed here. Entries follow [Conventional Commits](https
 
 ## Unreleased
 
+### Added
+
+- Platform kernel (Step 01): tenants and memberships with enforced tenant isolation, sign-in with e-mail or personnel number (tenant login URL), database sessions with a session list, password reset and change, TOTP MFA with recovery codes and re-authentication, roles and permissions with templates, module entitlements, tenant security policy, transactional outbox, append-only audit log with hash chains (ADR-0010, ADR-0011), read-only break-glass access.
+- Frontend: sign-in, MFA, password reset, security page, tenant switcher and session-expired dialog (German and English).
+
 ### Changed
 
 - GitHub Actions run only when started by hand; `bin/check` runs the full quality gate locally (ADR-0009).

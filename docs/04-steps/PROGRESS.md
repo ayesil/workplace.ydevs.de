@@ -6,14 +6,14 @@
 
 ## Current step
 
-**Step 01 — Platform kernel: tenancy, identity, permissions, audit** · Status: 🟡 In progress (kickoff: decisions and module spec) · Step 00 ✅ passed on 2026-12-15 ([gate report](./gate-reports/step-00.md))
+**Step 01 — Platform kernel: tenancy, identity, permissions, audit** · Status: 🔍 In gate review (96 / 97 items; open: S01-O04 reset e-mail on staging; [gate report](./gate-reports/step-01.md)) · Step 00 ✅ passed on 2026-12-15 ([gate report](./gate-reports/step-00.md))
 
 ## Steps
 
 | Step | Title | Status | Kickoff | Gate passed | Tag | Gate report |
 | --- | --- | --- | --- | --- | --- | --- |
 | 00 | Project bootstrap & quality toolchain | ✅ | 2026-12-11 | 2026-12-15 | `step-00-done` | [report](./gate-reports/step-00.md) |
-| 01 | Platform kernel | 🟡 | 2026-12-15 | | | |
+| 01 | Platform kernel | 🔍 | 2026-12-15 | | | [draft](./gate-reports/step-01.md) |
 | 02 | Design system & app shell | ⬜ | | | | |
 | 03 | Organisation administration | ⬜ | | | | |
 | 04 | Workspace essentials | ⬜ | | | | |
@@ -64,6 +64,12 @@
 | 2026-12-15 | Step-final PRs are merged with a merge commit (keeps the commit SHAs cited as gate evidence); all other PRs are squash-merged | Product owner | [process rules §1](../01-rules/01-process-and-git.md#1-branching-model) |
 | 2026-12-15 | Step 00 gate passed; tag `step-00-done` on `0299e6c` | Product owner | [gate report](./gate-reports/step-00.md) |
 | 2026-12-16 | No automatic GitHub Actions runs (cost); the local `bin/check` is the binding quality gate; deploy from the developer machine | Product owner | [ADR-0009](../02-architecture/adr/0009-local-quality-gate.md) |
+| 2026-12-16 | Step 01 kickoff: sessions 30 min / 12 h (tenant range 15 min–24 h), audit retention 2 years, HIBP on by default, roles in the Tenant module, audit triggers + hash chain, break-glass read-only for the product owner only | Product owner | [platform-kernel spec](../05-modules/platform-kernel.md) |
+| 2026-12-16 | Ticketing scope extended (Jira-like): restricted internal notes per queue/role, requester-facing status mapping, watchers and escalation, ticket ↔ task links, composer undo and collision hint, customer request participants | Product owner | [Step 16](step-16-service-desk.md), [Step 17](step-17-customer-portal.md) |
+| 2026-12-17 | Step 01 permission catalogue limited to permissions that guard an existing endpoint (`view`/`manage` pairs); membership, audit export and revoke-any permissions arrive with their endpoints in Step 03 | Product owner (confirmed 2026-12-17) | [platform-kernel spec §6](../05-modules/platform-kernel.md#6-permissions) |
+| 2026-12-17 | Database sessions with a session record; audit log with one hash chain per tenant | Product owner (confirmed 2026-12-17) | [ADR-0010](../02-architecture/adr/0010-database-sessions.md), [ADR-0011](../02-architecture/adr/0011-audit-hash-chain.md) |
+| 2026-12-17 | Password reset link carries the token in the URL fragment (not in server logs or Referer headers) | Product owner (confirmed 2026-12-17) | [platform-kernel spec §4](../05-modules/platform-kernel.md#4-screens--ux) |
+| 2026-12-17 | S01-O05 (All-Inkl SMTP hourly limit) moved to S04-O07, where the SMTP budget is built | Product owner | [Step 04](step-04-workspace-essentials.md) |
 | 2026-12-13 | Initial product focus is a frontline-first German SME workplace. The candidate pilot focuses on employee communication, knowledge and learning; service desk and customer portal remain later, separately validated expansions. This hypothesis does not change the step order. | Product owner | [Product Strategy](../00-product/product-strategy.md) |
 | 2026-12-13 | Ticketing terminology distinguishes organisational teams, service queues and external customer organisations. Internal memberships and customer portal identities have separate access boundaries. Final contracts belong to the Step 16/17 kickoffs. | Product owner | [Product spec §3.9](../00-product/WORKPLACE_PRODUCT_SPEC.md#39-service-desk-and-customer-ticket-portal-jira-like) |
 | 2026-12-13 | Quality decisions use risk classes, exact-commit evidence, explicit residual risk and a defect policy. No gate may claim bug-free software. | Product owner | [ADR-0008](../02-architecture/adr/0008-evidence-driven-quality-and-product-governance.md) |

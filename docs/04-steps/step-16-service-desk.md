@@ -19,6 +19,10 @@
 - SLAs (first response, resolution) with business-hour calendars, Bundesland public holidays, pause states and escalation
 - Assignment: manual, round-robin per queue (no load scoring of individuals), self-assign
 - Public replies vs. internal notes, `@mentions` of colleagues in notes
+- Restricted internal notes: visible only to selected queues or roles (for example developers → project lead), like restricted comments in Jira
+- Customer-facing status names: internal statuses (for example "In Entwicklung", "Warten auf Release") map to a smaller set of statuses that requesters see
+- Watchers (internal colleagues who follow a ticket) and escalation to a second-level queue without losing the requester conversation
+- Link a ticket to tasks of a Step 12 project (for example a bug fix for the development team); requesters see only the ticket status
 - Macros (canned actions + reply templates with variables)
 - Merge duplicate tickets, link related tickets (`relates_to`, `blocks`, `parent/child`)
 - Attachments through Files with ClamAV scanning
@@ -58,9 +62,9 @@
 
 ### B — Backend
 
-- [ ] S16-B01 Entities `Ticket` (number per tenant, subject, type, status, priority, queue, assignee, requester, sla_policy, due timestamps), `TicketMessage` (visibility `public|internal`), `TicketType`, `CustomFieldDefinition`, `CustomFieldValue`, `Queue`, `QueueMember`, `SlaPolicy`, `BusinessHoursCalendar`, `Macro`, `TicketLink`, `TicketAttachment` — all `TenantOwned`, UUIDv7, indexes starting with `tenant_id`.
+- [ ] S16-B01 Entities `Ticket` (number per tenant, subject, type, status, priority, queue, assignee, requester, sla_policy, due timestamps), `TicketMessage` (visibility `public|internal|restricted`, audience for `restricted`), `TicketWatcher`, `TicketType`, `CustomFieldDefinition`, `CustomFieldValue`, `Queue`, `QueueMember`, `SlaPolicy`, `BusinessHoursCalendar`, `Macro`, `TicketLink`, `TicketAttachment` — all `TenantOwned`, UUIDv7, indexes starting with `tenant_id`.
 - [ ] S16-B02 Ticket numbers are sequential per tenant (`T-2026-000123`), gap-tolerant, generated with a row lock, unique `(tenant_id, number)`.
-- [ ] S16-B03 Permissions registered: `servicedesk.ticket.create`, `servicedesk.ticket.view_own`, `servicedesk.ticket.view_queue`, `servicedesk.ticket.update`, `servicedesk.ticket.assign`, `servicedesk.ticket.merge`, `servicedesk.note.create`, `servicedesk.macro.manage`, `servicedesk.queue.manage`, `servicedesk.settings.manage`, `servicedesk.report.view`; mapped to role templates (employee: create/view_own).
+- [ ] S16-B03 Permissions registered: `servicedesk.ticket.create`, `servicedesk.ticket.view_own`, `servicedesk.ticket.view_queue`, `servicedesk.ticket.update`, `servicedesk.ticket.assign`, `servicedesk.ticket.merge`, `servicedesk.ticket.escalate`, `servicedesk.ticket.watch`, `servicedesk.note.create`, `servicedesk.note.create_restricted`, `servicedesk.macro.manage`, `servicedesk.queue.manage`, `servicedesk.settings.manage`, `servicedesk.report.view`; mapped to role templates (employee: create/view_own).
 - [ ] S16-B04 Voters: requesters see only their own tickets and only public messages; agents see tickets of queues they belong to; restricted queues (e.g. HR) hidden from non-members (404).
 - [ ] S16-B05 Endpoints: `GET/POST /api/v1/servicedesk/tickets`, `GET/PATCH /api/v1/servicedesk/tickets/{id}`, `POST …/tickets/{id}/messages`, `POST …/tickets/{id}/transitions/{transition}`, `POST …/tickets/{id}/assign`, `POST …/tickets/{id}/merge`, `POST/DELETE …/tickets/{id}/links`, `POST …/tickets/bulk` — cursor-paginated lists, ETag + `If-Match` on PATCH.
 - [ ] S16-B06 Symfony Workflow per ticket type with guards (permission + required fields); illegal transitions return 409 Problem Details; transitions recorded in history.
@@ -75,6 +79,10 @@
 - [ ] S16-B15 Notifications (in-app, email, push) for requester replies, assignment, mentions in notes, SLA warnings; real-time updates of queues via `RealtimePublisher`.
 - [ ] S16-B16 Search provider: tickets indexed with tenant, queue and requester scope; results filtered by visibility inside the query; internal notes searchable for agents only.
 - [ ] S16-B17 Reports endpoint `GET /api/v1/servicedesk/reports?queue=&from=&to=` aggregated per queue/team/type/priority only; minimum group size (k ≥ 5 `TODO(decision)`) to prevent deanonymisation.
+- [ ] S16-B18 Message visibility has three levels: `public`, `internal` (all agents of the queue) and `restricted` (only the listed queues or roles, chosen per note). Restricted notes are filtered in the query layer, are excluded from notifications, search and AI context for users outside the audience, and the audience cannot be widened after the note is written (a new note is needed).
+- [ ] S16-B19 Requester-facing status mapping per ticket type: each internal status maps to one of `received`, `in_progress`, `waiting_for_you`, `resolved`, `closed`; requester DTOs, emails and events for requesters carry only the mapped status.
+- [ ] S16-B20 Watchers: agents and colleagues with view permission can follow a ticket and get notifications for the visibility levels they may see; `servicedesk.ticket.escalate` moves a ticket to a second-level queue with an internal handover note, and the requester conversation and SLA history stay on the same ticket.
+- [ ] S16-B21 Ticket ↔ task links through the Work (Step 12) facade: create a linked task from a ticket or link an existing one; the ticket shows task status to agents; a task closing can trigger the transition "ready to resolve" for the agent (no automatic public reply).
 
 ### F — Frontend & design
 
@@ -89,6 +97,8 @@
 - [ ] S16-F09 Mobile (360 px): agent can read, reply, note, assign and change status; requester flows fully usable.
 - [ ] S16-F10 de and en translations complete (namespace `servicedesk`), ICU plurals and German business-hour formats.
 - [ ] S16-F11 Dashboard widgets "Meine Tickets" and "SLA-Risiko (Team)" plus Unified Inbox items for assignments and mentions.
+- [ ] S16-F12 Composer safety: the visibility selector (Öffentlich / Intern / Eingeschränkt + audience) is always visible, uses label + icon + background token, and the send button names the audience ("An Kunde senden", "Intern speichern"). Public replies have a 10-second undo window. A warning appears when a public reply contains an `@mention` or text pasted from an internal note.
+- [ ] S16-F13 Collision hint: the ticket shows who else is viewing or writing a reply right now (presence via `RealtimePublisher`), so two agents do not answer the same customer twice.
 
 ### A — AI
 
@@ -108,6 +118,7 @@
 - [ ] S16-S05 Audit events (no content): queue/type/workflow/SLA policy changes, merge, bulk actions, restricted-queue access changes, report export.
 - [ ] S16-S06 XSS: message bodies stored as structured JSON and rendered through `RichTextView`; macro variables escaped.
 - [ ] S16-S07 No individual agent performance metrics exist in API or UI (architecture test on report DTOs).
+- [ ] S16-S08 Restricted-note leak tests: an agent outside the audience never gets a restricted note through API, timeline, notification, watcher email, search, export or AI summary; internal status names never reach a requester.
 
 ### T — Tests
 
@@ -149,6 +160,8 @@
 - [ ] S16-R08 Prompt-injection eval set for ticket content passes.
 - [ ] S16-R09 Reports expose no per-agent metrics and respect the minimum group size.
 - [ ] S16-R10 Disabling the `servicedesk` entitlement returns 404 on all service desk endpoints and hides navigation.
+- [ ] S16-R11 Restricted notes are visible only to their audience on every surface, and requesters see only mapped statuses.
+- [ ] S16-R12 A public reply can be undone within 10 seconds, and the composer always names the audience before sending.
 
 ## Demo script
 

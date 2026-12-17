@@ -8,12 +8,21 @@ framework:
     http_method_override: false
     handle_all_throwables: true
 
+    # Sessions live in the database (S01-B15). The `__Host-` prefix makes the
+    # browser reject the cookie unless it is Secure, host-only and on path `/`.
     session:
+        handler_id: App\Shared\Infrastructure\Session\HashedSessionIdHandler
         isolate_attributes: true
-        name: wp_session
-        cookie_secure: auto
+        name: __Host-wp_session
+        cookie_secure: true
         cookie_samesite: lax
         cookie_httponly: true
+        cookie_path: /
+        # The longest absolute timeout a tenant can choose (24 h); the real
+        # limits are checked against identity_user_session.
+        gc_maxlifetime: 86400
+        gc_probability: 1
+        gc_divisor: 100
 
     php_errors:
         log: true

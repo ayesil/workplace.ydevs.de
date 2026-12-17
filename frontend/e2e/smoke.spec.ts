@@ -2,17 +2,18 @@ import { AxeBuilder } from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
 test.describe('@step-00 smoke', () => {
-  test('placeholder page renders in German and switches to English', async ({ page }) => {
+  test('the start page asks for a sign-in, in German or English', async ({ page }) => {
     await page.goto('/');
-    await expect(page.getByRole('heading', { level: 1, name: 'Bald verfügbar' })).toBeVisible();
+    await expect(page).toHaveURL(/\/login/);
+    await expect(page.getByRole('heading', { level: 1, name: 'Anmelden' })).toBeVisible();
     await expect(page.locator('html')).toHaveAttribute('lang', 'de');
 
     await page.getByRole('button', { name: 'English' }).click();
-    await expect(page.getByRole('heading', { level: 1, name: 'Coming soon' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'Sign in' })).toBeVisible();
   });
 
-  test('placeholder page has no accessibility violations', async ({ page }) => {
-    await page.goto('/');
+  test('the login page has no accessibility violations', async ({ page }) => {
+    await page.goto('/login');
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     const results = await new AxeBuilder({ page })
       .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
@@ -21,7 +22,7 @@ test.describe('@step-00 smoke', () => {
   });
 
   test('client routes serve the app shell, unknown routes show not found', async ({ page }) => {
-    await page.goto('/does-not-exist');
+    await page.goto('/does/not/exist');
     await expect(
       page.getByRole('heading', { level: 1, name: 'Seite nicht gefunden' }),
     ).toBeVisible();

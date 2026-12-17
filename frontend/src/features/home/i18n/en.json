@@ -1,5 +1,5 @@
 {
   "eyebrow": "Workplace",
-  "title": "Coming soon",
-  "text": "The AI workplace platform for your company is being built."
+  "title": "Welcome, {{name}}",
+  "text": "You are working in {{tenant}}. The modules follow in the next steps."
 }

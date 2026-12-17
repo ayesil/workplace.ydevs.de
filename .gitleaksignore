@@ -1,0 +1,2 @@
+# False positive: a test password literal, not a credential.
+e4696bc5bbed6c53aeabcd5e13cab34899504aaa:tests/Api/Identity/PasswordResetTest.php:generic-api-key:78

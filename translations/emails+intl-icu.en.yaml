@@ -1,0 +1,15 @@
+password_reset:
+    subject: 'Reset your password'
+    greeting: 'Hello {name},'
+    intro: 'You asked for a new Workplace password. Use the link below to set it.'
+    button: 'Set a new password'
+    expiry: 'The link works once and expires after {minutes} minutes.'
+    ignore: 'If you did not ask for a new password, ignore this e-mail. Your password stays the same.'
+break_glass:
+    subject: 'Support access to {tenant} started'
+    greeting: 'Hello {name},'
+    intro: 'Workplace operations started read-only access to {tenant} for {minutes} minutes.'
+    reason: 'Reason'
+    ticket: 'Ticket'
+    until: 'Ends at the latest'
+    read_only: 'The access cannot change anything. Every access is in your company audit log.'

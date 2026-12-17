@@ -13,3 +13,5 @@
 | [0007](./0007-zero-knowledge-password-vault.md) | Team password vault with zero-knowledge encryption | Accepted (crypto review before release) | 15 |
 | [0008](./0008-evidence-driven-quality-and-product-governance.md) | Evidence-driven quality and product governance | Accepted | 00 |
 | [0009](./0009-local-quality-gate.md) | Local quality gate instead of automatic GitHub Actions | Accepted | 01 |
+| [0010](./0010-database-sessions.md) | Server-side sessions in the database with a session record | Accepted | 01 |
+| [0011](./0011-audit-hash-chain.md) | Append-only audit log with one hash chain per tenant | Accepted | 01 |

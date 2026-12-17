@@ -6,6 +6,796 @@
         "version": "1.0.0"
     },
     "paths": {
+        "/api/v1/auth/csrf": {
+            "get": {
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "Get a CSRF token",
+                "operationId": "get_api_auth_csrf",
+                "responses": {
+                    "200": {
+                        "description": "A token for the current session.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "required": [
+                                        "token"
+                                    ],
+                                    "properties": {
+                                        "token": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/auth/session": {
+            "get": {
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "State of the current session",
+                "operationId": "get_api_auth_session",
+                "responses": {
+                    "200": {
+                        "description": "Always 200.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "required": [
+                                        "state"
+                                    ],
+                                    "properties": {
+                                        "state": {
+                                            "type": "string",
+                                            "enum": [
+                                                "anonymous",
+                                                "mfa_pending",
+                                                "mfa_enrolment_required",
+                                                "active",
+                                                "break_glass"
+                                            ]
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/auth/login": {
+            "post": {
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "Sign in with e-mail address or personnel number",
+                "operationId": "post_api_auth_login",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "identifier",
+                                    "password"
+                                ],
+                                "properties": {
+                                    "identifier": {
+                                        "description": "E-mail address, or personnel number together with `tenant`.",
+                                        "type": "string",
+                                        "maxLength": 254
+                                    },
+                                    "password": {
+                                        "type": "string",
+                                        "format": "password"
+                                    },
+                                    "tenant": {
+                                        "description": "Tenant slug from the tenant login URL.",
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ]
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Signed in. The session ID is new and CSRF tokens are rotated, so fetch a new token before the next state-changing request. `mfa_required`: send the code to `/api/v1/auth/mfa/verify`. `mfa_enrolment_required`: the tenant requires MFA for this admin; only the own MFA endpoints work until TOTP is confirmed.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "required": [
+                                        "status"
+                                    ],
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "enum": [
+                                                "authenticated",
+                                                "mfa_required",
+                                                "mfa_enrolment_required"
+                                            ]
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Malformed request body."
+                    },
+                    "401": {
+                        "description": "Invalid credentials. The response is the same for every reason."
+                    },
+                    "403": {
+                        "description": "Missing or invalid CSRF token."
+                    },
+                    "429": {
+                        "description": "Too many attempts. See `Retry-After`."
+                    }
+                }
+            }
+        },
+        "/api/v1/auth/logout": {
+            "post": {
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "Sign out",
+                "operationId": "post_api_auth_logout",
+                "responses": {
+                    "204": {
+                        "description": "Signed out. Also returned when no one was signed in."
+                    },
+                    "403": {
+                        "description": "Missing or invalid CSRF token."
+                    }
+                }
+            }
+        },
+        "/api/v1/auth/mfa/verify": {
+            "post": {
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "Complete the sign-in with a TOTP or recovery code",
+                "operationId": "post_api_auth_mfa_verify",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "code"
+                                ],
+                                "properties": {
+                                    "code": {
+                                        "description": "6-digit TOTP code or a recovery code such as `abcde-fghij`.",
+                                        "type": "string"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Signed in. The session ID is new and CSRF tokens are rotated.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "required": [
+                                        "status"
+                                    ],
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "enum": [
+                                                "authenticated"
+                                            ]
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Fifth wrong code (`mfa-attempts-exceeded`): the session is ended; sign in again."
+                    },
+                    "403": {
+                        "description": "No sign-in waiting for a code."
+                    },
+                    "422": {
+                        "description": "Wrong code (`mfa-invalid-code`)."
+                    }
+                }
+            }
+        },
+        "/api/v1/auth/reauthenticate": {
+            "post": {
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "Confirm the password before a sensitive action",
+                "operationId": "post_api_auth_reauthenticate",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "password"
+                                ],
+                                "properties": {
+                                    "password": {
+                                        "type": "string",
+                                        "format": "password"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "204": {
+                        "description": "Sensitive actions are allowed for the next 10 minutes."
+                    },
+                    "401": {
+                        "description": "Wrong password (`invalid-credentials`)."
+                    },
+                    "429": {
+                        "description": "Too many attempts. See `Retry-After`."
+                    }
+                }
+            }
+        },
+        "/api/v1/me/mfa": {
+            "get": {
+                "tags": [
+                    "Me"
+                ],
+                "summary": "MFA status of the own account",
+                "operationId": "get_api_me_mfa",
+                "responses": {
+                    "200": {
+                        "description": "Status.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "required": [
+                                        "enabled",
+                                        "recoveryCodesLeft"
+                                    ],
+                                    "properties": {
+                                        "enabled": {
+                                            "type": "boolean"
+                                        },
+                                        "recoveryCodesLeft": {
+                                            "type": "integer"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/me/mfa/totp": {
+            "post": {
+                "tags": [
+                    "Me"
+                ],
+                "summary": "Start the TOTP enrolment",
+                "operationId": "post_api_me_mfa_totp_start",
+                "responses": {
+                    "201": {
+                        "description": "Scan the QR code or type the key, then confirm with a code.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "required": [
+                                        "manualKey",
+                                        "provisioningUri",
+                                        "qrCode"
+                                    ],
+                                    "properties": {
+                                        "manualKey": {
+                                            "type": "string",
+                                            "example": "JBSW Y3DP EHPK 3PXP"
+                                        },
+                                        "provisioningUri": {
+                                            "type": "string",
+                                            "example": "otpauth://totp/Workplace:anna%40example.test?secret=\u2026"
+                                        },
+                                        "qrCode": {
+                                            "description": "SVG image as a data URI.",
+                                            "type": "string"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "MFA is already enabled (`mfa-already-enabled`)."
+                    }
+                }
+            },
+            "delete": {
+                "tags": [
+                    "Me"
+                ],
+                "summary": "Disable TOTP (needs re-authentication)",
+                "operationId": "delete_api_me_mfa_totp_disable",
+                "responses": {
+                    "204": {
+                        "description": "Disabled; the recovery codes are deleted."
+                    },
+                    "403": {
+                        "description": "Re-authentication needed (`reauthentication-required`)."
+                    },
+                    "409": {
+                        "description": "MFA is not enabled (`mfa-not-enabled`)."
+                    }
+                }
+            }
+        },
+        "/api/v1/me/mfa/totp/confirm": {
+            "post": {
+                "tags": [
+                    "Me"
+                ],
+                "summary": "Activate TOTP with a first code",
+                "operationId": "post_api_me_mfa_totp_confirm",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "code"
+                                ],
+                                "properties": {
+                                    "code": {
+                                        "type": "string",
+                                        "pattern": "^\\d{6}$"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Enabled. The recovery codes are shown only this once. A session that had to enrol MFA becomes a full session with a new ID.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "required": [
+                                        "recoveryCodes"
+                                    ],
+                                    "properties": {
+                                        "recoveryCodes": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "string"
+                                            },
+                                            "maxItems": 10,
+                                            "minItems": 10
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "No enrolment to confirm (`mfa-no-pending-enrolment`)."
+                    },
+                    "422": {
+                        "description": "Wrong code (`mfa-invalid-code`)."
+                    }
+                }
+            }
+        },
+        "/api/v1/me/mfa/recovery-codes": {
+            "post": {
+                "tags": [
+                    "Me"
+                ],
+                "summary": "Replace the recovery codes (needs re-authentication)",
+                "operationId": "post_api_me_mfa_recovery_codes",
+                "responses": {
+                    "200": {
+                        "description": "New codes, shown only this once; the old ones stop working.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "required": [
+                                        "recoveryCodes"
+                                    ],
+                                    "properties": {
+                                        "recoveryCodes": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "string"
+                                            },
+                                            "maxItems": 10,
+                                            "minItems": 10
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Re-authentication needed (`reauthentication-required`)."
+                    },
+                    "409": {
+                        "description": "MFA is not enabled (`mfa-not-enabled`)."
+                    }
+                }
+            }
+        },
+        "/api/v1/me/password": {
+            "post": {
+                "tags": [
+                    "Me"
+                ],
+                "summary": "Change the own password (needs re-authentication)",
+                "operationId": "post_api_me_password",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "password"
+                                ],
+                                "properties": {
+                                    "password": {
+                                        "description": "The new password (12\u2013128 characters).",
+                                        "type": "string",
+                                        "format": "password"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "204": {
+                        "description": "Changed. Every other session of the account is ended."
+                    },
+                    "403": {
+                        "description": "Re-authentication needed (`reauthentication-required`)."
+                    },
+                    "422": {
+                        "description": "The password breaks the policy (`password` field)."
+                    }
+                }
+            }
+        },
+        "/api/v1/me/sessions": {
+            "get": {
+                "tags": [
+                    "Me"
+                ],
+                "summary": "List own sessions in the current tenant",
+                "operationId": "get_api_me_sessions",
+                "responses": {
+                    "200": {
+                        "description": "Valid sessions, most recently used first.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "required": [
+                                        "items"
+                                    ],
+                                    "properties": {
+                                        "items": {
+                                            "type": "array",
+                                            "items": {
+                                                "required": [
+                                                    "id",
+                                                    "current",
+                                                    "createdAt",
+                                                    "lastSeenAt",
+                                                    "device",
+                                                    "network",
+                                                    "mfaPassed"
+                                                ],
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "string",
+                                                        "format": "uuid"
+                                                    },
+                                                    "current": {
+                                                        "type": "boolean"
+                                                    },
+                                                    "createdAt": {
+                                                        "type": "string",
+                                                        "format": "date-time"
+                                                    },
+                                                    "lastSeenAt": {
+                                                        "type": "string",
+                                                        "format": "date-time"
+                                                    },
+                                                    "device": {
+                                                        "type": "string",
+                                                        "example": "Firefox on Windows"
+                                                    },
+                                                    "network": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ],
+                                                        "example": "203.0.113.0/24"
+                                                    },
+                                                    "mfaPassed": {
+                                                        "type": "boolean"
+                                                    }
+                                                },
+                                                "type": "object"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Not signed in."
+                    }
+                }
+            },
+            "delete": {
+                "tags": [
+                    "Me"
+                ],
+                "summary": "Sign out all other own sessions",
+                "operationId": "delete_api_me_sessions_revoke_others",
+                "responses": {
+                    "200": {
+                        "description": "Every session except the current one is ended.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "required": [
+                                        "revoked"
+                                    ],
+                                    "properties": {
+                                        "revoked": {
+                                            "type": "integer"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/me/sessions/{id}": {
+            "delete": {
+                "tags": [
+                    "Me"
+                ],
+                "summary": "Sign out one own session",
+                "operationId": "delete_api_me_session_revoke",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "[0-9a-f]{8}-[0-9a-f]{4}-[13-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "The session is ended; its next request returns 401."
+                    },
+                    "404": {
+                        "description": "Not an open session of the current member."
+                    }
+                }
+            }
+        },
+        "/api/v1/auth/password/forgot": {
+            "post": {
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "Request a password reset link",
+                "operationId": "post_api_auth_password_forgot",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ForgotPasswordRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "202": {
+                        "description": "Always returned, whether the address has an account or not."
+                    },
+                    "422": {
+                        "description": "The body is not valid."
+                    },
+                    "429": {
+                        "description": "Too many requests. See `Retry-After`."
+                    }
+                }
+            }
+        },
+        "/api/v1/auth/password/reset": {
+            "post": {
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "Set a new password with a reset link",
+                "operationId": "post_api_auth_password_reset",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ResetPasswordRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "204": {
+                        "description": "The password is changed and every session of the account is ended."
+                    },
+                    "422": {
+                        "description": "Invalid or expired link (`token`), or the password breaks the policy (`password`)."
+                    },
+                    "429": {
+                        "description": "Too many requests. See `Retry-After`."
+                    }
+                }
+            }
+        },
+        "/api/v1/me/active-membership": {
+            "post": {
+                "tags": [
+                    "Me"
+                ],
+                "summary": "Switch to another tenant of the own account",
+                "operationId": "post_api_me_active_membership",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "tenantId"
+                                ],
+                                "properties": {
+                                    "tenantId": {
+                                        "type": "string",
+                                        "format": "uuid"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Switched. The session ID is new and CSRF tokens are rotated; clear every client cache.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "required": [
+                                        "status"
+                                    ],
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "enum": [
+                                                "authenticated",
+                                                "mfa_enrolment_required"
+                                            ]
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "No active membership in that tenant."
+                    }
+                }
+            }
+        },
+        "/api/v1/auth/break-glass": {
+            "post": {
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "Enter a tenant with a break-glass token (platform operator only)",
+                "operationId": "post_api_auth_break_glass",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "token"
+                                ],
+                                "properties": {
+                                    "token": {
+                                        "type": "string"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Read-only session in the granted tenant until the grant ends.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "required": [
+                                        "status"
+                                    ],
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "enum": [
+                                                "break_glass"
+                                            ]
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Unknown, used or expired token."
+                    }
+                }
+            }
+        },
         "/health": {
             "get": {
                 "tags": [
@@ -32,12 +822,773 @@
                     }
                 }
             }
+        },
+        "/api/v1/tenant/entitlements": {
+            "get": {
+                "tags": [
+                    "Tenant"
+                ],
+                "summary": "Modules and whether they are on",
+                "operationId": "get_api_tenant_entitlements",
+                "responses": {
+                    "200": {
+                        "description": "Every registered module.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Entitlements"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "put": {
+                "tags": [
+                    "Tenant"
+                ],
+                "summary": "Switch modules on or off",
+                "operationId": "put_api_tenant_entitlements_change",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "modules"
+                                ],
+                                "properties": {
+                                    "modules": {
+                                        "type": "object",
+                                        "example": {
+                                            "learning": true
+                                        },
+                                        "additionalProperties": {
+                                            "type": "boolean"
+                                        }
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "The new state.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Entitlements"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "`kernel-module` or `unknown-module`."
+                    }
+                }
+            }
+        },
+        "/api/v1/auth/tenants/{slug}": {
+            "get": {
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "Public name of a tenant for its login page",
+                "operationId": "get_api_auth_tenant",
+                "parameters": [
+                    {
+                        "name": "slug",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "[a-z0-9-]{3,40}"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The tenant exists and is active.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "required": [
+                                        "slug",
+                                        "name"
+                                    ],
+                                    "properties": {
+                                        "slug": {
+                                            "type": "string"
+                                        },
+                                        "name": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Unknown or suspended tenant."
+                    }
+                }
+            }
+        },
+        "/api/v1/me/memberships": {
+            "get": {
+                "tags": [
+                    "Me"
+                ],
+                "summary": "Active memberships of the own account, for the tenant switcher",
+                "operationId": "get_api_me_memberships",
+                "responses": {
+                    "200": {
+                        "description": "One entry per active tenant; the current one is marked.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "required": [
+                                        "items"
+                                    ],
+                                    "properties": {
+                                        "items": {
+                                            "type": "array",
+                                            "items": {
+                                                "required": [
+                                                    "membershipId",
+                                                    "tenantId",
+                                                    "slug",
+                                                    "name",
+                                                    "current"
+                                                ],
+                                                "properties": {
+                                                    "membershipId": {
+                                                        "type": "string",
+                                                        "format": "uuid"
+                                                    },
+                                                    "tenantId": {
+                                                        "type": "string",
+                                                        "format": "uuid"
+                                                    },
+                                                    "slug": {
+                                                        "type": "string"
+                                                    },
+                                                    "name": {
+                                                        "type": "string"
+                                                    },
+                                                    "current": {
+                                                        "type": "boolean"
+                                                    }
+                                                },
+                                                "type": "object"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/me": {
+            "get": {
+                "tags": [
+                    "Me"
+                ],
+                "summary": "The signed-in user and the active membership",
+                "operationId": "get_api_me",
+                "responses": {
+                    "200": {
+                        "description": "Current session.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "required": [
+                                        "user",
+                                        "membership",
+                                        "tenant",
+                                        "permissions",
+                                        "modules"
+                                    ],
+                                    "properties": {
+                                        "user": {
+                                            "required": [
+                                                "id",
+                                                "displayName",
+                                                "email",
+                                                "locale"
+                                            ],
+                                            "properties": {
+                                                "id": {
+                                                    "type": "string",
+                                                    "format": "uuid"
+                                                },
+                                                "displayName": {
+                                                    "type": "string"
+                                                },
+                                                "email": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ],
+                                                    "format": "email"
+                                                },
+                                                "locale": {
+                                                    "type": "string"
+                                                }
+                                            },
+                                            "type": "object"
+                                        },
+                                        "membership": {
+                                            "required": [
+                                                "id"
+                                            ],
+                                            "properties": {
+                                                "id": {
+                                                    "type": "string",
+                                                    "format": "uuid"
+                                                }
+                                            },
+                                            "type": "object"
+                                        },
+                                        "tenant": {
+                                            "required": [
+                                                "id",
+                                                "slug",
+                                                "name"
+                                            ],
+                                            "properties": {
+                                                "id": {
+                                                    "type": "string",
+                                                    "format": "uuid"
+                                                },
+                                                "slug": {
+                                                    "type": "string"
+                                                },
+                                                "name": {
+                                                    "type": "string"
+                                                }
+                                            },
+                                            "type": "object"
+                                        },
+                                        "permissions": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "string"
+                                            }
+                                        },
+                                        "modules": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "string"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Not signed in or the session has expired."
+                    }
+                }
+            }
+        },
+        "/api/v1/permissions": {
+            "get": {
+                "tags": [
+                    "Roles"
+                ],
+                "summary": "List all permissions",
+                "operationId": "get_api_permissions",
+                "responses": {
+                    "200": {
+                        "description": "Registered permissions, sorted by name.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "required": [
+                                        "items"
+                                    ],
+                                    "properties": {
+                                        "items": {
+                                            "type": "array",
+                                            "items": {
+                                                "required": [
+                                                    "name",
+                                                    "module",
+                                                    "description",
+                                                    "administrative"
+                                                ],
+                                                "properties": {
+                                                    "name": {
+                                                        "type": "string",
+                                                        "example": "tenant.role.manage"
+                                                    },
+                                                    "module": {
+                                                        "type": "string",
+                                                        "example": "tenant"
+                                                    },
+                                                    "description": {
+                                                        "type": "string"
+                                                    },
+                                                    "administrative": {
+                                                        "type": "boolean"
+                                                    }
+                                                },
+                                                "type": "object"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/roles": {
+            "get": {
+                "tags": [
+                    "Roles"
+                ],
+                "summary": "List roles",
+                "operationId": "get_api_roles",
+                "responses": {
+                    "200": {
+                        "description": "Roles of the current tenant, sorted by name.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "required": [
+                                        "items"
+                                    ],
+                                    "properties": {
+                                        "items": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/Role"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "post": {
+                "tags": [
+                    "Roles"
+                ],
+                "summary": "Create a custom role",
+                "operationId": "post_api_roles_create",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "name"
+                                ],
+                                "properties": {
+                                    "name": {
+                                        "type": "string",
+                                        "maxLength": 80
+                                    },
+                                    "permissions": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "string"
+                                        }
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Created.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Role"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Missing permission, or a permission the member does not hold (`permission-delegation-denied`)."
+                    },
+                    "409": {
+                        "description": "Name taken (`role-name-taken`)."
+                    },
+                    "422": {
+                        "description": "Invalid body or unknown permission."
+                    }
+                }
+            }
+        },
+        "/api/v1/roles/{id}": {
+            "get": {
+                "tags": [
+                    "Roles"
+                ],
+                "summary": "Get a role",
+                "operationId": "get_api_role",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "[0-9a-f]{8}-[0-9a-f]{4}-[13-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The role.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Role"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Not a role of the current tenant."
+                    }
+                }
+            },
+            "patch": {
+                "tags": [
+                    "Roles"
+                ],
+                "summary": "Rename a role or replace its permissions",
+                "operationId": "patch_api_role_update",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "[0-9a-f]{8}-[0-9a-f]{4}-[13-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "name": {
+                                        "type": "string",
+                                        "maxLength": 80
+                                    },
+                                    "permissions": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "string"
+                                        }
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Updated.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Role"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Missing permission or delegation denied."
+                    },
+                    "409": {
+                        "description": "`owner-role-locked`, `role-name-taken` or `last-role-manager`."
+                    }
+                }
+            }
+        },
+        "/api/v1/memberships/{id}/roles": {
+            "put": {
+                "tags": [
+                    "Roles"
+                ],
+                "summary": "Replace the roles of a membership",
+                "operationId": "put_api_membership_roles",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "[0-9a-f]{8}-[0-9a-f]{4}-[13-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "roleIds"
+                                ],
+                                "properties": {
+                                    "roleIds": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "string",
+                                            "format": "uuid"
+                                        }
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "204": {
+                        "description": "Roles replaced."
+                    },
+                    "403": {
+                        "description": "Missing permission or delegation denied."
+                    },
+                    "404": {
+                        "description": "Membership or role not in the current tenant."
+                    },
+                    "409": {
+                        "description": "`last-role-manager`."
+                    }
+                }
+            }
+        }
+    },
+    "components": {
+        "schemas": {
+            "Role": {
+                "required": [
+                    "id",
+                    "name",
+                    "template",
+                    "permissions",
+                    "memberCount"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "template": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "enum": [
+                            "owner",
+                            "admin",
+                            "employee",
+                            "auditor",
+                            null
+                        ]
+                    },
+                    "permissions": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "memberCount": {
+                        "type": "integer"
+                    }
+                },
+                "type": "object"
+            },
+            "Entitlements": {
+                "required": [
+                    "items"
+                ],
+                "properties": {
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "required": [
+                                "module",
+                                "kernel",
+                                "enabled"
+                            ],
+                            "properties": {
+                                "module": {
+                                    "type": "string"
+                                },
+                                "kernel": {
+                                    "type": "boolean"
+                                },
+                                "enabled": {
+                                    "type": "boolean"
+                                }
+                            },
+                            "type": "object"
+                        }
+                    }
+                },
+                "type": "object"
+            },
+            "MfaCodeRequest": {
+                "properties": {
+                    "code": {
+                        "type": "string",
+                        "default": "",
+                        "maxLength": 32
+                    }
+                },
+                "type": "object"
+            },
+            "PasswordConfirmationRequest": {
+                "properties": {
+                    "password": {
+                        "type": "string",
+                        "default": "",
+                        "maxLength": 4096
+                    }
+                },
+                "type": "object"
+            },
+            "ForgotPasswordRequest": {
+                "properties": {
+                    "email": {
+                        "type": "string",
+                        "default": "",
+                        "maxLength": 254
+                    }
+                },
+                "type": "object"
+            },
+            "ResetPasswordRequest": {
+                "properties": {
+                    "token": {
+                        "type": "string",
+                        "default": "",
+                        "maxLength": 100
+                    },
+                    "password": {
+                        "type": "string",
+                        "default": "",
+                        "maxLength": 4096
+                    }
+                },
+                "type": "object"
+            },
+            "SwitchTenantRequest": {
+                "properties": {
+                    "tenantId": {
+                        "type": "string",
+                        "default": ""
+                    }
+                },
+                "type": "object"
+            },
+            "EntitlementsRequest": {
+                "properties": {
+                    "modules": {
+                        "type": "object",
+                        "default": [],
+                        "maxItems": 100,
+                        "minItems": 1,
+                        "additionalProperties": {
+                            "type": "boolean"
+                        }
+                    }
+                },
+                "type": "object"
+            },
+            "RoleRequest": {
+                "properties": {
+                    "name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "default": null,
+                        "maxLength": 80
+                    },
+                    "permissions": {
+                        "type": [
+                            "array",
+                            "null"
+                        ],
+                        "items": {
+                            "type": "string"
+                        },
+                        "default": null,
+                        "maxItems": 500
+                    }
+                },
+                "type": "object"
+            },
+            "MembershipRolesRequest": {
+                "properties": {
+                    "roleIds": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        },
+                        "default": [],
+                        "maxItems": 50
+                    }
+                },
+                "type": "object"
+            }
         }
     },
     "tags": [
         {
+            "name": "Auth",
+            "description": "Auth"
+        },
+        {
+            "name": "Me",
+            "description": "Me"
+        },
+        {
             "name": "Health",
             "description": "Health"
+        },
+        {
+            "name": "Tenant",
+            "description": "Tenant"
+        },
+        {
+            "name": "Roles",
+            "description": "Roles"
         }
     ]
 }
