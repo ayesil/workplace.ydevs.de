@@ -1,8 +1,8 @@
 # Gate Report — Step 01: Platform kernel
 
 - **Date:** 2026-12-17 (gate review started)
-- **Candidate commit:** `79c423a` on branch `step01` (last full `bin/check` on `4c303f8`; `79c423a` changes documentation and one Storybook label only)
-- **Tag:** — (after the merge to `main` and the staging checks below)
+- **Candidate commit:** `119a8d2` on `main` (merge commit of PR #9 from `step01`; full `bin/check` passed on it, 2026-12-17T14:23Z)
+- **Tag:** — (after S01-O04)
 - **Result:** ☐ PASSED ☐ FAILED — **in gate review**: 96 / 97 items done; S01-O04 needs staging and the product owner.
 
 ## 1. Summary
@@ -46,25 +46,37 @@ Decisions are recorded in ADR-0010 (database sessions) and ADR-0011 (audit hash 
 | Cross-tenant coverage | `TenantCoverageTest` (`app:tests:tenant-coverage`) | ✅ no entity missing |
 | AI SDK | lockfile search | ✅ none installed |
 
+### Staging (2026-12-17)
+
+| Check | Result |
+| --- | --- |
+| `MFA_ENCRYPTION_KEY` in staging `shared/.env.local` | ✅ generated on the server (32 random bytes, base64); never printed or copied; previous file kept as `.env.local.bak-20261217`. The product owner backs the key up with the other stage secrets |
+| `vendor/bin/dep deploy staging` | ✅ release 11 runs `119a8d2`; deploy smoke test passed |
+| Migrations | ✅ current `Version20261217120452`, none unavailable |
+| `app:audit:verify` | ✅ (no chains yet: no tenant on staging) |
+| Failed transport | ✅ empty |
+| HTTP from the server | ✅ `/health` 200 (401 without Basic Auth), `/login` 200, `/api/v1/auth/session` 200 `anonymous`, `/api/v1/me` 401 Problem Details, `/health/ready` 200 with database, storage, heartbeat (9 s) and outbox true |
+| E-mail | ❌ `MAILER_DSN` is `null://null` and `MAILER_FROM` is not set: staging sends no e-mail, so S01-O04 is blocked |
+
 ## 4. Master check (Part A) status
 
 | Area | Status |
 | --- | --- |
-| A1 Build & static | ✅ local; repeat on the exact `main` commit |
+| A1 Build & static | ✅ full `bin/check` on `119a8d2` (`main`), clean tree |
 | A2 Fresh install & upgrade | ✅ see §3 |
 | A3 Tests | ✅; the AI eval suite starts in Step 07 |
 | A4 Security & privacy | ✅ local (gitleaks, rate limits, personal-data snapshot, audit metadata allowlist). **Open:** 200-line staging log sample; securityheaders.com grade on staging |
 | A5 Accessibility | ✅ axe 0 violations on all Step 01 routes; keyboard use covered by E2E forms and native `<dialog>`. **Open:** manual VoiceOver pass of the sign-in and security flows (product owner) |
 | A6 Performance | ✅ bundle budget. **Open:** login p95 on staging |
-| A7 Operations | **Open:** staging deploy of the merge commit, health and cron after the deploy, empty failed transport |
+| A7 Operations | ✅ staging deploy of `119a8d2`, health, cron heartbeat, empty failed transport |
 | A8 Bugs & docs | ✅ no open S0–S2 defects; docs updated (spec, ADRs, module map, glossary, runbook, guide, CHANGELOG) |
 
 ## 5. Commands that could not be run
 
 | Command / check | Reason | Follow-up |
 | --- | --- | --- |
-| Reset and break-glass e-mail on staging (S01-O04) | Deploys go from `main` only; staging `shared/.env.local` still needs `MAILER_FROM` and `MFA_ENCRYPTION_KEY` | Product owner sets the keys; merge, deploy, request a reset link on staging |
-| Staging log sample, security headers grade, login p95 | Need the deployed gate commit | After the staging deploy |
+| Reset and break-glass e-mail on staging (S01-O04) | Staging has no SMTP mailbox: `MAILER_DSN=null://null`, no `MAILER_FROM` | Product owner creates a KAS mailbox and sets `MAILER_DSN` and `MAILER_FROM`; then create a staging tenant and request a reset link |
+| Staging log sample, security headers grade, login p95 | Need a staging tenant and real sign-ins | Together with S01-O04 |
 | Manual screen-reader pass | Needs a person | Product owner, VoiceOver on macOS |
 
 ## 6. Findings during the gate review
