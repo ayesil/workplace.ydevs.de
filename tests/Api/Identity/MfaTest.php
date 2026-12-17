@@ -53,7 +53,7 @@ final class MfaTest extends WebTestCase
 
         $stored = $this->connection()->fetchOne('SELECT encrypted_secret FROM identity_mfa_totp ORDER BY created_at DESC, id DESC LIMIT 1');
         self::assertIsString($stored);
-        self::assertStringStartsWith('v1.', $stored);
+        self::assertStringStartsWith('v2.', $stored);
         self::assertStringNotContainsString(Base32::encode($secret), $stored);
     }
 

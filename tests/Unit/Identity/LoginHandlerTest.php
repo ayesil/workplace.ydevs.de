@@ -347,6 +347,11 @@ final class LoginHandlerTest extends TestCase
             public function remove(MfaTotp $totp): void
             {
             }
+
+            public function all(): array
+            {
+                return [];
+            }
         };
     }
 

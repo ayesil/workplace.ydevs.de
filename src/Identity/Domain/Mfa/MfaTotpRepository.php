@@ -13,4 +13,9 @@ interface MfaTotpRepository
     public function findForUser(UserId $user): ?MfaTotp;
 
     public function remove(MfaTotp $totp): void;
+
+    /**
+     * @return list<MfaTotp>
+     */
+    public function all(): array;
 }

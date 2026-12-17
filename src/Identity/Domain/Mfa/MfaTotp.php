@@ -62,6 +62,12 @@ class MfaTotp implements RecordsEvents
         return $this->encryptedSecret;
     }
 
+    /** Key rotation: the same secret, encrypted with the current key. */
+    public function replaceEncryptedSecret(string $encryptedSecret): void
+    {
+        $this->encryptedSecret = $encryptedSecret;
+    }
+
     public function isConfirmed(): bool
     {
         return $this->confirmedAt instanceof DateTimeImmutable;

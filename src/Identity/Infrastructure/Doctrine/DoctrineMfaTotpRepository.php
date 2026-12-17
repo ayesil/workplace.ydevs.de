@@ -33,4 +33,9 @@ final readonly class DoctrineMfaTotpRepository implements MfaTotpRepository
         // The unique key on user_id needs the delete before a new enrolment is inserted.
         $this->entityManager->flush();
     }
+
+    public function all(): array
+    {
+        return array_values($this->entityManager->getRepository(MfaTotp::class)->findAll());
+    }
 }

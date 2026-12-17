@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Shared\UI\Http;
 
 use App\Shared\Infrastructure\Health\HeartbeatStore;
+use App\Shared\Infrastructure\Outbox\OutboxMessage;
 use DateTimeImmutable;
 use Doctrine\DBAL\Connection;
 use OpenApi\Attributes as OA;
@@ -56,6 +57,7 @@ final readonly class HealthController
             'database' => $this->checkDatabase(),
             'storage' => is_dir($this->storageDir) ? is_writable($this->storageDir) : is_writable(\dirname($this->storageDir)),
             'heartbeat' => $this->checkHeartbeat(),
+            'outbox' => 0 === $this->stuckOutboxRows(),
         ];
         $lastHeartbeat = $this->heartbeats->lastHandledAt();
         $ok = !\in_array(false, $checks, true);
@@ -64,7 +66,27 @@ final readonly class HealthController
             'status' => $ok ? 'ok' : 'degraded',
             'checks' => $checks,
             'heartbeatAgeSeconds' => $lastHeartbeat instanceof DateTimeImmutable ? $this->clock->now()->getTimestamp() - $lastHeartbeat->getTimestamp() : null,
+            'outboxPending' => $this->number('SELECT COUNT(*) FROM outbox_message WHERE relayed_at IS NULL'),
+            'outboxOldestPendingSeconds' => $this->number('SELECT TIMESTAMPDIFF(SECOND, MIN(created_at), UTC_TIMESTAMP()) FROM outbox_message WHERE relayed_at IS NULL'),
+            'queueLagSeconds' => $this->number("SELECT TIMESTAMPDIFF(SECOND, MIN(available_at), UTC_TIMESTAMP()) FROM messenger_messages WHERE queue_name = 'async' AND delivered_at IS NULL"),
         ], $ok ? 200 : 503, ['Cache-Control' => 'no-store']);
+    }
+
+    /** Rows that used up their attempts need an operator (runbook, outbox). */
+    private function stuckOutboxRows(): int
+    {
+        return $this->number('SELECT COUNT(*) FROM outbox_message WHERE relayed_at IS NULL AND attempts >= '.OutboxMessage::MAX_ATTEMPTS) ?? 1;
+    }
+
+    private function number(string $sql): ?int
+    {
+        try {
+            $value = $this->connection->fetchOne($sql);
+        } catch (Throwable) {
+            return null;
+        }
+
+        return is_numeric($value) ? (int) $value : null;
     }
 
     private function checkDatabase(): bool

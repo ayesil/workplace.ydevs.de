@@ -46,14 +46,16 @@ final readonly class RecoveryCodes
             return false;
         }
 
-        $stored = $this->codes->findByHash($this->crypto->hashRecoveryCode($normalised));
-        if (!$stored instanceof RecoveryCode || $stored->isUsed() || !$stored->userId()->equals($user)) {
-            return false;
+        foreach ($this->crypto->recoveryCodeHashCandidates($normalised) as $hash) {
+            $stored = $this->codes->findByHash($hash);
+            if ($stored instanceof RecoveryCode && !$stored->isUsed() && $stored->userId()->equals($user)) {
+                $stored->use($now);
+
+                return true;
+            }
         }
 
-        $stored->use($now);
-
-        return true;
+        return false;
     }
 
     public function removeAll(UserId $user): void

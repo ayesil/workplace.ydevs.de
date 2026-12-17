@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Identity\Application\Api;
 
+use App\Identity\Application\Login\PasswordHasher;
 use App\Identity\Domain\EmailAddress;
 use App\Identity\Domain\User;
 use App\Identity\Domain\UserRepository;
@@ -11,6 +12,7 @@ use App\Shared\Domain\Id\IdGenerator;
 use App\Shared\Domain\Id\UserId;
 use InvalidArgumentException;
 use Psr\Clock\ClockInterface;
+use SensitiveParameter;
 
 /**
  * The only entry point other modules use to work with accounts (module-map §3).
@@ -22,6 +24,7 @@ final readonly class IdentityFacade
         private UserRepository $users,
         private IdGenerator $ids,
         private ClockInterface $clock,
+        private PasswordHasher $hasher,
     ) {
     }
 
@@ -41,6 +44,22 @@ final readonly class IdentityFacade
         $this->users->add($user);
 
         return $user->id();
+    }
+
+    /**
+     * Sets a password only when the account has none (demo seed). Returns
+     * false when a password exists already.
+     */
+    public function setInitialPassword(UserId $id, #[SensitiveParameter] string $password): bool
+    {
+        $user = $this->users->find($id);
+        if (!$user instanceof User || $user->hasPassword()) {
+            return false;
+        }
+
+        $user->changePasswordHash($this->hasher->hash($password));
+
+        return true;
     }
 
     public function accountIdByEmail(string $email): ?UserId
