@@ -51,7 +51,8 @@ final readonly class SymfonyPasswordResetMailer implements PasswordResetMailer
             ->locale($locale)
             ->context([
                 'name' => $user->displayName(),
-                'resetUrl' => rtrim($this->appUrl, '/').'/password/reset/'.$token,
+                // In the fragment, the token never reaches server logs or a Referer header.
+                'resetUrl' => rtrim($this->appUrl, '/').'/password/reset#'.$token,
                 'minutes' => 30,
                 'locale' => $locale,
             ]);

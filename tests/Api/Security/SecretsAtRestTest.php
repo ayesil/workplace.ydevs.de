@@ -53,7 +53,7 @@ final class SecretsAtRestTest extends WebTestCase
         $messages = self::getMailerMessages();
         $mail = end($messages);
         self::assertInstanceOf(Email::class, $mail);
-        self::assertSame(1, preg_match('#/password/reset/([A-Za-z0-9_-]{43})#', (string) $mail->getTextBody(), $match));
+        self::assertSame(1, preg_match('#/password/reset\#([A-Za-z0-9_-]{43})#', (string) $mail->getTextBody(), $match));
         $secrets[] = $match[1];
         $newPassword = 'Neues-Passwort-fuer-den-Test';
         $this->send('POST', '/api/v1/auth/password/reset', ['token' => $match[1], 'password' => $newPassword]);

@@ -121,7 +121,9 @@ final class BreakGlassTest extends WebTestCase
         self::assertResponseStatusCodeSame(401);
 
         self::getContainer()->get(TenantContext::class)->reset();
-        self::assertSame(1, $this->breakGlass()->endExpired());
+        // Grants of earlier tests in the shared test database may expire as well.
+        self::assertGreaterThanOrEqual(1, $this->breakGlass()->endExpired());
+        self::assertNotNull($this->connection()->fetchOne('SELECT ended_at FROM platform_break_glass_grant WHERE id = ?', [$grant->id()->toBinary()]));
         $events = $this->connection()->fetchFirstColumn('SELECT action FROM audit_event WHERE chain = ? ORDER BY sequence', [$target->tenantId->toString()]);
         self::assertSame(['break_glass.started', 'break_glass.ended'], \array_slice($events, -2));
     }

@@ -78,7 +78,7 @@ Step 01 screens are unstyled but accessible (design system arrives in Step 02).
 | --- | --- | --- | --- | --- |
 | Login | `/login`, `/{tenantSlug}/login` | "Anmelden" | idle, submitting, generic error, rate-limited (shows wait time), locked | One field "E-Mail-Adresse oder Personalnummer" + password |
 | MFA challenge | `/login/mfa` | "Bestätigen" | idle, wrong code, recovery-code mode, too many attempts | Numeric keyboard for TOTP |
-| Forgot / reset password | `/password/forgot`, `/password/reset/{token}` | "Link senden" / "Passwort speichern" | sent (always), invalid/expired token, policy errors | — |
+| Forgot / reset password | `/password/forgot`, `/password/reset#{token}` (token in the fragment: not sent to the server, not in logs) | "Link senden" / "Passwort speichern" | sent (always), invalid/expired token, policy errors | — |
 | MFA enrolment | `/me/security` | "Aktivieren" | QR + manual key, confirm, recovery codes shown once (copy, download .txt) | — |
 | Sessions | `/me/security` | "Abmelden" per session, "Alle anderen abmelden" | list, current marked, empty, error | — |
 | Tenant switch | header menu | select tenant | single tenant (hidden), several tenants | — |

@@ -8,7 +8,9 @@ use App\Identity\Application\Api\CurrentSession;
 use App\Identity\Application\Api\SessionPrincipal;
 use App\Identity\Application\Session\EndSession;
 use App\Identity\Domain\Session\SessionEndReason;
+use App\Identity\Infrastructure\Security\AuthenticatedMember;
 use App\Identity\UI\Http\Security\LoginAuthenticator;
+use App\Shared\Application\Security\ReadOnlyOperator;
 use App\Shared\Infrastructure\Http\CsrfProtectionSubscriber;
 use OpenApi\Attributes as OA;
 use Symfony\Bundle\SecurityBundle\Security;
@@ -39,6 +41,27 @@ final readonly class AuthController
         $request->getSession()->start();
 
         return new JsonResponse(['token' => $this->csrfTokens->getToken(CsrfProtectionSubscriber::TOKEN_ID)->getValue()], headers: ['Cache-Control' => 'no-store']);
+    }
+
+    /**
+     * What the SPA should show after a reload: the sign-in, the MFA step, the
+     * MFA enrolment an admin must do first, or the app.
+     */
+    #[Route('/api/v1/auth/session', name: 'api_auth_session', methods: ['GET'])]
+    #[OA\Get(summary: 'State of the current session', tags: ['Auth'])]
+    #[OA\Response(response: 200, description: 'Always 200.', content: new OA\JsonContent(required: ['state'], properties: [new OA\Property(property: 'state', type: 'string', enum: ['anonymous', 'mfa_pending', 'mfa_enrolment_required', 'active', 'break_glass'])]))]
+    public function session(): JsonResponse
+    {
+        $user = $this->security->getUser();
+        $state = match (true) {
+            $user instanceof AuthenticatedMember && $user->isMfaPending() => 'mfa_pending',
+            $user instanceof AuthenticatedMember && $user->isMfaEnrolmentRequired() => 'mfa_enrolment_required',
+            $user instanceof AuthenticatedMember => 'active',
+            $user instanceof ReadOnlyOperator => 'break_glass',
+            default => 'anonymous',
+        };
+
+        return new JsonResponse(['state' => $state], headers: ['Cache-Control' => 'no-store']);
     }
 
     /** Handled by LoginAuthenticator; this action only runs if the authenticator is not active. */

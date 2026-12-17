@@ -27,3 +27,17 @@ rate_limiter:
             policy: sliding_window
             limit: 5
             interval: '5 minutes'
+
+# DDEV only: the E2E suite signs in and requests reset links many times from
+# one address. The per-account limits stay as in production.
+when@dev:
+    rate_limiter:
+        limiters:
+            login_ip:
+                policy: sliding_window
+                limit: 1000
+                interval: '1 minute'
+            password_reset_ip:
+                policy: sliding_window
+                limit: 1000
+                interval: '1 hour'

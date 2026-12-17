@@ -9,11 +9,13 @@ use App\Identity\Application\Api\CurrentSession;
 use App\Identity\Application\Api\IdentityFacade;
 use App\Shared\Application\Module\Entitlements;
 use App\Shared\Application\Permission\PermissionChecker;
+use App\Shared\Domain\Tenancy\TenantId;
 use App\Tenant\Application\Api\TenantDirectory;
 use App\Tenant\Domain\Tenant;
 use App\Tenant\Domain\TenantRepository;
 use OpenApi\Attributes as OA;
 use Symfony\Component\HttpFoundation\JsonResponse;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 
@@ -31,6 +33,25 @@ final readonly class MeController
         private Entitlements $entitlements,
         private TenantDirectory $directory,
     ) {
+    }
+
+    /** Shows the company name on the tenant login URL `/{slug}/login`. Tenant login URLs are public. */
+    #[Route('/api/v1/auth/tenants/{slug}', name: 'api_auth_tenant', requirements: ['slug' => '[a-z0-9-]{3,40}'], methods: ['GET'])]
+    #[OA\Get(summary: 'Public name of a tenant for its login page', tags: ['Auth'])]
+    #[OA\Response(response: 200, description: 'The tenant exists and is active.', content: new OA\JsonContent(required: ['slug', 'name'], properties: [
+        new OA\Property(property: 'slug', type: 'string'),
+        new OA\Property(property: 'name', type: 'string'),
+    ]))]
+    #[OA\Response(response: 404, description: 'Unknown or suspended tenant.')]
+    public function tenantLogin(string $slug): JsonResponse
+    {
+        $tenant = $this->directory->activeTenantId($slug);
+        $name = $tenant instanceof TenantId ? $this->directory->name($tenant) : null;
+        if (null === $name) {
+            throw new NotFoundHttpException();
+        }
+
+        return new JsonResponse(['slug' => $slug, 'name' => $name]);
     }
 
     #[Route('/api/v1/me/memberships', name: 'api_me_memberships', methods: ['GET'])]

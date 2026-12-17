@@ -1,15 +1,19 @@
 import { useTranslation } from 'react-i18next';
-import { LanguageSwitch } from '@/ui/LanguageSwitch';
 
-export function HomePage() {
+interface HomePageProps {
+  name: string;
+  tenant: string;
+}
+
+/** Start page after sign-in; the dashboard follows in a later step. */
+export function HomePage({ name, tenant }: HomePageProps) {
   const { t } = useTranslation('home');
 
   return (
-    <main className="placeholder">
-      <p className="placeholder__eyebrow">{t('eyebrow')}</p>
-      <h1>{t('title')}</h1>
-      <p>{t('text')}</p>
-      <LanguageSwitch />
+    <main className="page">
+      <p className="page__eyebrow">{t('eyebrow')}</p>
+      <h1>{t('title', { name })}</h1>
+      <p>{t('text', { tenant })}</p>
     </main>
   );
 }

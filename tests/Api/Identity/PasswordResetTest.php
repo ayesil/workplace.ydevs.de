@@ -184,7 +184,7 @@ final class PasswordResetTest extends WebTestCase
         $messages = self::getMailerMessages();
         $message = end($messages);
         self::assertInstanceOf(Email::class, $message);
-        self::assertSame(1, preg_match('#/password/reset/([A-Za-z0-9_-]{43})#', (string) $message->getTextBody(), $match));
+        self::assertSame(1, preg_match('#/password/reset\#([A-Za-z0-9_-]{43})#', (string) $message->getTextBody(), $match));
 
         return $match[1];
     }

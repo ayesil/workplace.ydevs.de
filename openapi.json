@@ -35,6 +35,42 @@
                 }
             }
         },
+        "/api/v1/auth/session": {
+            "get": {
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "State of the current session",
+                "operationId": "get_api_auth_session",
+                "responses": {
+                    "200": {
+                        "description": "Always 200.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "required": [
+                                        "state"
+                                    ],
+                                    "properties": {
+                                        "state": {
+                                            "type": "string",
+                                            "enum": [
+                                                "anonymous",
+                                                "mfa_pending",
+                                                "mfa_enrolment_required",
+                                                "active",
+                                                "break_glass"
+                                            ]
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/api/v1/auth/login": {
             "post": {
                 "tags": [
@@ -850,6 +886,53 @@
                     },
                     "422": {
                         "description": "`kernel-module` or `unknown-module`."
+                    }
+                }
+            }
+        },
+        "/api/v1/auth/tenants/{slug}": {
+            "get": {
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "Public name of a tenant for its login page",
+                "operationId": "get_api_auth_tenant",
+                "parameters": [
+                    {
+                        "name": "slug",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "[a-z0-9-]{3,40}"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The tenant exists and is active.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "required": [
+                                        "slug",
+                                        "name"
+                                    ],
+                                    "properties": {
+                                        "slug": {
+                                            "type": "string"
+                                        },
+                                        "name": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Unknown or suspended tenant."
                     }
                 }
             }

@@ -23,6 +23,8 @@ final class RegisteredPermissionsTest extends KernelTestCase
     /** Routes that need a session but no permission: the own profile and logout. */
     private const array WITHOUT_PERMISSION = [
         'api_auth_break_glass',
+        'api_auth_session',
+        'api_auth_tenant',
         'api_auth_csrf',
         'api_auth_login',
         'api_auth_logout',
