@@ -32,6 +32,12 @@ final readonly class EnterTenantContextListener
             return;
         }
 
+        // The tenant switch works in two tenants one after the other and
+        // scopes each step itself (SwitchTenant).
+        if (false === $event->getRequest()->attributes->get('_tenant_context')) {
+            return;
+        }
+
         $principal = $this->currentSession->principal();
         if ($principal instanceof SessionPrincipal) {
             $this->tenantContext->enter($principal->tenantId);

@@ -47,6 +47,25 @@ final readonly class TenantDirectory
     }
 
     /**
+     * Active memberships of $user in active tenants, for the tenant switcher.
+     *
+     * @return list<array{membershipId: string, tenantId: string, slug: string, name: string}>
+     */
+    public function activeMembershipsOf(UserId $user): array
+    {
+        $memberships = $this->tenantContext->runAsPlatform('Account: list the own active memberships', fn (): array => $this->memberships->activeForUser($user));
+        $result = [];
+        foreach ($memberships as $membership) {
+            $tenant = $this->tenants->find($membership->tenantId());
+            if ($tenant instanceof Tenant && $tenant->isActive()) {
+                $result[] = ['membershipId' => $membership->id()->toString(), 'tenantId' => $tenant->id()->toString(), 'slug' => $tenant->slug()->value, 'name' => $tenant->name()];
+            }
+        }
+
+        return $result;
+    }
+
+    /**
      * Accounts with an active membership and the owner role.
      *
      * @return list<UserId>

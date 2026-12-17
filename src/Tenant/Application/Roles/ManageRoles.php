@@ -142,6 +142,7 @@ final readonly class ManageRoles
             foreach (array_diff_key($current, $wanted) as $assignment) {
                 $removedRole = $this->roles->get($assignment->roleId());
                 $changed[] = $removedRole;
+                $assignment->recordRevoked($this->clock->now());
                 $this->roles->unassign($assignment);
                 $this->audit->record(AuditAction::RoleRemoved, ['roleId' => $removedRole->id()->toString(), 'roleName' => $removedRole->name()], 'Membership', $membershipId->toString());
             }

@@ -158,6 +158,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/password": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Change the own password (needs re-authentication) */
+        post: operations["post_api_me_password"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me/sessions": {
         parameters: {
             query?: never;
@@ -227,6 +244,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/active-membership": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Switch to another tenant of the own account */
+        post: operations["post_api_me_active_membership"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/break-glass": {
         parameters: {
             query?: never;
@@ -272,6 +306,23 @@ export interface paths {
         get: operations["get_api_tenant_entitlements"];
         /** Switch modules on or off */
         put: operations["put_api_tenant_entitlements_change"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/memberships": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Active memberships of the own account, for the tenant switcher */
+        get: operations["get_api_me_memberships"];
+        put?: never;
         post?: never;
         delete?: never;
         options?: never;
@@ -403,6 +454,10 @@ export interface components {
             token: string;
             /** @default  */
             password: string;
+        };
+        SwitchTenantRequest: {
+            /** @default  */
+            tenantId: string;
         };
         EntitlementsRequest: {
             /** @default [] */
@@ -566,13 +621,6 @@ export interface operations {
                     };
                 };
             };
-            /** @description Fifth wrong code (`mfa-attempts-exceeded`): the session is ended; sign in again. */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
             /** @description No sign-in waiting for a code. */
             403: {
                 headers: {
@@ -582,6 +630,13 @@ export interface operations {
             };
             /** @description Wrong code (`mfa-invalid-code`). */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Fifth wrong code (`mfa-attempts-exceeded`): the session is ended; sign in again. */
+            429: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -795,6 +850,48 @@ export interface operations {
             };
         };
     };
+    post_api_me_password: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /**
+                     * Format: password
+                     * @description The new password (12–128 characters).
+                     */
+                    password: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Changed. Every other session of the account is ended. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Re-authentication needed (`reauthentication-required`). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The password breaks the policy (`password` field). */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     get_api_me_sessions: {
         parameters: {
             query?: never;
@@ -958,6 +1055,43 @@ export interface operations {
             };
         };
     };
+    post_api_me_active_membership: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    tenantId: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Switched. The session ID is new and CSRF tokens are rotated; clear every client cache. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "authenticated" | "mfa_enrolment_required";
+                    };
+                };
+            };
+            /** @description No active membership in that tenant. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     post_api_auth_break_glass: {
         parameters: {
             query?: never;
@@ -1074,6 +1208,36 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    get_api_me_memberships: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One entry per active tenant; the current one is marked. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            /** Format: uuid */
+                            membershipId: string;
+                            /** Format: uuid */
+                            tenantId: string;
+                            slug: string;
+                            name: string;
+                            current: boolean;
+                        }[];
+                    };
+                };
             };
         };
     };

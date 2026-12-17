@@ -43,6 +43,8 @@ final class LoginAuthenticator extends AbstractAuthenticator implements Authenti
         private readonly RateLimiterFactoryInterface $ipLimiter,
         #[Autowire(service: 'limiter.login_identifier')]
         private readonly RateLimiterFactoryInterface $identifierLimiter,
+        #[Autowire(service: 'limiter.login_identifier_hourly')]
+        private readonly RateLimiterFactoryInterface $identifierHourlyLimiter,
     ) {
     }
 
@@ -56,7 +58,10 @@ final class LoginAuthenticator extends AbstractAuthenticator implements Authenti
         [$identifier, $password, $tenant] = $this->credentials($request);
 
         $this->consume($this->ipLimiter, $request->getClientIp() ?? 'unknown');
+        // Two stages: 5 per minute, then 20 per hour, so the wait grows with
+        // continued guessing (progressive delay, S01-B33).
         $this->consume($this->identifierLimiter, $this->identifierKey($identifier, $tenant));
+        $this->consume($this->identifierHourlyLimiter, $this->identifierKey($identifier, $tenant));
 
         $principal = ($this->login)(new LoginAttempt($identifier, $password, $tenant, $request->headers->get('User-Agent'), $request->getClientIp()));
         if (!$principal instanceof SessionPrincipal) {
@@ -64,6 +69,7 @@ final class LoginAuthenticator extends AbstractAuthenticator implements Authenti
         }
 
         $this->identifierLimiter->create($this->identifierKey($identifier, $tenant))->reset();
+        $this->identifierHourlyLimiter->create($this->identifierKey($identifier, $tenant))->reset();
         $member = AuthenticatedMember::fromPrincipal($principal);
 
         return new SelfValidatingPassport(new UserBadge($member->getUserIdentifier(), static fn (): AuthenticatedMember => $member));

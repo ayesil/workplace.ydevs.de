@@ -178,7 +178,7 @@
                             }
                         }
                     },
-                    "401": {
+                    "429": {
                         "description": "Fifth wrong code (`mfa-attempts-exceeded`): the session is ended; sign in again."
                     },
                     "403": {
@@ -422,6 +422,46 @@
                 }
             }
         },
+        "/api/v1/me/password": {
+            "post": {
+                "tags": [
+                    "Me"
+                ],
+                "summary": "Change the own password (needs re-authentication)",
+                "operationId": "post_api_me_password",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "password"
+                                ],
+                                "properties": {
+                                    "password": {
+                                        "description": "The new password (12\u2013128 characters).",
+                                        "type": "string",
+                                        "format": "password"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "204": {
+                        "description": "Changed. Every other session of the account is ended."
+                    },
+                    "403": {
+                        "description": "Re-authentication needed (`reauthentication-required`)."
+                    },
+                    "422": {
+                        "description": "The password breaks the policy (`password` field)."
+                    }
+                }
+            }
+        },
         "/api/v1/me/sessions": {
             "get": {
                 "tags": [
@@ -612,6 +652,61 @@
                 }
             }
         },
+        "/api/v1/me/active-membership": {
+            "post": {
+                "tags": [
+                    "Me"
+                ],
+                "summary": "Switch to another tenant of the own account",
+                "operationId": "post_api_me_active_membership",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "tenantId"
+                                ],
+                                "properties": {
+                                    "tenantId": {
+                                        "type": "string",
+                                        "format": "uuid"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Switched. The session ID is new and CSRF tokens are rotated; clear every client cache.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "required": [
+                                        "status"
+                                    ],
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "enum": [
+                                                "authenticated",
+                                                "mfa_enrolment_required"
+                                            ]
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "No active membership in that tenant."
+                    }
+                }
+            }
+        },
         "/api/v1/auth/break-glass": {
             "post": {
                 "tags": [
@@ -755,6 +850,64 @@
                     },
                     "422": {
                         "description": "`kernel-module` or `unknown-module`."
+                    }
+                }
+            }
+        },
+        "/api/v1/me/memberships": {
+            "get": {
+                "tags": [
+                    "Me"
+                ],
+                "summary": "Active memberships of the own account, for the tenant switcher",
+                "operationId": "get_api_me_memberships",
+                "responses": {
+                    "200": {
+                        "description": "One entry per active tenant; the current one is marked.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "required": [
+                                        "items"
+                                    ],
+                                    "properties": {
+                                        "items": {
+                                            "type": "array",
+                                            "items": {
+                                                "required": [
+                                                    "membershipId",
+                                                    "tenantId",
+                                                    "slug",
+                                                    "name",
+                                                    "current"
+                                                ],
+                                                "properties": {
+                                                    "membershipId": {
+                                                        "type": "string",
+                                                        "format": "uuid"
+                                                    },
+                                                    "tenantId": {
+                                                        "type": "string",
+                                                        "format": "uuid"
+                                                    },
+                                                    "slug": {
+                                                        "type": "string"
+                                                    },
+                                                    "name": {
+                                                        "type": "string"
+                                                    },
+                                                    "current": {
+                                                        "type": "boolean"
+                                                    }
+                                                },
+                                                "type": "object"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -1267,6 +1420,15 @@
                         "type": "string",
                         "default": "",
                         "maxLength": 4096
+                    }
+                },
+                "type": "object"
+            },
+            "SwitchTenantRequest": {
+                "properties": {
+                    "tenantId": {
+                        "type": "string",
+                        "default": ""
                     }
                 },
                 "type": "object"

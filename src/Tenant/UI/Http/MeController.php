@@ -9,6 +9,7 @@ use App\Identity\Application\Api\CurrentSession;
 use App\Identity\Application\Api\IdentityFacade;
 use App\Shared\Application\Module\Entitlements;
 use App\Shared\Application\Permission\PermissionChecker;
+use App\Tenant\Application\Api\TenantDirectory;
 use App\Tenant\Domain\Tenant;
 use App\Tenant\Domain\TenantRepository;
 use OpenApi\Attributes as OA;
@@ -28,7 +29,27 @@ final readonly class MeController
         private TenantRepository $tenants,
         private PermissionChecker $permissions,
         private Entitlements $entitlements,
+        private TenantDirectory $directory,
     ) {
+    }
+
+    #[Route('/api/v1/me/memberships', name: 'api_me_memberships', methods: ['GET'])]
+    #[OA\Get(summary: 'Active memberships of the own account, for the tenant switcher', tags: ['Me'])]
+    #[OA\Response(response: 200, description: 'One entry per active tenant; the current one is marked.', content: new OA\JsonContent(required: ['items'], properties: [
+        new OA\Property(property: 'items', type: 'array', items: new OA\Items(required: ['membershipId', 'tenantId', 'slug', 'name', 'current'], properties: [
+            new OA\Property(property: 'membershipId', type: 'string', format: 'uuid'),
+            new OA\Property(property: 'tenantId', type: 'string', format: 'uuid'),
+            new OA\Property(property: 'slug', type: 'string'),
+            new OA\Property(property: 'name', type: 'string'),
+            new OA\Property(property: 'current', type: 'boolean'),
+        ], type: 'object')),
+    ]))]
+    public function memberships(): JsonResponse
+    {
+        $principal = $this->currentSession->principal() ?? throw new UnauthorizedHttpException('Session');
+        $items = array_map(static fn (array $entry): array => $entry + ['current' => $entry['membershipId'] === $principal->membershipId->toString()], $this->directory->activeMembershipsOf($principal->userId));
+
+        return new JsonResponse(['items' => $items], headers: ['Cache-Control' => 'no-store']);
     }
 
     #[Route('/api/v1/me', name: 'api_me', methods: ['GET'])]
@@ -50,7 +71,7 @@ final readonly class MeController
         new OA\Property(property: 'modules', type: 'array', items: new OA\Items(type: 'string')),
     ]))]
     #[OA\Response(response: 401, description: 'Not signed in or the session has expired.')]
-    public function __invoke(): JsonResponse
+    public function me(): JsonResponse
     {
         $principal = $this->currentSession->principal() ?? throw new UnauthorizedHttpException('Session');
         $account = $this->identity->accountSummary($principal->userId);

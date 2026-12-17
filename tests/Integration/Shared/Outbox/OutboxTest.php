@@ -14,6 +14,7 @@ use App\Tenant\Application\CreateTenant\CreateTenant;
 use App\Tenant\Application\CreateTenant\CreateTenantHandler;
 use App\Tenant\Application\CreateTenant\TenantSlugTaken;
 use App\Tenant\Domain\Event\MembershipActivated;
+use App\Tenant\Domain\Event\RoleAssigned;
 use App\Tenant\Domain\Event\TenantCreated;
 use DateTimeImmutable;
 use Doctrine\DBAL\Connection;
@@ -64,7 +65,7 @@ final class OutboxTest extends KernelTestCase
         $created = $this->createTenant($this->slug());
 
         $rows = $this->pending();
-        self::assertSame([TenantCreated::class, MembershipActivated::class], array_column($rows, 'type'));
+        self::assertSame([TenantCreated::class, MembershipActivated::class, RoleAssigned::class], array_column($rows, 'type'));
         foreach ($rows as $row) {
             self::assertSame($created->tenantId->uuid()->toBinary(), $row['tenant_id']);
         }
@@ -89,12 +90,12 @@ final class OutboxTest extends KernelTestCase
     {
         $created = $this->createTenant($this->slug());
 
-        self::assertSame(2, $this->relay->relay());
+        self::assertSame(3, $this->relay->relay());
         self::assertSame(0, $this->relay->relay());
         self::assertSame([], $this->pending());
 
         $sent = $this->async->getSent();
-        self::assertCount(2, $sent);
+        self::assertCount(3, $sent);
         $first = $sent[0]->getMessage();
         self::assertInstanceOf(TenantCreated::class, $first);
         self::assertTrue($first->tenant->equals($created->tenantId));
@@ -116,7 +117,7 @@ final class OutboxTest extends KernelTestCase
         ], ['id' => ParameterType::BINARY]);
         $this->createTenant($this->slug());
 
-        self::assertSame(2, $this->relay->relay());
+        self::assertSame(3, $this->relay->relay());
 
         $row = $this->row($broken);
         self::assertNull($row['relayed_at']);
@@ -141,8 +142,8 @@ final class OutboxTest extends KernelTestCase
 
         $deleted = $this->relay->purgeRelayedBefore(new DateTimeImmutable('-7 days'));
 
-        self::assertSame(2, $deleted);
-        self::assertCount(2, $this->pending());
+        self::assertSame(3, $deleted, 'The three events of the first tenant.');
+        self::assertCount(3, $this->pending());
     }
 
     public function testTheCronTickRelaysPendingEvents(): void

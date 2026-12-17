@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace App\Identity\Application\Password;
 
-use App\Identity\Application\Api\MembershipGate;
-use App\Identity\Application\Api\SecurityPolicyProvider;
 use App\Identity\Application\Login\PasswordHasher;
 use App\Identity\Domain\Event\PasswordChanged;
 use App\Identity\Domain\Password\PasswordResetToken;
@@ -36,8 +34,7 @@ final readonly class ResetPassword
         private PasswordResetTokenRepository $tokens,
         private UserRepository $users,
         private UserSessionRepository $sessions,
-        private MembershipGate $memberships,
-        private SecurityPolicyProvider $policies,
+        private BreachCheckRequirement $breachCheck,
         private PasswordPolicy $passwordPolicy,
         private PasswordHasher $hasher,
         private TenantContext $tenantContext,
@@ -59,7 +56,7 @@ final readonly class ResetPassword
             throw new InvalidPasswordReset(['token' => self::TOKEN_INVALID]);
         }
 
-        $violations = $this->passwordPolicy->violations($newPassword, $this->breachCheckRequired($user));
+        $violations = $this->passwordPolicy->violations($newPassword, $this->breachCheck->isRequiredFor($user->id()));
         if ([] !== $violations) {
             throw new InvalidPasswordReset(['password' => $violations[0]->value]);
         }
@@ -80,16 +77,5 @@ final readonly class ResetPassword
                 }
             });
         });
-    }
-
-    /** The check runs unless every tenant of the account has switched it off. */
-    private function breachCheckRequired(User $user): bool
-    {
-        $tenants = $this->memberships->activeTenants($user->id());
-        if ([] === $tenants) {
-            return true;
-        }
-
-        return array_any($tenants, fn ($tenant): bool => $this->policies->forTenant($tenant)->breachedPasswordCheck);
     }
 }

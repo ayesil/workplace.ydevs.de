@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Tests\Api\Tenant;
 
+use App\Tenant\Domain\Event\RoleAssigned;
+use App\Tenant\Domain\Event\RoleRevoked;
 use App\Tests\Api\Identity\SignsInThroughTheApi;
 use PHPUnit\Framework\Attributes\Group;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
@@ -24,6 +26,7 @@ final class RolesTest extends WebTestCase
         self::assertSame([
             'audit.event.view',
             'identity.mfa.manage_own',
+            'identity.password.change_own',
             'identity.session.manage_own',
             'tenant.entitlement.manage',
             'tenant.role.manage',
@@ -34,7 +37,7 @@ final class RolesTest extends WebTestCase
 
         $this->switchTo($employeeEmail);
         $this->client->request('GET', '/api/v1/me');
-        self::assertSame(['identity.mfa.manage_own', 'identity.session.manage_own'], $this->field('permissions'));
+        self::assertSame(['identity.mfa.manage_own', 'identity.password.change_own', 'identity.session.manage_own'], $this->field('permissions'));
     }
 
     public function testEndpointsDenyWithoutThePermission(): void
@@ -118,6 +121,11 @@ final class RolesTest extends WebTestCase
         $this->switchTo($ownerEmail);
         $this->put('/api/v1/memberships/'.$employeeMembership.'/roles', ['roleIds' => [$employee, $auditor]]);
         self::assertResponseStatusCodeSame(204);
+        self::assertEquals(2, $this->connection()->fetchOne('SELECT COUNT(*) FROM outbox_message WHERE type = ? AND payload LIKE ?', [RoleAssigned::class, '%'.$employeeMembership.'%']), 'The employee role from the fixture and the auditor role.');
+
+        $this->put('/api/v1/memberships/'.$employeeMembership.'/roles', ['roleIds' => [$employee]]);
+        self::assertResponseStatusCodeSame(204);
+        self::assertEquals(1, $this->connection()->fetchOne('SELECT COUNT(*) FROM outbox_message WHERE type = ? AND payload LIKE ?', [RoleRevoked::class, '%'.$employeeMembership.'%']));
     }
 
     public function testTheLastRoleManagerCannotLoseThePermission(): void

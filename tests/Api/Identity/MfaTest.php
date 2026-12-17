@@ -127,8 +127,9 @@ final class MfaTest extends WebTestCase
         }
 
         $this->verify('000000');
-        self::assertResponseStatusCodeSame(401);
+        self::assertResponseStatusCodeSame(429);
         self::assertSame('https://workplace.ydevs.de/problems/mfa-attempts-exceeded', $this->field('type'));
+        self::assertResponseHeaderSame('Retry-After', '1');
         self::assertSame('mfa_failed', $this->lastSessionColumn('end_reason'));
 
         $this->verify($this->code($secret, 0));

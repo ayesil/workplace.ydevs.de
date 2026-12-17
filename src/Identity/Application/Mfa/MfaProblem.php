@@ -5,9 +5,10 @@ declare(strict_types=1);
 namespace App\Identity\Application\Mfa;
 
 use App\Shared\Application\Problem\ProblemAware;
+use App\Shared\Application\Problem\RetryAfter;
 use RuntimeException;
 
-final class MfaProblem extends RuntimeException implements ProblemAware
+final class MfaProblem extends RuntimeException implements ProblemAware, RetryAfter
 {
     private function __construct(private readonly int $status, private readonly string $slug, string $title)
     {
@@ -36,7 +37,7 @@ final class MfaProblem extends RuntimeException implements ProblemAware
 
     public static function attemptsExceeded(): self
     {
-        return new self(401, 'mfa-attempts-exceeded', 'Too many wrong codes; sign in again');
+        return new self(429, 'mfa-attempts-exceeded', 'Too many wrong codes; sign in again');
     }
 
     public static function invalidPassword(): self
@@ -47,6 +48,12 @@ final class MfaProblem extends RuntimeException implements ProblemAware
     public static function reauthenticationRequired(): self
     {
         return new self(403, 'reauthentication-required', 'Confirm your password first');
+    }
+
+    /** After the limit the pending session is gone; a new sign-in can start at once. */
+    public function retryAfterSeconds(): int
+    {
+        return 1;
     }
 
     public function problemStatus(): int

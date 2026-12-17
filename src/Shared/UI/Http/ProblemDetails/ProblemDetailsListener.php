@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Shared\UI\Http\ProblemDetails;
 
 use App\Shared\Application\Problem\ProblemAware;
+use App\Shared\Application\Problem\RetryAfter;
 use App\Shared\Domain\Exception\InvalidIdentifier;
 use App\Shared\Domain\Exception\ResourceNotFound;
 use App\Shared\Infrastructure\Http\CsrfTokenInvalid;
@@ -111,6 +112,10 @@ final readonly class ProblemDetailsListener
         $headers = ['Content-Type' => ProblemDetails::CONTENT_TYPE];
         if ($throwable instanceof HttpExceptionInterface) {
             $headers += array_intersect_key($throwable->getHeaders(), ['Allow' => true, 'Retry-After' => true]);
+        }
+
+        if ($throwable instanceof RetryAfter) {
+            $headers['Retry-After'] = (string) $throwable->retryAfterSeconds();
         }
 
         $event->setResponse(new JsonResponse($problem->toArray(), $status, $headers));

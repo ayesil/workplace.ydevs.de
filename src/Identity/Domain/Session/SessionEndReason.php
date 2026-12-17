@@ -13,4 +13,5 @@ enum SessionEndReason: string
     case AccessLost = 'access_lost';
     case PasswordChanged = 'password_changed';
     case MfaFailed = 'mfa_failed';
+    case TenantSwitched = 'tenant_switched';
 }

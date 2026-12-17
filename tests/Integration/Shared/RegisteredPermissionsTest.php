@@ -31,6 +31,8 @@ final class RegisteredPermissionsTest extends KernelTestCase
         'api_auth_password_reset',
         'api_auth_reauthenticate',
         'api_me',
+        'api_me_active_membership',
+        'api_me_memberships',
     ];
 
     public function testEveryApiRouteChecksARegisteredPermission(): void

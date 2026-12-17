@@ -206,6 +206,26 @@ class UserSession implements TenantOwned
     }
 
     /**
+     * The session in another tenant after a tenant switch (S01-B23). Device,
+     * network and MFA state carry over; the sign-in time too, so switching
+     * never extends the absolute timeout.
+     */
+    public function continueIn(UserSessionId $id, TenantId $tenant, MembershipId $membership, DateTimeImmutable $now): self
+    {
+        $next = clone $this;
+        $next->id = $id->uuid();
+        $next->tenantId = $tenant->uuid();
+        $next->membershipId = $membership->uuid();
+        $next->lastSeenAt = $now;
+        $next->endedAt = null;
+        $next->endReason = null;
+        $next->mfaFailedAttempts = 0;
+        $next->reauthenticatedAt = null;
+
+        return $next;
+    }
+
+    /**
      * Ends the session once. A second call keeps the first reason.
      */
     public function end(SessionEndReason $reason, DateTimeImmutable $now): void

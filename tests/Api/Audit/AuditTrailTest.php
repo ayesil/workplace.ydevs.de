@@ -81,7 +81,12 @@ final class AuditTrailTest extends WebTestCase
         $this->login($email, 'falsches Passwort');
         $this->login('niemand-'.bin2hex(random_bytes(3)).'@example.test', 'x');
 
-        $failed = array_values(array_filter($this->entries('platform', $before), static fn (array $entry): bool => 'login.failed' === $entry['action']));
+        $this->login($email, self::PASSWORD);
+        $platform = $this->entries('platform', $before);
+        $access = array_values(array_filter($platform, static fn (array $entry): bool => 'platform.access' === $entry['action']));
+        self::assertNotEmpty($access, 'A login without tenant URL reads memberships across tenants and is audited.');
+
+        $failed = array_values(array_filter($platform, static fn (array $entry): bool => 'login.failed' === $entry['action']));
         self::assertCount(2, $failed);
         self::assertSame('anonymous', $failed[0]['actor_type']);
         $first = $failed[0]['metadata'];

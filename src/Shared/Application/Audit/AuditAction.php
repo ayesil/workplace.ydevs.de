@@ -30,6 +30,7 @@ enum AuditAction: string
     case SecurityPolicyChanged = 'security_policy.changed';
     case BreakGlassStarted = 'break_glass.started';
     case BreakGlassEnded = 'break_glass.ended';
+    case PlatformAccess = 'platform.access';
 
     /**
      * @return list<string>
@@ -49,6 +50,7 @@ enum AuditAction: string
             self::SecurityPolicyChanged => ['sessionIdleMinutes', 'sessionAbsoluteMinutes', 'breachedPasswordCheck', 'mfaRequiredForAdmins'],
             self::BreakGlassStarted => ['grantId', 'reason', 'ticket', 'minutes'],
             self::BreakGlassEnded => ['grantId', 'endReason'],
+            self::PlatformAccess => ['reason', 'tenantId'],
             default => [],
         };
     }

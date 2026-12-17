@@ -45,7 +45,7 @@ final readonly class MfaController
     #[OA\Post(summary: 'Complete the sign-in with a TOTP or recovery code', tags: ['Auth'])]
     #[OA\RequestBody(required: true, content: new OA\JsonContent(required: ['code'], properties: [new OA\Property(property: 'code', description: '6-digit TOTP code or a recovery code such as `abcde-fghij`.', type: 'string')]))]
     #[OA\Response(response: 200, description: 'Signed in. The session ID is new and CSRF tokens are rotated.', content: new OA\JsonContent(required: ['status'], properties: [new OA\Property(property: 'status', type: 'string', enum: ['authenticated'])]))]
-    #[OA\Response(response: 401, description: 'Fifth wrong code (`mfa-attempts-exceeded`): the session is ended; sign in again.')]
+    #[OA\Response(response: 429, description: 'Fifth wrong code (`mfa-attempts-exceeded`): the session is ended; sign in again.')]
     #[OA\Response(response: 403, description: 'No sign-in waiting for a code.')]
     #[OA\Response(response: 422, description: 'Wrong code (`mfa-invalid-code`).')]
     public function verify(Request $request, #[MapRequestPayload] MfaCodeRequest $payload): Response
@@ -55,7 +55,7 @@ final readonly class MfaController
         try {
             ($this->verify)($principal, $payload->code);
         } catch (MfaProblem $mfaProblem) {
-            if (401 === $mfaProblem->problemStatus()) {
+            if (429 === $mfaProblem->problemStatus()) {
                 $this->security->logout(false);
                 $request->getSession()->invalidate();
             }

@@ -376,6 +376,11 @@ final class LoginHandlerTest extends TestCase
             {
                 return [];
             }
+
+            public function activeMembershipIn(UserId $user, TenantId $tenant): ?ActiveMembership
+            {
+                return $this->test->membership();
+            }
         };
     }
 
