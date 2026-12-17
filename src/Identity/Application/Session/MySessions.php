@@ -10,6 +10,8 @@ use App\Identity\Domain\Session\SessionEndReason;
 use App\Identity\Domain\Session\UserSession;
 use App\Identity\Domain\Session\UserSessionId;
 use App\Identity\Domain\Session\UserSessionRepository;
+use App\Shared\Application\Audit\AuditAction;
+use App\Shared\Application\Audit\AuditLog;
 use App\Shared\Application\Transaction\TransactionRunner;
 use App\Shared\Domain\Exception\ResourceNotFound;
 use Psr\Clock\ClockInterface;
@@ -25,6 +27,7 @@ final readonly class MySessions
         private SecurityPolicyProvider $policies,
         private TransactionRunner $transactions,
         private ClockInterface $clock,
+        private AuditLog $audit,
     ) {
     }
 
@@ -57,6 +60,7 @@ final readonly class MySessions
             }
 
             $session->end(SessionEndReason::Revoked, $this->clock->now());
+            $this->audit->record(AuditAction::SessionRevoked, ['count' => 1, 'scope' => 'one'], 'UserSession', $id->toString());
         });
     }
 
@@ -72,6 +76,8 @@ final readonly class MySessions
                     ++$count;
                 }
             }
+
+            $this->audit->record(AuditAction::SessionRevoked, ['count' => $count, 'scope' => 'others']);
 
             return $count;
         });

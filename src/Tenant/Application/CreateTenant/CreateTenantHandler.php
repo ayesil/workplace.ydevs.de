@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Tenant\Application\CreateTenant;
 
 use App\Identity\Application\Api\IdentityFacade;
+use App\Shared\Application\Audit\AuditAction;
+use App\Shared\Application\Audit\AuditLog;
 use App\Shared\Application\Permission\RoleTemplate;
 use App\Shared\Application\Tenancy\TenantContext;
 use App\Shared\Application\Transaction\TransactionRunner;
@@ -39,6 +41,7 @@ final readonly class CreateTenantHandler
         private TransactionRunner $transaction,
         private IdGenerator $ids,
         private ClockInterface $clock,
+        private AuditLog $audit,
     ) {
     }
 
@@ -67,6 +70,7 @@ final readonly class CreateTenantHandler
                 $this->memberships->add($membership);
                 $owner = $this->templateRoles->ensure($tenant->id())[RoleTemplate::Owner->value];
                 $this->roles->assign(new MembershipRole($this->ids->generate(), $tenant->id(), $membership->id(), $owner->id(), $now));
+                $this->audit->record(AuditAction::TenantCreated, ['slug' => $tenant->slug()->value], 'Tenant', $tenant->id()->toString(), $tenant->id());
 
                 return new CreatedTenant($tenant->id(), $ownerId, $membership->id());
             });

@@ -8,6 +8,8 @@ use App\Identity\Application\Api\SessionPrincipal;
 use App\Identity\Domain\Session\SessionEndReason;
 use App\Identity\Domain\Session\UserSession;
 use App\Identity\Domain\Session\UserSessionRepository;
+use App\Shared\Application\Audit\AuditAction;
+use App\Shared\Application\Audit\AuditLog;
 use App\Shared\Application\Tenancy\TenantContext;
 use App\Shared\Application\Transaction\TransactionRunner;
 use Psr\Clock\ClockInterface;
@@ -19,6 +21,7 @@ final readonly class EndSession
         private TenantContext $tenantContext,
         private TransactionRunner $transactions,
         private ClockInterface $clock,
+        private AuditLog $audit,
     ) {
     }
 
@@ -28,6 +31,7 @@ final readonly class EndSession
             $session = $this->sessions->find($principal->sessionId);
             if ($session instanceof UserSession && $session->userId()->equals($principal->userId)) {
                 $session->end($reason, $this->clock->now());
+                $this->audit->record(AuditAction::Logout, subjectType: 'UserSession', subjectId: $session->id()->toString());
             }
         }));
     }

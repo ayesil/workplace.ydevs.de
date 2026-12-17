@@ -20,6 +20,9 @@ use App\Identity\Domain\Session\UserSessionId;
 use App\Identity\Domain\Session\UserSessionRepository;
 use App\Identity\Domain\User;
 use App\Identity\Domain\UserRepository;
+use App\Shared\Application\Audit\AuditAction;
+use App\Shared\Application\Audit\AuditActor;
+use App\Shared\Application\Audit\AuditLog;
 use App\Shared\Application\Tenancy\PlatformAccessRecorder;
 use App\Shared\Application\Tenancy\TenantContext;
 use App\Shared\Application\Tenancy\TenantScope;
@@ -101,6 +104,19 @@ final class LoginHandlerTest extends TestCase
     {
         self::assertNull($this->signIn('nobody@example.test', self::PASSWORD));
         self::assertSame(['hash'], $this->hashCalls);
+    }
+
+    public function testEveryFailureIsAuditedWithItsReasonButWithoutTheIdentifier(): void
+    {
+        $this->addUser(self::PASSWORD);
+        $this->signIn('nobody@example.test', self::PASSWORD);
+        $this->signIn(self::EMAIL, 'wrong');
+        $this->membership = null;
+        $this->signIn(self::EMAIL, self::PASSWORD);
+
+        self::assertSame(['unknown_account', 'wrong_password', 'no_active_membership'], array_map(static fn (array $entry): mixed => $entry[1]['reason'], $this->audited));
+        self::assertStringNotContainsString(self::EMAIL, json_encode($this->audited, \JSON_THROW_ON_ERROR));
+        self::assertSame($this->audited[1][1]['identifierHash'], $this->audited[2][1]['identifierHash'], 'The same account gives the same hash.');
     }
 
     public function testWrongPasswordSpendsOneHashOperation(): void
@@ -195,6 +211,8 @@ final class LoginHandlerTest extends TestCase
                 }
             },
             new MockClock('2026-12-16 08:00:00'),
+            $this->auditLog(),
+            'test-secret',
         );
 
         return $handler(new LoginAttempt($identifier, $password, null, 'Mozilla/5.0 (X11; Linux x86_64; rv:121.0) Gecko/20100101 Firefox/121.0', '198.51.100.23'));
@@ -281,6 +299,31 @@ final class LoginHandlerTest extends TestCase
             public function purge(DateTimeImmutable $endedBefore, DateTimeImmutable $lastSeenBefore): int
             {
                 return 0;
+            }
+        };
+    }
+
+    /** @var list<array{string, array<string, mixed>}> */
+    private array $audited = [];
+
+    /**
+     * @param array<string, mixed> $metadata
+     */
+    public function recordAudit(string $action, array $metadata): void
+    {
+        $this->audited[] = [$action, $metadata];
+    }
+
+    private function auditLog(): AuditLog
+    {
+        return new readonly class($this) implements AuditLog {
+            public function __construct(private LoginHandlerTest $test)
+            {
+            }
+
+            public function record(AuditAction $action, array $metadata = [], ?string $subjectType = null, ?string $subjectId = null, TenantId|string|null $chain = null, ?AuditActor $actor = null): void
+            {
+                $this->test->recordAudit($action->value, $metadata);
             }
         };
     }

@@ -7,6 +7,8 @@ namespace App\Tenant\Application\Settings;
 use App\Identity\Application\Api\SecurityPolicy;
 use App\Identity\Application\Api\SecurityPolicyProvider;
 use App\Identity\Application\Api\SessionPolicy;
+use App\Shared\Application\Audit\AuditAction;
+use App\Shared\Application\Audit\AuditLog;
 use App\Shared\Application\Tenancy\TenantContext;
 use App\Shared\Domain\Id\IdGenerator;
 use App\Shared\Domain\Tenancy\TenantId;
@@ -38,6 +40,7 @@ final class TenantSecurityPolicy implements SecurityPolicyProvider, ResetInterfa
         private readonly IdGenerator $ids,
         private readonly ClockInterface $clock,
         private readonly LoggerInterface $logger,
+        private readonly AuditLog $audit,
     ) {
     }
 
@@ -72,6 +75,8 @@ final class TenantSecurityPolicy implements SecurityPolicyProvider, ResetInterfa
             } else {
                 $this->settings->add(new TenantSetting($this->ids->generate(), $tenant, self::SETTING, $value, $this->clock->now()));
             }
+
+            $this->audit->record(AuditAction::SecurityPolicyChanged, $value, chain: $tenant);
         });
         unset($this->loaded[$tenant->toString()]);
     }

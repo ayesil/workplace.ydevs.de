@@ -32,6 +32,11 @@ doctrine:
                 is_bundle: false
                 dir: '%kernel.project_dir%/src/Tenant/Domain'
                 prefix: 'App\Tenant\Domain'
+            Audit:
+                type: attribute
+                is_bundle: false
+                dir: '%kernel.project_dir%/src/Audit/Domain'
+                prefix: 'App\Audit\Domain'
         # Tenant isolation (ADR-0005): enabled for every request, command and message.
         filters:
             tenant:

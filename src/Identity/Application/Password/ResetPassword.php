@@ -15,6 +15,9 @@ use App\Identity\Domain\Session\UserSessionRepository;
 use App\Identity\Domain\User;
 use App\Identity\Domain\UserRepository;
 use App\Identity\Domain\UserStatus;
+use App\Shared\Application\Audit\AuditAction;
+use App\Shared\Application\Audit\AuditActor;
+use App\Shared\Application\Audit\AuditLog;
 use App\Shared\Application\Tenancy\TenantContext;
 use App\Shared\Application\Transaction\TransactionRunner;
 use Psr\Clock\ClockInterface;
@@ -40,6 +43,7 @@ final readonly class ResetPassword
         private TenantContext $tenantContext,
         private TransactionRunner $transactions,
         private ClockInterface $clock,
+        private AuditLog $audit,
     ) {
     }
 
@@ -67,6 +71,8 @@ final readonly class ResetPassword
             }
 
             $user->changePassword($this->hasher->hash($newPassword), new PasswordChanged($user->id(), PasswordChanged::VIA_RESET, $now));
+            // Accounts are platform-scoped and a reset is anonymous: platform chain.
+            $this->audit->record(AuditAction::PasswordReset, subjectType: 'User', subjectId: $user->id()->toString(), chain: AuditLog::PLATFORM, actor: AuditActor::anonymous());
 
             $this->tenantContext->runAsPlatform('Password reset: end the sessions of the account in every tenant', function () use ($user, $now): void {
                 foreach ($this->sessions->openForUser($user->id()) as $session) {

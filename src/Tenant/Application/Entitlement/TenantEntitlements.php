@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Tenant\Application\Entitlement;
 
+use App\Shared\Application\Audit\AuditAction;
+use App\Shared\Application\Audit\AuditLog;
 use App\Shared\Application\Module\Entitlements;
 use App\Shared\Application\Module\ModuleDefinition;
 use App\Shared\Application\Module\ModuleRegistry;
@@ -33,6 +35,7 @@ final class TenantEntitlements implements Entitlements, ResetInterface
         private readonly TransactionRunner $transactions,
         private readonly IdGenerator $ids,
         private readonly ClockInterface $clock,
+        private readonly AuditLog $audit,
     ) {
     }
 
@@ -95,6 +98,10 @@ final class TenantEntitlements implements Entitlements, ResetInterface
                 if (!$entitlement instanceof ModuleEntitlement) {
                     $entitlement = new ModuleEntitlement($this->ids->generate(), $this->tenantContext->tenantId(), $key, $now);
                     $this->entitlements->add($entitlement);
+                }
+
+                if ($entitlement->isEnabled() !== $enabled) {
+                    $this->audit->record(AuditAction::EntitlementChanged, ['module' => $key, 'enabled' => $enabled]);
                 }
 
                 $entitlement->change($enabled, $now);

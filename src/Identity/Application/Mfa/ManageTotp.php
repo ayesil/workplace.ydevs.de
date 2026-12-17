@@ -13,6 +13,8 @@ use App\Identity\Domain\Session\UserSession;
 use App\Identity\Domain\Session\UserSessionRepository;
 use App\Identity\Domain\User;
 use App\Identity\Domain\UserRepository;
+use App\Shared\Application\Audit\AuditAction;
+use App\Shared\Application\Audit\AuditLog;
 use App\Shared\Application\Transaction\TransactionRunner;
 use App\Shared\Domain\Id\IdGenerator;
 use LogicException;
@@ -37,6 +39,7 @@ final readonly class ManageTotp
         private TransactionRunner $transactions,
         private IdGenerator $ids,
         private ClockInterface $clock,
+        private AuditLog $audit,
     ) {
     }
 
@@ -92,6 +95,7 @@ final readonly class ManageTotp
             }
 
             $totp->confirm($step, $now);
+            $this->audit->record(AuditAction::MfaEnabled, subjectType: 'User', subjectId: $principal->userId->toString());
             $session = $this->sessions->find($principal->sessionId);
             if ($session instanceof UserSession) {
                 $session->passMfa();
@@ -113,6 +117,7 @@ final readonly class ManageTotp
             }
 
             $totp->recordDisabled($this->clock->now());
+            $this->audit->record(AuditAction::MfaDisabled, subjectType: 'User', subjectId: $principal->userId->toString());
             $this->totps->remove($totp);
             $this->recoveryCodes->removeAll($principal->userId);
         });
@@ -133,6 +138,7 @@ final readonly class ManageTotp
 
             $now = $this->clock->now();
             $totp->recordRecoveryCodesRegenerated($now);
+            $this->audit->record(AuditAction::RecoveryCodesRegenerated, subjectType: 'User', subjectId: $principal->userId->toString());
 
             return $this->recoveryCodes->issue($principal->userId, $now);
         });

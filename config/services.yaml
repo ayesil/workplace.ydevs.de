@@ -43,3 +43,5 @@ when@test:
         App\Tests\Fixtures\Http\HibpMockResponses: ~
         App\Tests\Fixtures\Module\:
             resource: '../tests/Fixtures/Module/'
+        App\Tests\Fixtures\Audit\:
+            resource: '../tests/Fixtures/Audit/'

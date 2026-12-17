@@ -6,6 +6,8 @@ namespace App\Tenant\Application\Roles;
 
 use App\Identity\Application\Api\CurrentSession;
 use App\Identity\Application\Api\SessionPrincipal;
+use App\Shared\Application\Audit\AuditAction;
+use App\Shared\Application\Audit\AuditLog;
 use App\Shared\Application\Permission\PermissionRegistry;
 use App\Shared\Application\Permission\RoleTemplate;
 use App\Shared\Application\Tenancy\TenantContext;
@@ -41,6 +43,7 @@ final readonly class ManageRoles
         private EntityManagerInterface $entityManager,
         private IdGenerator $ids,
         private ClockInterface $clock,
+        private AuditLog $audit,
     ) {
     }
 
@@ -62,6 +65,7 @@ final readonly class ManageRoles
             $role->replacePermissions($permissions);
 
             $this->roles->add($role);
+            $this->audit->record(AuditAction::RoleCreated, ['name' => $role->name(), 'permissions' => $role->permissionNames()], 'Role', $role->id()->toString());
 
             return $role;
         });
@@ -89,11 +93,17 @@ final readonly class ManageRoles
                 $role->rename($name);
             }
 
+            $added = [];
+            $removed = [];
             if (null !== $permissions) {
                 $current = $role->permissionNames();
-                $this->assertDelegable([...array_diff($permissions, $current), ...array_diff($current, $permissions)]);
+                $added = array_values(array_diff($permissions, $current));
+                $removed = array_values(array_diff($current, $permissions));
+                $this->assertDelegable([...$added, ...$removed]);
                 $role->replacePermissions($permissions);
             }
+
+            $this->audit->record(AuditAction::RoleChanged, ['name' => $role->name(), 'permissionsAdded' => $added, 'permissionsRemoved' => $removed], 'Role', $role->id()->toString());
 
             $this->assertRolesStayManageable();
 
@@ -126,11 +136,14 @@ final readonly class ManageRoles
             foreach (array_diff_key($wanted, $current) as $role) {
                 $changed[] = $role;
                 $this->roles->assign(new MembershipRole($this->ids->generate(), $this->tenantContext->tenantId(), $membershipId, $role->id(), $this->clock->now()));
+                $this->audit->record(AuditAction::RoleAssigned, ['roleId' => $role->id()->toString(), 'roleName' => $role->name()], 'Membership', $membershipId->toString());
             }
 
             foreach (array_diff_key($current, $wanted) as $assignment) {
-                $changed[] = $this->roles->get($assignment->roleId());
+                $removedRole = $this->roles->get($assignment->roleId());
+                $changed[] = $removedRole;
                 $this->roles->unassign($assignment);
+                $this->audit->record(AuditAction::RoleRemoved, ['roleId' => $removedRole->id()->toString(), 'roleName' => $removedRole->name()], 'Membership', $membershipId->toString());
             }
 
             $changedPermissions = [];
