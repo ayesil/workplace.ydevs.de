@@ -162,16 +162,16 @@
 
 > These are carried into the [master check](./master-check.md) forever. Automate each one as a test tagged `@step-01`.
 
-- [ ] S01-R01 Login, MFA challenge, logout and password reset work end to end; login errors never reveal whether an account exists. Login works with an e-mail address and (from Step 03) with a personnel number.
-- [ ] S01-R02 For every `TenantOwned` resource, another tenant's ID returns 404 and lists never contain other tenants' rows (cross-tenant suite + coverage report green).
-- [ ] S01-R03 Every endpoint returns 401 without a session and 403 without its permission (generated route test).
-- [ ] S01-R04 State-changing requests without a valid CSRF token are rejected.
-- [ ] S01-R05 Revoking a session or resetting a password invalidates the affected sessions on their next request.
-- [ ] S01-R06 `app:audit:verify` passes on the seeded database and fails after a deliberate tamper in a scratch database.
-- [ ] S01-R07 Rate limits on login, MFA verify and password reset return 429.
-- [ ] S01-R08 A disabled module's API returns 404 for that tenant.
-- [ ] S01-R09 Messages without a tenant stamp for tenant-owned work never execute.
-- [ ] S01-R10 Break-glass access is impossible without an active grant and always appears in the tenant's audit chain.
+- [x] S01-R01 Login, MFA challenge, logout and password reset work end to end; login errors never reveal whether an account exists. Login works with an e-mail address and (from Step 03) with a personnel number. _Verified 2026-12-17: Playwright `@step-01` (sign-in/out, TOTP, reset via Mailpit) on Chromium, WebKit and mobile; `testEveryFailureLooksTheSame`, `LoginHandlerTest`; personnel numbers through the resolver contract (`testPersonnelNumberNeedsTheTenantLoginUrl`), real resolver in Step 03._
+- [x] S01-R02 For every `TenantOwned` resource, another tenant's ID returns 404 and lists never contain other tenants' rows (cross-tenant suite + coverage report green). _Verified: `CrossTenantIsolationTest`, `MySessionsTest`, `RolesTest` and `TenantCoverageTest` (no entity missing) green in `bin/check` on `4c303f8`._
+- [x] S01-R03 Every endpoint returns 401 without a session and 403 without its permission (generated route test). _Verified: `RouteAccessTest` generates 401 and 403 checks for every registered route._
+- [x] S01-R04 State-changing requests without a valid CSRF token are rejected. _Verified: `testStateChangingRequestsNeedACsrfToken` (every unsafe `/api/` route, login and logout included) and `client.test.ts`._
+- [x] S01-R05 Revoking a session or resetting a password invalidates the affected sessions on their next request. _Verified: `testRevokesAnotherSessionImmediately`, `testResetChangesThePasswordAndEndsEverySession`; E2E "sign out another device" and "reset … old sessions end"._
+- [x] S01-R06 `app:audit:verify` passes on the seeded database and fails after a deliberate tamper in a scratch database. _Verified 2026-12-17 on a scratch database: migrations from empty, `app:demo:seed` twice, `app:audit:verify` OK; the UPDATE trigger rejected a change; after dropping the trigger and changing one row, the command reported `BROKEN at sequence 1` with exit code 1. Scratch database dropped._
+- [x] S01-R07 Rate limits on login, MFA verify and password reset return 429. _Verified: `testLoginIsRateLimitedPerIdentifier`, `testLoginIsRateLimitedPerIp`, `testFiveWrongCodesEndTheSignIn` (429 with `Retry-After`), `testForgotIsRateLimitedPerAddress`._
+- [x] S01-R08 A disabled module's API returns 404 for that tenant. _Verified: `EntitlementsTest` (probe module answers 404 when disabled)._
+- [x] S01-R09 Messages without a tenant stamp for tenant-owned work never execute. _Verified: `TenantWorkerTest` and `TenantMiddlewareTest`._
+- [x] S01-R10 Break-glass access is impossible without an active grant and always appears in the tenant's audit chain. _Verified: `BreakGlassTest` (no entry without an active grant, one-time token, read-only, ends at expiry, started/ended in the platform and tenant chains)._
 
 ## Demo script
 

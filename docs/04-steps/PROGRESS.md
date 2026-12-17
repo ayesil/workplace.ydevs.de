@@ -6,14 +6,14 @@
 
 ## Current step
 
-**Step 01 — Platform kernel: tenancy, identity, permissions, audit** · Status: 🟡 In progress (backend, frontend, tests and documentation done; next: gate review R01–R10, master check and gate report; open: S01-O04/O05 SMTP on staging with the product owner) · Step 00 ✅ passed on 2026-12-15 ([gate report](./gate-reports/step-00.md))
+**Step 01 — Platform kernel: tenancy, identity, permissions, audit** · Status: 🔍 In gate review (95 / 97 items; open: S01-O04/O05 SMTP on staging; [gate report](./gate-reports/step-01.md)) · Step 00 ✅ passed on 2026-12-15 ([gate report](./gate-reports/step-00.md))
 
 ## Steps
 
 | Step | Title | Status | Kickoff | Gate passed | Tag | Gate report |
 | --- | --- | --- | --- | --- | --- | --- |
 | 00 | Project bootstrap & quality toolchain | ✅ | 2026-12-11 | 2026-12-15 | `step-00-done` | [report](./gate-reports/step-00.md) |
-| 01 | Platform kernel | 🟡 | 2026-12-15 | | | |
+| 01 | Platform kernel | 🔍 | 2026-12-15 | | | [draft](./gate-reports/step-01.md) |
 | 02 | Design system & app shell | ⬜ | | | | |
 | 03 | Organisation administration | ⬜ | | | | |
 | 04 | Workspace essentials | ⬜ | | | | |
