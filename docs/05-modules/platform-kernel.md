@@ -146,7 +146,7 @@ Catalogue as registered by the `PermissionProvider` classes and synchronised on 
 | `identity.mfa.manage_own` | Identity | Enrol and disable own MFA | all templates | no |
 | `identity.password.change_own` | Identity | Change own password | all templates | no |
 
-The Step 01 checklist proposed a longer list (`tenant.settings.read/update`, `tenant.security_policy.update`, `tenant.role.read/assign`, `tenant.membership.read`, `audit.event.export`, `identity.session.revoke_any`). Decision 2026-12-17 (engineering; product owner confirms at the gate): ship only permissions that guard an existing endpoint. `view`/`manage` pairs replace `read`/`update`; the security policy is part of `tenant.settings.manage`; assignment is part of `tenant.role.manage` (delegation rule: a member may grant only permissions they hold through roles). Membership administration, audit export and revoking other people's sessions arrive with their endpoints in Step 03.
+The Step 01 checklist proposed a longer list (`tenant.settings.read/update`, `tenant.security_policy.update`, `tenant.role.read/assign`, `tenant.membership.read`, `audit.event.export`, `identity.session.revoke_any`). Decision 2026-12-17 (confirmed by the product owner): ship only permissions that guard an existing endpoint. `view`/`manage` pairs replace `read`/`update`; the security policy is part of `tenant.settings.manage`; assignment is part of `tenant.role.manage` (delegation rule: a member may grant only permissions they hold through roles). Membership administration, audit export and revoking other people's sessions arrive with their endpoints in Step 03.
 
 **Role templates** (spec §5.2 roles, `RoleTemplate` enum; every tenant gets them at creation):
 

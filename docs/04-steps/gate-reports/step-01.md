@@ -27,12 +27,7 @@ Decisions are recorded in ADR-0010 (database sessions) and ADR-0011 (audit hash 
 - Items total: 97 · checked: 95 · open: 2.
 - **S01-O04:** reset and break-glass e-mails on staging over SMTP.
 - **S01-O05:** All-Inkl SMTP hourly limit, measured or confirmed by KAS support.
-- Three engineering decisions of 2026-12-17 wait for product-owner confirmation:
-  - a shorter permission catalogue;
-  - the reset token in the URL fragment;
-  - ADR-0010/0011 as written.
-
-  See the [PROGRESS](../PROGRESS.md) decision log.
+- The product owner confirmed the three decisions of 2026-12-17 (permission catalogue, reset token in the URL fragment, ADR-0010/0011).
 
 ## 3. Evidence (local, DDEV, 2026-12-17)
 
