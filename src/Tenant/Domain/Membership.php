@@ -8,6 +8,8 @@ use App\Shared\Domain\Event\EventRecording;
 use App\Shared\Domain\Event\RecordsEvents;
 use App\Shared\Domain\Id\MembershipId;
 use App\Shared\Domain\Id\UserId;
+use App\Shared\Domain\Privacy\PersonalData;
+use App\Shared\Domain\Privacy\PersonalDataCategory;
 use App\Shared\Domain\Tenancy\TenantId;
 use App\Shared\Domain\Tenancy\TenantOwned;
 use App\Tenant\Domain\Event\MembershipActivated;
@@ -37,12 +39,14 @@ class Membership implements TenantOwned, RecordsEvents
     private Uuid $tenantId;
 
     #[ORM\Column(type: 'uuid')]
+    #[PersonalData(category: PersonalDataCategory::Employment, retention: 'until the membership is removed; anonymised with the account')]
     private Uuid $userId;
 
     #[ORM\Column(length: 20, enumType: MembershipStatus::class)]
     private MembershipStatus $status = MembershipStatus::Invited;
 
     #[ORM\Column(nullable: true)]
+    #[PersonalData(category: PersonalDataCategory::Employment, retention: 'until the membership is removed')]
     private ?DateTimeImmutable $joinedAt = null;
 
     public function __construct(MembershipId $id, TenantId $tenant, UserId $user, #[ORM\Column]

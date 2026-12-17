@@ -1,0 +1,15 @@
+App\Audit\Domain\AuditEvent actorMembershipId security_log 2 years (audit retention) no
+App\Audit\Domain\AuditEvent actorUserId security_log 2 years (audit retention) no
+App\Audit\Domain\AuditEvent metadata security_log 2 years (audit retention); allowlisted keys only no
+App\Identity\Domain\Mfa\MfaTotp encryptedSecret credentials until MFA is disabled or the account is deleted; never returned by the API no
+App\Identity\Domain\Mfa\RecoveryCode codeHash credentials until used, regenerated or MFA is disabled no
+App\Identity\Domain\Password\PasswordResetToken tokenHash credentials 30 minutes, cleaned daily no
+App\Identity\Domain\Session\UserSession ipPrefix security_log until 30 days after the session ended yes
+App\Identity\Domain\Session\UserSession lastSeenAt security_log until 30 days after the session ended yes
+App\Identity\Domain\Session\UserSession userAgentFamily security_log until 30 days after the session ended yes
+App\Identity\Domain\User displayName identity until the account is deleted no
+App\Identity\Domain\User email contact until the account is deleted no
+App\Identity\Domain\User passwordHash credentials until changed or the account is deleted; never returned by the API no
+App\Platform\Domain\BreakGlassGrant operatorId security_log 2 years no
+App\Tenant\Domain\Membership joinedAt employment until the membership is removed yes
+App\Tenant\Domain\Membership userId employment until the membership is removed; anonymised with the account yes

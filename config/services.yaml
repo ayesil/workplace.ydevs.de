@@ -45,3 +45,7 @@ when@test:
             resource: '../tests/Fixtures/Module/'
         App\Tests\Fixtures\Audit\:
             resource: '../tests/Fixtures/Audit/'
+        App\Tests\Fixtures\OpenApi\:
+            resource: '../tests/Fixtures/OpenApi/'
+        App\Tests\Fixtures\Messenger\:
+            resource: '../tests/Fixtures/Messenger/'
