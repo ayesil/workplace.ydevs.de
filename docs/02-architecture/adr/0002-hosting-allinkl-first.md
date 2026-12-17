@@ -41,7 +41,7 @@ The project owner already has All-Inkl hosting and wants to start there with **M
 - [ ] Output buffering and proxy behaviour: SSE/streaming possible? **Moved to Step 07 (S07-O07).**
 - [x] Let's Encrypt TLS for `staging.workplace.ydevs.de`. The certificate was verified on 2026-12-13.
 - [x] Let's Encrypt TLS for `workplace.ydevs.de`: certificate issued by Let's Encrypt (YE1) for `workplace.ydevs.de`, valid until 2027-03-11, checked externally on 2026-12-15. The live app is deployed in Step 10.
-- [ ] SMTP limits (mails per hour) recorded. Notification digests respect them. **Moved to Step 01 (S01-O05).**
+- [ ] SMTP limits (mails per hour) recorded. Notification digests respect them. **Moved to Step 01 (S01-O05), then to Step 04 (S04-O07) on 2026-12-17.**
 
 Error tracking: Sentry EU (decision 2026-12-14). `SENTRY_DSN` and `SENTRY_ENVIRONMENT` are set per stage in `shared/.env.local`.
 
