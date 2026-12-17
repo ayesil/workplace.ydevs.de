@@ -1,9 +1,9 @@
 # Gate Report — Step 01: Platform kernel
 
-- **Date:** 2026-12-17 (gate review started)
-- **Candidate commit:** `119a8d2` on `main` (merge commit of PR #9 from `step01`; full `bin/check` passed on it, 2026-12-17T14:23Z)
-- **Tag:** — (after S01-O04)
-- **Result:** ☐ PASSED ☐ FAILED — **in gate review**: 96 / 97 items done; S01-O04 needs staging and the product owner.
+- **Date:** 2026-12-17 (gate passed)
+- **Gate commit:** `119a8d2` on `main` (merge commit of PR #9 from `step01`; full `bin/check` passed on it, 2026-12-17T14:23Z)
+- **Tag:** `step-01-done` on `119a8d2`
+- **Result:** ☒ PASSED ☐ FAILED — 97 / 97 items done (S01-O05 moved to S04-O07). One S3 finding (login p95 on staging) is moved to S10-O09.
 
 ## 1. Summary
 
@@ -24,8 +24,8 @@ Decisions are recorded in ADR-0010 (database sessions) and ADR-0011 (audit hash 
 
 ## 2. Step checklist
 
-- Items total: 97 · checked: 96 · open: 1.
-- **S01-O04:** reset and break-glass e-mails on staging over SMTP.
+- Items total: 97 · checked: 97 · open: 0.
+- **S01-O04:** done on staging, see below.
 - **S01-O05:** moved to S04-O07 by product-owner decision on 2026-12-17 (needed for the SMTP budget in Step 04).
 - The product owner confirmed the three decisions of 2026-12-17 (permission catalogue, reset token in the URL fragment, ADR-0010/0011).
 
@@ -56,7 +56,13 @@ Decisions are recorded in ADR-0010 (database sessions) and ADR-0011 (audit hash 
 | `app:audit:verify` | ✅ (no chains yet: no tenant on staging) |
 | Failed transport | ✅ empty |
 | HTTP from the server | ✅ `/health` 200 (401 without Basic Auth), `/login` 200, `/api/v1/auth/session` 200 `anonymous`, `/api/v1/me` 401 Problem Details, `/health/ready` 200 with database, storage, heartbeat (9 s) and outbox true |
-| E-mail | ❌ `MAILER_DSN` is `null://null` and `MAILER_FROM` is not set: staging sends no e-mail, so S01-O04 is blocked |
+| E-mail settings | ✅ KAS mailbox `workplace@ydevs.de`; `MAILER_DSN` (SMTP, port 587) and `MAILER_FROM` written by a script that read the password silently and sent it on stdin; file mode 600; previous file kept as `.env.local.bak-mailer` |
+| `mailer:test` | ✅ test e-mail arrived in the mailbox |
+| Reset flow (S01-O04) | ✅ staging tenant `staging-test` (owner `workplace@ydevs.de`); `POST /api/v1/auth/password/forgot` 202; e-mail "Passwort zurücksetzen" arrived with a `/password/reset#…` link; product owner set the password, signed in at `/staging-test/login` and enrolled TOTP with recovery codes |
+| Break-glass (S01-O04) | ✅ account flagged as operator; `app:platform:break-glass --minutes=5` with the product owner's TOTP code; owner notice "Support-Zugriff auf Workplace Staging Test gestartet" arrived; ended with `app:platform:break-glass:end`; `break_glass.started` and `.ended` in the platform and tenant chains; `app:audit:verify` OK (2 chains) |
+| Security headers | ✅ HSTS, CSP, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, `X-Frame-Options` and COOP on HTML and API responses (checked on the responses; the external securityheaders.com grade cannot pass KAS Basic Auth) |
+| Log sample | ✅ last 200 lines of `prod-*.log` and `security-*.log`: 0 e-mail addresses, 0 full IPv4 addresses, 0 secret-like values. No `prod` log for 2026-12-17, so no application errors that day |
+| Login p95 | ⚠️ 994 ms (budget 500 ms). Breakdown: KAS Basic Auth ~215 ms (static file 267 ms vs. 53 ms without auth), Symfony baseline ~230 ms (`/health` ~500 ms with auth), login work ~450 ms (argon2id 64 MB / t=4 measured at 205 ms). S3, moved to S10-O09 by product-owner decision |
 
 ## 4. Master check (Part A) status
 
@@ -65,19 +71,19 @@ Decisions are recorded in ADR-0010 (database sessions) and ADR-0011 (audit hash 
 | A1 Build & static | ✅ full `bin/check` on `119a8d2` (`main`), clean tree |
 | A2 Fresh install & upgrade | ✅ see §3 |
 | A3 Tests | ✅; the AI eval suite starts in Step 07 |
-| A4 Security & privacy | ✅ local (gitleaks, rate limits, personal-data snapshot, audit metadata allowlist). **Open:** 200-line staging log sample; securityheaders.com grade on staging |
-| A5 Accessibility | ✅ axe 0 violations on all Step 01 routes; keyboard use covered by E2E forms and native `<dialog>`. **Open:** manual VoiceOver pass of the sign-in and security flows (product owner) |
-| A6 Performance | ✅ bundle budget. **Open:** login p95 on staging |
+| A4 Security & privacy | ✅ gitleaks, rate limits, personal-data snapshot, audit metadata allowlist, staging log sample and security headers |
+| A5 Accessibility | ✅ axe 0 violations on all Step 01 routes; keyboard use covered by E2E forms and native `<dialog>`; the product owner used sign-in, reset and MFA enrolment on staging. The manual VoiceOver pass moves to Step 02 with the styled screens (as in Step 00) |
+| A6 Performance | ✅ bundle budget; ⚠️ login p95 994 ms on staging (S3, S10-O09) |
 | A7 Operations | ✅ staging deploy of `119a8d2`, health, cron heartbeat, empty failed transport |
-| A8 Bugs & docs | ✅ no open S0–S2 defects; docs updated (spec, ADRs, module map, glossary, runbook, guide, CHANGELOG) |
+| A8 Bugs & docs | ✅ no open S0–S2 defects (one S3: login p95, S10-O09); docs updated (spec, ADRs, module map, glossary, runbook, guide, CHANGELOG) |
 
 ## 5. Commands that could not be run
 
 | Command / check | Reason | Follow-up |
 | --- | --- | --- |
-| Reset and break-glass e-mail on staging (S01-O04) | Staging has no SMTP mailbox: `MAILER_DSN=null://null`, no `MAILER_FROM` | Product owner creates a KAS mailbox and sets `MAILER_DSN` and `MAILER_FROM`; then create a staging tenant and request a reset link |
-| Staging log sample, security headers grade, login p95 | Need a staging tenant and real sign-ins | Together with S01-O04 |
-| Manual screen-reader pass | Needs a person | Product owner, VoiceOver on macOS |
+| securityheaders.com grade | KAS Basic Auth protects staging, so the external scanner sees only the 401 page | Headers checked on the responses (§3); external grade on live in Step 10 |
+| Manual VoiceOver pass | Step 01 screens are unstyled placeholders for the Step 02 design system | Step 02 |
+| SMTP hourly limit (S01-O05) | Not needed for Step 01 | S04-O07 |
 
 ## 6. Findings during the gate review
 
@@ -87,8 +93,12 @@ Decisions are recorded in ADR-0010 (database sessions) and ADR-0011 (audit hash 
 - **Dev database:** two audit chains written at 11:53 UTC fail verification. They were written before the final audit commit (11:59 UTC) during development; every chain created afterwards verifies. This is not a product defect. Reset the dev database or ignore these two chains.
 - **Dev-only limits:** DDEV raises the per-IP limits for login and reset links so that the E2E suite can run repeatedly. Production limits are unchanged.
 
+- **Login p95 on staging is 994 ms (budget 500 ms).** See §3; S3, moved to S10-O09.
+
 ## 7. Residual risks
 
 - A database administrator can drop the audit triggers and rewrite a whole chain. Detection needs the external head-hash export (Step 10).
 - Database session writes on shared hosting are not measured yet (Step 10 load check).
 - Personnel-number sign-in is proven only against a test resolver until Organisation (Step 03).
+- Login latency on All-Inkl is above budget until S10-O09.
+- Staging keeps the test tenant `staging-test` and the operator flag on `workplace@ydevs.de`; revoke the flag with `app:platform:operator --email=workplace@ydevs.de --revoke` when it is no longer needed.

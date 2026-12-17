@@ -119,6 +119,7 @@
 - [ ] S10-O06 Deploy pipeline: tag → build → migrations with pre-deploy backup → atomic symlink switch → smoke tests → automatic rollback on failure; rollback rehearsed once on staging.
 - [ ] S10-O07 Release `1.0.0` tagged (SemVer), release notes in German and English, `CHANGELOG.md` section, API version `v1` frozen for breaking changes.
 - [ ] S10-O08 On-call and support rota for the pilot documented (contact, hours, response targets `TODO(decision)`).
+- [ ] S10-O09 (from the Step 01 gate) Login p95 < 500 ms on production hosting without KAS Basic Auth. Staging on 2026-12-17: p95 994 ms, of which ~215 ms Basic Auth, ~230 ms Symfony baseline on an empty request (check OPcache and FPM settings on All-Inkl), ~450 ms login work (argon2id ~205 ms, DB, audit, rate limiters on the filesystem cache). Measure with a profile, fix, and record the numbers.
 
 ### D — Docs
 
