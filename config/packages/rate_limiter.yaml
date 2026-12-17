@@ -19,3 +19,7 @@ rate_limiter:
             policy: sliding_window
             limit: 20
             interval: '1 hour'
+        reauthenticate:
+            policy: sliding_window
+            limit: 5
+            interval: '5 minutes'

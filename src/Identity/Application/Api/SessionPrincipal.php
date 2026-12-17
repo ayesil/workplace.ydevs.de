@@ -17,6 +17,8 @@ final readonly class SessionPrincipal
         public UserId $userId,
         public MembershipId $membershipId,
         public TenantId $tenantId,
+        /** Password checked, MFA code not yet: the session may only verify the code or sign out. */
+        public bool $mfaPending = false,
     ) {
     }
 }

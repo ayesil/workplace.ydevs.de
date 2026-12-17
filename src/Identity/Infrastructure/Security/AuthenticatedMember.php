@@ -23,12 +23,13 @@ final readonly class AuthenticatedMember implements UserInterface
         private string $userId,
         private string $membershipId,
         private string $tenantId,
+        private bool $mfaPending = false,
     ) {
     }
 
     public static function fromPrincipal(SessionPrincipal $principal): self
     {
-        return new self($principal->sessionId->toString(), $principal->userId->toString(), $principal->membershipId->toString(), $principal->tenantId->toString());
+        return new self($principal->sessionId->toString(), $principal->userId->toString(), $principal->membershipId->toString(), $principal->tenantId->toString(), $principal->mfaPending);
     }
 
     public function principal(): SessionPrincipal
@@ -38,12 +39,22 @@ final readonly class AuthenticatedMember implements UserInterface
             UserId::fromString($this->userId),
             MembershipId::fromString($this->membershipId),
             TenantId::fromString($this->tenantId),
+            $this->mfaPending,
         );
     }
 
+    public function isMfaPending(): bool
+    {
+        return $this->mfaPending;
+    }
+
+    /**
+     * A session waiting for its MFA code holds only ROLE_MFA_PENDING, which
+     * access_control allows on the verify endpoint and nowhere else.
+     */
     public function getRoles(): array
     {
-        return ['ROLE_MEMBER'];
+        return $this->mfaPending ? ['ROLE_MFA_PENDING'] : ['ROLE_MEMBER'];
     }
 
     /**

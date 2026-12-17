@@ -22,6 +22,14 @@ services:
             - '%env(DATABASE_URL)%'
             - { db_table: http_session, lock_mode: 0 }
 
+    # The session handler is wrapped by HashedSessionIdHandler, so the schema
+    # listener must see the PDO handler itself; otherwise migrations:diff
+    # treats http_session as unknown and drops it.
+    doctrine.orm.listeners.pdo_session_handler_schema_listener:
+        class: Symfony\Bridge\Doctrine\SchemaListener\PdoSessionHandlerSchemaListener
+        arguments: ['@Symfony\Component\HttpFoundation\Session\Storage\Handler\PdoSessionHandler']
+        tags: [{ name: doctrine.event_listener, event: postGenerateSchema }]
+
 when@test:
     parameters:
         app.spa_index: '%kernel.project_dir%/tests/Fixtures/spa/index.html'

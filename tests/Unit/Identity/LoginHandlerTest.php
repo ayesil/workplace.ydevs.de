@@ -12,6 +12,8 @@ use App\Identity\Application\Login\LoginAttempt;
 use App\Identity\Application\Login\LoginHandler;
 use App\Identity\Application\Login\PasswordHasher;
 use App\Identity\Domain\EmailAddress;
+use App\Identity\Domain\Mfa\MfaTotp;
+use App\Identity\Domain\Mfa\MfaTotpRepository;
 use App\Identity\Domain\Session\UserSession;
 use App\Identity\Domain\Session\UserSessionId;
 use App\Identity\Domain\Session\UserSessionRepository;
@@ -52,6 +54,8 @@ final class LoginHandlerTest extends TestCase
 
     private ?ActiveMembership $membership;
 
+    private ?MfaTotp $totp = null;
+
     /** @var list<string> */
     private array $hashCalls = [];
 
@@ -75,6 +79,21 @@ final class LoginHandlerTest extends TestCase
         self::assertSame('Firefox on Linux', $this->sessions[0]->userAgentFamily());
         self::assertSame('198.51.100.0/24', $this->sessions[0]->ipPrefix());
         self::assertSame(['verify'], $this->hashCalls);
+    }
+
+    public function testAccountWithConfirmedMfaGetsAPendingSession(): void
+    {
+        $user = $this->addUser(self::PASSWORD);
+        $this->totp = new MfaTotp(Uuid::v7(), $user->id(), 'v1.secret', new DateTimeImmutable());
+
+        $unconfirmed = $this->signIn(self::EMAIL, self::PASSWORD);
+        self::assertNotNull($unconfirmed);
+        self::assertFalse($unconfirmed->mfaPending, 'An unconfirmed enrolment does not count.');
+
+        $this->totp->confirm(1, new DateTimeImmutable());
+        $confirmed = $this->signIn(self::EMAIL, self::PASSWORD);
+        self::assertNotNull($confirmed);
+        self::assertTrue($confirmed->mfaPending);
     }
 
     public function testUnknownAccountSpendsOneHashOperation(): void
@@ -152,6 +171,7 @@ final class LoginHandlerTest extends TestCase
             [new EmailIdentifierResolver($users)],
             $users,
             $this->sessionRepository(),
+            $this->totpRepository(),
             $this->gate(),
             $this->hasher(),
             new TenantContext(self::createStub(TenantScope::class), self::createStub(PlatformAccessRecorder::class)),
@@ -256,6 +276,33 @@ final class LoginHandlerTest extends TestCase
                 return 0;
             }
         };
+    }
+
+    private function totpRepository(): MfaTotpRepository
+    {
+        return new readonly class($this) implements MfaTotpRepository {
+            public function __construct(private LoginHandlerTest $test)
+            {
+            }
+
+            public function add(MfaTotp $totp): void
+            {
+            }
+
+            public function findForUser(UserId $user): ?MfaTotp
+            {
+                return $this->test->totp();
+            }
+
+            public function remove(MfaTotp $totp): void
+            {
+            }
+        };
+    }
+
+    public function totp(): ?MfaTotp
+    {
+        return $this->totp;
     }
 
     private function gate(): MembershipGate

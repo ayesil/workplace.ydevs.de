@@ -33,6 +33,7 @@
    TRUSTED_PROXIES=127.0.0.1
    SENTRY_DSN=<project DSN from Sentry (EU)>
    SENTRY_ENVIRONMENT=staging   # or live
+   MFA_ENCRYPTION_KEY=<php -r 'echo base64_encode(random_bytes(32));'>   # own key per stage; losing it disables every TOTP enrolment
    ```
 
 6. KAS cron (every minute, or the shortest interval the tariff allows):
@@ -62,6 +63,8 @@
 - Domain events: `app:cron:tick` first relays pending rows of `outbox_message` (up to 200 per tick), then consumes the queue. Rows that keep failing stop after 10 attempts with `last_error` set: `SELECT HEX(id), type, attempts, last_error FROM outbox_message WHERE relayed_at IS NULL AND attempts >= 10;` Fix the cause, then reset `attempts` to 0. Relayed rows are purged after 7 days.
 - Failed messages: `bin/console messenger:failed:show`, retry with `messenger:failed:retry`.
 - Sessions: PHP sessions are in `http_session` under the SHA-256 hash of the cookie value (garbage-collected by PHP, 1 % of requests, 24 h lifetime); sign-in records are in `identity_user_session` and are purged daily 30 days after they end. To sign out one account everywhere in an emergency, end its records: `UPDATE identity_user_session SET ended_at = UTC_TIMESTAMP(), end_reason = 'revoked' WHERE user_id = UNHEX(REPLACE('<user-uuid>', '-', '')) AND ended_at IS NULL;` The next request of each session returns 401.
+- MFA key: `MFA_ENCRYPTION_KEY` encrypts TOTP secrets and keys the recovery-code hashes. Back it up with the other stage secrets. If it is lost or must be replaced, every account has to enrol TOTP again: delete the rows of `identity_mfa_totp` and `identity_recovery_code`, set the new key, and tell the users. Ciphertexts carry the prefix `v1.` so that a later key rotation can re-encrypt instead.
+- Lockout from MFA (lost phone and no recovery code): there is no self-service bypass. After identity checks, an operator deletes the account's rows in `identity_mfa_totp` and `identity_recovery_code` (by `user_id`) and records the reason in the ticket; the user enrols again.
 - Tenant security policy (session timeouts, breached-password check, MFA for admins): `bin/console app:tenant:security-policy --tenant=<slug>` shows it; add `--idle=`, `--absolute=`, `--breach-check=on|off` or `--mfa-for-admins=on|off` to change it.
 
 ## 5. Logs and errors

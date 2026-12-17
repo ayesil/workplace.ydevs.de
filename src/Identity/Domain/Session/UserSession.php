@@ -50,6 +50,12 @@ class UserSession implements TenantOwned
     #[ORM\Column(length: 20, nullable: true, enumType: SessionEndReason::class)]
     private ?SessionEndReason $endReason = null;
 
+    #[ORM\Column(type: 'smallint', options: ['unsigned' => true])]
+    private int $mfaFailedAttempts = 0;
+
+    #[ORM\Column(nullable: true)]
+    private ?DateTimeImmutable $reauthenticatedAt = null;
+
     #[ORM\Column(length: 40)]
     #[PersonalData(category: PersonalDataCategory::SecurityLog, retention: 'until 30 days after the session ended')]
     private string $userAgentFamily;
@@ -169,6 +175,34 @@ class UserSession implements TenantOwned
         $this->lastSeenAt = $now;
 
         return true;
+    }
+
+    public function passMfa(): void
+    {
+        $this->mfaPassed = true;
+        $this->mfaFailedAttempts = 0;
+    }
+
+    /**
+     * Counts a wrong MFA code. After $maxAttempts the session ends, so the
+     * person has to sign in with the password again (S01-B33).
+     */
+    public function recordMfaFailure(int $maxAttempts, DateTimeImmutable $now): void
+    {
+        ++$this->mfaFailedAttempts;
+        if ($this->mfaFailedAttempts >= $maxAttempts) {
+            $this->end(SessionEndReason::MfaFailed, $now);
+        }
+    }
+
+    public function reauthenticate(DateTimeImmutable $now): void
+    {
+        $this->reauthenticatedAt = $now;
+    }
+
+    public function isReauthenticatedWithin(int $seconds, DateTimeImmutable $now): bool
+    {
+        return $this->reauthenticatedAt instanceof DateTimeImmutable && $now->getTimestamp() - $this->reauthenticatedAt->getTimestamp() < $seconds;
     }
 
     /**

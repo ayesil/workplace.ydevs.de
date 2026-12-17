@@ -18,6 +18,8 @@ $required = [
     'HEALTH_READY_TOKEN' => '/^HEALTH_READY_TOKEN=\S+$/m',
     'CRON_HTTP_USER' => '/^CRON_HTTP_USER=\S+$/m',
     'CRON_HTTP_PASSWORD' => '/^CRON_HTTP_PASSWORD=\S+$/m',
+    // 32 random bytes, base64 (S01-B19).
+    'MFA_ENCRYPTION_KEY' => '/^MFA_ENCRYPTION_KEY=[A-Za-z0-9+\/]{43}=\s*$/m',
 ];
 $invalid = [];
 

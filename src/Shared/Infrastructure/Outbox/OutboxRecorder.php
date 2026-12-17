@@ -31,11 +31,18 @@ final readonly class OutboxRecorder
         $unitOfWork = $entityManager->getUnitOfWork();
         $metadata = $entityManager->getClassMetadata(OutboxMessage::class);
 
+        // Managed entities are included too: an entity can record an event
+        // without changing a column, and is then not scheduled for an update.
         $entities = [
             ...$unitOfWork->getScheduledEntityInsertions(),
             ...$unitOfWork->getScheduledEntityUpdates(),
             ...$unitOfWork->getScheduledEntityDeletions(),
         ];
+        foreach ($unitOfWork->getIdentityMap() as $managed) {
+            foreach ($managed as $entity) {
+                $entities[] = $entity;
+            }
+        }
 
         foreach ($entities as $entity) {
             if (!$entity instanceof RecordsEvents) {

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Shared\UI\Http\ProblemDetails;
 
+use App\Shared\Application\Problem\ProblemAware;
 use App\Shared\Domain\Exception\InvalidIdentifier;
 use App\Shared\Domain\Exception\ResourceNotFound;
 use App\Shared\Infrastructure\Http\CsrfTokenInvalid;
@@ -64,6 +65,7 @@ final readonly class ProblemDetailsListener
         $throwable = $event->getThrowable();
         $status = match (true) {
             $throwable instanceof HttpExceptionInterface => $throwable->getStatusCode(),
+            $throwable instanceof ProblemAware => $throwable->problemStatus(),
             // Unknown, malformed and other tenants' IDs all look the same (ADR-0005).
             $throwable instanceof ResourceNotFound, $throwable instanceof InvalidIdentifier => 404,
             default => 500,
@@ -71,6 +73,10 @@ final readonly class ProblemDetailsListener
         [$slug, $title] = self::SLUGS[$status] ?? ($status >= 500 ? ['internal-error', 'Internal error'] : ['error', 'Error']);
         if ($throwable instanceof CsrfTokenInvalid) {
             [$slug, $title] = ['csrf-token-invalid', 'CSRF token missing or invalid'];
+        }
+
+        if ($throwable instanceof ProblemAware) {
+            [$slug, $title] = [$throwable->problemSlug(), $throwable->problemTitle()];
         }
 
         $violations = [];

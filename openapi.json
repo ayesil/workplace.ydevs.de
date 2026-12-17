@@ -128,6 +128,298 @@
                 }
             }
         },
+        "/api/v1/auth/mfa/verify": {
+            "post": {
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "Complete the sign-in with a TOTP or recovery code",
+                "operationId": "post_api_auth_mfa_verify",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "code"
+                                ],
+                                "properties": {
+                                    "code": {
+                                        "description": "6-digit TOTP code or a recovery code such as `abcde-fghij`.",
+                                        "type": "string"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Signed in. The session ID is new and CSRF tokens are rotated.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "required": [
+                                        "status"
+                                    ],
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "enum": [
+                                                "authenticated"
+                                            ]
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Fifth wrong code (`mfa-attempts-exceeded`): the session is ended; sign in again."
+                    },
+                    "403": {
+                        "description": "No sign-in waiting for a code."
+                    },
+                    "422": {
+                        "description": "Wrong code (`mfa-invalid-code`)."
+                    }
+                }
+            }
+        },
+        "/api/v1/auth/reauthenticate": {
+            "post": {
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "Confirm the password before a sensitive action",
+                "operationId": "post_api_auth_reauthenticate",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "password"
+                                ],
+                                "properties": {
+                                    "password": {
+                                        "type": "string",
+                                        "format": "password"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "204": {
+                        "description": "Sensitive actions are allowed for the next 10 minutes."
+                    },
+                    "401": {
+                        "description": "Wrong password (`invalid-credentials`)."
+                    },
+                    "429": {
+                        "description": "Too many attempts. See `Retry-After`."
+                    }
+                }
+            }
+        },
+        "/api/v1/me/mfa": {
+            "get": {
+                "tags": [
+                    "Me"
+                ],
+                "summary": "MFA status of the own account",
+                "operationId": "get_api_me_mfa",
+                "responses": {
+                    "200": {
+                        "description": "Status.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "required": [
+                                        "enabled",
+                                        "recoveryCodesLeft"
+                                    ],
+                                    "properties": {
+                                        "enabled": {
+                                            "type": "boolean"
+                                        },
+                                        "recoveryCodesLeft": {
+                                            "type": "integer"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/me/mfa/totp": {
+            "post": {
+                "tags": [
+                    "Me"
+                ],
+                "summary": "Start the TOTP enrolment",
+                "operationId": "post_api_me_mfa_totp_start",
+                "responses": {
+                    "201": {
+                        "description": "Scan the QR code or type the key, then confirm with a code.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "required": [
+                                        "manualKey",
+                                        "provisioningUri",
+                                        "qrCode"
+                                    ],
+                                    "properties": {
+                                        "manualKey": {
+                                            "type": "string",
+                                            "example": "JBSW Y3DP EHPK 3PXP"
+                                        },
+                                        "provisioningUri": {
+                                            "type": "string",
+                                            "example": "otpauth://totp/Workplace:anna%40example.test?secret=\u2026"
+                                        },
+                                        "qrCode": {
+                                            "description": "SVG image as a data URI.",
+                                            "type": "string"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "MFA is already enabled (`mfa-already-enabled`)."
+                    }
+                }
+            },
+            "delete": {
+                "tags": [
+                    "Me"
+                ],
+                "summary": "Disable TOTP (needs re-authentication)",
+                "operationId": "delete_api_me_mfa_totp_disable",
+                "responses": {
+                    "204": {
+                        "description": "Disabled; the recovery codes are deleted."
+                    },
+                    "403": {
+                        "description": "Re-authentication needed (`reauthentication-required`)."
+                    },
+                    "409": {
+                        "description": "MFA is not enabled (`mfa-not-enabled`)."
+                    }
+                }
+            }
+        },
+        "/api/v1/me/mfa/totp/confirm": {
+            "post": {
+                "tags": [
+                    "Me"
+                ],
+                "summary": "Activate TOTP with a first code",
+                "operationId": "post_api_me_mfa_totp_confirm",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "code"
+                                ],
+                                "properties": {
+                                    "code": {
+                                        "type": "string",
+                                        "pattern": "^\\d{6}$"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Enabled. The recovery codes are shown only this once.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "required": [
+                                        "recoveryCodes"
+                                    ],
+                                    "properties": {
+                                        "recoveryCodes": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "string"
+                                            },
+                                            "maxItems": 10,
+                                            "minItems": 10
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "No enrolment to confirm (`mfa-no-pending-enrolment`)."
+                    },
+                    "422": {
+                        "description": "Wrong code (`mfa-invalid-code`)."
+                    }
+                }
+            }
+        },
+        "/api/v1/me/mfa/recovery-codes": {
+            "post": {
+                "tags": [
+                    "Me"
+                ],
+                "summary": "Replace the recovery codes (needs re-authentication)",
+                "operationId": "post_api_me_mfa_recovery_codes",
+                "responses": {
+                    "200": {
+                        "description": "New codes, shown only this once; the old ones stop working.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "required": [
+                                        "recoveryCodes"
+                                    ],
+                                    "properties": {
+                                        "recoveryCodes": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "string"
+                                            },
+                                            "maxItems": 10,
+                                            "minItems": 10
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Re-authentication needed (`reauthentication-required`)."
+                    },
+                    "409": {
+                        "description": "MFA is not enabled (`mfa-not-enabled`)."
+                    }
+                }
+            }
+        },
         "/api/v1/me/sessions": {
             "get": {
                 "tags": [
@@ -453,6 +745,26 @@
     },
     "components": {
         "schemas": {
+            "MfaCodeRequest": {
+                "properties": {
+                    "code": {
+                        "type": "string",
+                        "default": "",
+                        "maxLength": 32
+                    }
+                },
+                "type": "object"
+            },
+            "PasswordConfirmationRequest": {
+                "properties": {
+                    "password": {
+                        "type": "string",
+                        "default": "",
+                        "maxLength": 4096
+                    }
+                },
+                "type": "object"
+            },
             "ForgotPasswordRequest": {
                 "properties": {
                     "email": {

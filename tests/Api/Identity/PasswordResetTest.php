@@ -75,7 +75,7 @@ final class PasswordResetTest extends WebTestCase
 
         $this->reset($token, self::NEW_PASSWORD);
         self::assertResponseStatusCodeSame(204);
-        $this->reset($token, 'Ein-anderes-Passwort-2026');
+        $this->reset($token, 'ein anderes Passwort für den Test');
 
         self::assertResponseStatusCodeSame(422);
         self::assertSame('token', $this->field('violations.0.field'));

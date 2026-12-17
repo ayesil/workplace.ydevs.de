@@ -12,4 +12,5 @@ enum SessionEndReason: string
     case Revoked = 'revoked';
     case AccessLost = 'access_lost';
     case PasswordChanged = 'password_changed';
+    case MfaFailed = 'mfa_failed';
 }
