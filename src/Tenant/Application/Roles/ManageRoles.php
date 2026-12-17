@@ -4,7 +4,8 @@ declare(strict_types=1);
 
 namespace App\Tenant\Application\Roles;
 
-use App\Shared\Application\Permission\PermissionChecker;
+use App\Identity\Application\Api\CurrentSession;
+use App\Identity\Application\Api\SessionPrincipal;
 use App\Shared\Application\Permission\PermissionRegistry;
 use App\Shared\Application\Permission\RoleTemplate;
 use App\Shared\Application\Tenancy\TenantContext;
@@ -22,7 +23,9 @@ use Psr\Clock\ClockInterface;
 
 /**
  * Role changes by a member (S01-B25–B27):
- * - delegation: a member can grant or take away only permissions they hold;
+ * - delegation: a member can grant or take away only permissions they hold
+ *   through their roles, also those of switched-off modules (so nobody can
+ *   prepare access to a module before it is switched on);
  * - the owner role cannot be changed;
  * - at least one active member keeps `tenant.role.manage`.
  */
@@ -31,7 +34,7 @@ final readonly class ManageRoles
     public function __construct(
         private RoleRepository $roles,
         private MembershipRepository $memberships,
-        private PermissionChecker $actor,
+        private CurrentSession $currentSession,
         private PermissionRegistry $registry,
         private TenantContext $tenantContext,
         private TransactionRunner $transactions,
@@ -149,12 +152,14 @@ final readonly class ManageRoles
      */
     private function assertDelegable(array $permissions): void
     {
+        $principal = $this->currentSession->principal();
+        $held = $principal instanceof SessionPrincipal && !$principal->mfaPending ? $this->roles->permissionsOf($principal->membershipId) : [];
         foreach ($permissions as $permission) {
             if (!$this->registry->has($permission)) {
                 throw RoleProblem::unknownPermission();
             }
 
-            if (!$this->actor->isGranted($permission)) {
+            if (!\in_array($permission, $held, true)) {
                 throw RoleProblem::delegationDenied();
             }
         }

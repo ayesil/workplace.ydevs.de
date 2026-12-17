@@ -244,6 +244,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/tenant/entitlements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Modules and whether they are on */
+        get: operations["get_api_tenant_entitlements"];
+        /** Switch modules on or off */
+        put: operations["put_api_tenant_entitlements_change"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me": {
         parameters: {
             query?: never;
@@ -344,6 +362,13 @@ export interface components {
             permissions: string[];
             memberCount: number;
         };
+        Entitlements: {
+            items: {
+                module: string;
+                kernel: boolean;
+                enabled: boolean;
+            }[];
+        };
         MfaCodeRequest: {
             /** @default  */
             code: string;
@@ -361,6 +386,12 @@ export interface components {
             token: string;
             /** @default  */
             password: string;
+        };
+        EntitlementsRequest: {
+            /** @default [] */
+            modules: {
+                [key: string]: boolean;
+            };
         };
         RoleRequest: {
             /** @default null */
@@ -930,6 +961,66 @@ export interface operations {
                         status?: string;
                     };
                 };
+            };
+        };
+    };
+    get_api_tenant_entitlements: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Every registered module. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Entitlements"];
+                };
+            };
+        };
+    };
+    put_api_tenant_entitlements_change: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /**
+                     * @example {
+                     *       "learning": true
+                     *     }
+                     */
+                    modules: {
+                        [key: string]: boolean;
+                    };
+                };
+            };
+        };
+        responses: {
+            /** @description The new state. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Entitlements"];
+                };
+            };
+            /** @description `kernel-module` or `unknown-module`. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

@@ -41,3 +41,5 @@ when@test:
 
         App\Tests\Fixtures\Identity\InMemoryPersonnelNumberResolver: ~
         App\Tests\Fixtures\Http\HibpMockResponses: ~
+        App\Tests\Fixtures\Module\:
+            resource: '../tests/Fixtures/Module/'

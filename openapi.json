@@ -637,6 +637,73 @@
                 }
             }
         },
+        "/api/v1/tenant/entitlements": {
+            "get": {
+                "tags": [
+                    "Tenant"
+                ],
+                "summary": "Modules and whether they are on",
+                "operationId": "get_api_tenant_entitlements",
+                "responses": {
+                    "200": {
+                        "description": "Every registered module.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Entitlements"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "put": {
+                "tags": [
+                    "Tenant"
+                ],
+                "summary": "Switch modules on or off",
+                "operationId": "put_api_tenant_entitlements_change",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "modules"
+                                ],
+                                "properties": {
+                                    "modules": {
+                                        "type": "object",
+                                        "example": {
+                                            "learning": true
+                                        },
+                                        "additionalProperties": {
+                                            "type": "boolean"
+                                        }
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "The new state.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Entitlements"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "`kernel-module` or `unknown-module`."
+                    }
+                }
+            }
+        },
         "/api/v1/me": {
             "get": {
                 "tags": [
@@ -1074,6 +1141,36 @@
                 },
                 "type": "object"
             },
+            "Entitlements": {
+                "required": [
+                    "items"
+                ],
+                "properties": {
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "required": [
+                                "module",
+                                "kernel",
+                                "enabled"
+                            ],
+                            "properties": {
+                                "module": {
+                                    "type": "string"
+                                },
+                                "kernel": {
+                                    "type": "boolean"
+                                },
+                                "enabled": {
+                                    "type": "boolean"
+                                }
+                            },
+                            "type": "object"
+                        }
+                    }
+                },
+                "type": "object"
+            },
             "MfaCodeRequest": {
                 "properties": {
                     "code": {
@@ -1115,6 +1212,20 @@
                         "type": "string",
                         "default": "",
                         "maxLength": 4096
+                    }
+                },
+                "type": "object"
+            },
+            "EntitlementsRequest": {
+                "properties": {
+                    "modules": {
+                        "type": "object",
+                        "default": [],
+                        "maxItems": 100,
+                        "minItems": 1,
+                        "additionalProperties": {
+                            "type": "boolean"
+                        }
                     }
                 },
                 "type": "object"
@@ -1170,6 +1281,10 @@
         {
             "name": "Health",
             "description": "Health"
+        },
+        {
+            "name": "Tenant",
+            "description": "Tenant"
         },
         {
             "name": "Roles",

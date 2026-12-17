@@ -16,6 +16,19 @@ nelmio_api_doc:
                         template: { type: [string, 'null'], enum: [owner, admin, employee, auditor, null] }
                         permissions: { type: array, items: { type: string } }
                         memberCount: { type: integer }
+                Entitlements:
+                    type: object
+                    required: [items]
+                    properties:
+                        items:
+                            type: array
+                            items:
+                                type: object
+                                required: [module, kernel, enabled]
+                                properties:
+                                    module: { type: string }
+                                    kernel: { type: boolean }
+                                    enabled: { type: boolean }
     areas:
         default:
             path_patterns:

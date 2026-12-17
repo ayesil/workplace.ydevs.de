@@ -7,6 +7,7 @@ namespace App\Tenant\UI\Http;
 use App\Identity\Application\Api\AccountSummary;
 use App\Identity\Application\Api\CurrentSession;
 use App\Identity\Application\Api\IdentityFacade;
+use App\Shared\Application\Module\Entitlements;
 use App\Shared\Application\Permission\PermissionChecker;
 use App\Tenant\Domain\Tenant;
 use App\Tenant\Domain\TenantRepository;
@@ -16,9 +17,8 @@ use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 
 /**
- * The signed-in person and the active membership (S01-B23). `permissions` is
- * for display only; the server checks every action itself. Modules follow with
- * the entitlements (S01-B28).
+ * The signed-in person and the active membership (S01-B23). `permissions` and
+ * `modules` are for display only; the server checks every action itself.
  */
 final readonly class MeController
 {
@@ -27,6 +27,7 @@ final readonly class MeController
         private IdentityFacade $identity,
         private TenantRepository $tenants,
         private PermissionChecker $permissions,
+        private Entitlements $entitlements,
     ) {
     }
 
@@ -68,7 +69,7 @@ final readonly class MeController
             'membership' => ['id' => $principal->membershipId->toString()],
             'tenant' => ['id' => $tenant->id()->toString(), 'slug' => $tenant->slug()->value, 'name' => $tenant->name()],
             'permissions' => $this->permissions->granted(),
-            'modules' => [],
+            'modules' => $this->entitlements->enabledModules(),
         ], headers: ['Cache-Control' => 'no-store']);
     }
 }

@@ -6,6 +6,7 @@ namespace App\Tenant\Application\Roles;
 
 use App\Identity\Application\Api\CurrentSession;
 use App\Identity\Application\Api\SessionPrincipal;
+use App\Shared\Application\Module\Entitlements;
 use App\Shared\Application\Permission\PermissionChecker;
 use App\Shared\Application\Permission\PermissionRegistry;
 use App\Tenant\Domain\Role\RoleRepository;
@@ -28,6 +29,7 @@ final class CurrentPermissions implements PermissionChecker, ResetInterface
         private readonly CurrentSession $currentSession,
         private readonly RoleRepository $roles,
         private readonly PermissionRegistry $registry,
+        private readonly Entitlements $entitlements,
     ) {
     }
 
@@ -60,8 +62,11 @@ final class CurrentPermissions implements PermissionChecker, ResetInterface
      */
     private function load(SessionPrincipal $principal): array
     {
-        // Rows of permissions that are no longer registered grant nothing.
-        $names = array_values(array_filter($this->roles->permissionsOf($principal->membershipId), $this->registry->has(...)));
+        // Unregistered permissions and permissions of switched-off modules grant nothing.
+        $names = array_values(array_filter(
+            $this->roles->permissionsOf($principal->membershipId),
+            fn (string $name): bool => $this->registry->has($name) && $this->entitlements->isEnabled($this->registry->get($name)->module()),
+        ));
         sort($names);
 
         return $names;
