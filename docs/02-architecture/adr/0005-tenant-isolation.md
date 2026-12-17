@@ -37,3 +37,13 @@ Additional rules:
 ## Consequences
 
 Cheap to operate. Isolation is verified by automated tests at every gate (see the [master check](../../04-steps/master-check.md)).
+
+## Implementation notes (Step 01, 2026-12-17)
+
+- `TenantContext` is set by `EnterTenantContextListener` from the session's active membership; a client-supplied tenant ID is ignored (`testClientSuppliedTenantIdIsIgnored`). Console commands and jobs set it explicitly; `runAsPlatform()` is audited as `platform.access` (`AuditPlatformAccessRecorder`).
+- The Doctrine filter covers every `TenantOwned` entity; the PHPStan rule `EntityTenancyRule` fails the build for an entity that is neither `TenantOwned` nor `#[PlatformScoped]`.
+- Messenger: `TenantMiddleware` stamps every tenant-owned message with its tenant and restores the context in the worker; a tenant-owned message without the stamp is rejected (`TenantWorkerTest`).
+- Tests: the trait is `CrossTenantAccess` (not `CrossTenantAccessTest`); `app:tests:tenant-coverage` lists every `TenantOwned` entity without a cross-tenant test, and `TenantCoverageTest` fails when the list is not empty.
+- Foreign keys from `tenant_membership` to `tenant` and `identity_user` are not added yet (module boundaries); see the module spec, §13.
+- How to add a new tenant-owned resource: [guide](../../06-guides/tenant-owned-resource.md).
+

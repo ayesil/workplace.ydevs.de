@@ -72,16 +72,17 @@ As a tenant owner I am sure that no other company can see or change our data.
 
 ## 4. Screens & UX
 
-Step 01 screens are unstyled but accessible (design system arrives in Step 02).
+Step 01 screens are unstyled but accessible (design system arrives in Step 02). Public pages show the language switch; signed-in pages sit in the app shell (navigation, tenant switcher, language, sign-out).
 
 | Screen | Route | Primary action | States | Mobile notes |
 | --- | --- | --- | --- | --- |
-| Login | `/login`, `/{tenantSlug}/login` | "Anmelden" | idle, submitting, generic error, rate-limited (shows wait time), locked | One field "E-Mail-Adresse oder Personalnummer" + password |
-| MFA challenge | `/login/mfa` | "Bestätigen" | idle, wrong code, recovery-code mode, too many attempts | Numeric keyboard for TOTP |
-| Forgot / reset password | `/password/forgot`, `/password/reset#{token}` (token in the fragment: not sent to the server, not in logs) | "Link senden" / "Passwort speichern" | sent (always), invalid/expired token, policy errors | — |
-| MFA enrolment | `/me/security` | "Aktivieren" | QR + manual key, confirm, recovery codes shown once (copy, download .txt) | — |
-| Sessions | `/me/security` | "Abmelden" per session, "Alle anderen abmelden" | list, current marked, empty, error | — |
-| Tenant switch | header menu | select tenant | single tenant (hidden), several tenants | — |
+| Login | `/login`, `/{tenantSlug}/login` | "Anmelden" | idle, submitting, generic error, rate-limited (shows wait time); tenant URL shows the tenant name, unknown slug shows the 404 page | One field "E-Mail-Adresse oder Personalnummer" + password; the tenant slug is remembered on the device for personnel numbers |
+| MFA challenge | `/login/mfa` | "Bestätigen" | idle, wrong code, recovery-code mode, too many attempts (back to login) | Numeric keyboard for TOTP |
+| Forgot / reset password | `/password/forgot`, `/password/reset#{token}` (token in the fragment: not sent to the server, not in logs) | "Link senden" / "Passwort speichern" | sent (always), invalid/expired token with "new link", policy errors | — |
+| Forced MFA set-up | `/mfa/setup` | "Einrichtung abschließen" | QR + manual key, wrong code, recovery codes | Shown when the tenant requires MFA for admins |
+| Security | `/me/security` | "Abmelden" per device, "Alle anderen Geräte abmelden", "Passwort ändern", MFA on/off, new recovery codes | list, current marked, empty, load error with retry; re-authentication dialog for sensitive changes; recovery codes shown once (copy, download .txt) | — |
+| Tenant switch | app shell | "Unternehmen wechseln" | hidden with one membership; the app loads again after the switch | — |
+| Session expired | dialog over any signed-in page | "Anmelden" | sign-in and MFA inside the dialog; the page and its input stay | — |
 | Wrong tenant / not found | any | "Zur Startseite" | 404 | — |
 
 ## 5. Domain model
@@ -112,28 +113,60 @@ classDiagram
 
 Platform-scoped (no `tenant_id`, marked `#[PlatformScoped]`): `Tenant`, `User`, `MfaTotp`, `RecoveryCode`, `PasswordResetToken`, platform `AuditEvent` chain. All others are `TenantOwned`.
 
-Membership states: `invited → active ⇄ suspended → removed`. Only `active` memberships can sign in. Tenant states: `active ⇄ suspended`; a suspended tenant behaves like a wrong password at login.
+### Membership lifecycle
+
+```mermaid
+stateDiagram-v2
+  [*] --> invited: invitation (Step 03)
+  [*] --> active: tenant creation (first owner), app:tenant:create
+  invited --> active: invitation accepted (Step 03)
+  invited --> removed: invitation withdrawn (Step 03)
+  active --> suspended: tenant admin (UI in Step 03)
+  suspended --> active: tenant admin (UI in Step 03)
+  active --> removed: tenant admin, offboarding (Step 03)
+  suspended --> removed: tenant admin, offboarding (Step 03)
+  removed --> [*]
+```
+
+`MembershipStatus::canBecome()` enforces exactly these transitions (`MembershipTest`). Only `active` memberships can sign in; suspending ends the member's sessions on their next request (`testSuspendingTheMembershipEndsTheSession`). In Step 01 only the console and tenant creation change memberships; the admin UI, invitations and the `anonymised` end state (personal data erased, row kept for references) come with Organisation in Step 03. Tenant states: `active ⇄ suspended`; a suspended tenant behaves like a wrong password at login.
 
 ## 6. Permissions
 
-| Permission | Description | Default roles |
-| --- | --- | --- |
-| `tenant.settings.view` | View tenant settings and security policy | Owner, Admin |
-| `tenant.settings.manage` | Change settings and the security policy (re-authentication required) | Owner |
-| `tenant.role.view` | View roles and their permissions | Owner, Admin |
-| `tenant.role.manage` | Create, change and assign roles (delegation rule applies) | Owner, Admin |
-| `tenant.entitlement.manage` | Enable or disable modules | Owner |
-| `audit.event.view` | Read the tenant audit log (viewer UI in Step 03) | Owner, Auditor |
-| `identity.session.manage_own` | List and revoke own sessions | All members |
-| `identity.mfa.manage_own` | Enrol and disable own MFA | All members |
+Catalogue as registered by the `PermissionProvider` classes and synchronised on every deploy (`app:permissions:sync`). Names follow `module.resource.action`. "Sensitive" permissions need a recent re-authentication where the action changes security settings, and are never granted by the Employee template.
 
-Role templates: **Owner**, **Admin**, **Employee**, **Auditor** (read-only). Platform operator rights are not tenant permissions; they exist only on the platform side and only through break-glass.
+| Permission | Module | Description | Role templates | Sensitive |
+| --- | --- | --- | --- | --- |
+| `tenant.settings.view` | Tenant | View tenant settings and security policy | Owner, Admin | yes |
+| `tenant.settings.manage` | Tenant | Change settings and the security policy | Owner | yes |
+| `tenant.role.view` | Tenant | View roles and their permissions | Owner, Admin | yes |
+| `tenant.role.manage` | Tenant | Create, change and assign roles (delegation rule) | Owner, Admin | yes |
+| `tenant.entitlement.manage` | Tenant | Enable or disable modules | Owner | yes |
+| `audit.event.view` | Audit | Read the tenant audit log (viewer UI in Step 03) | Owner, Auditor | yes |
+| `identity.session.manage_own` | Identity | List and revoke own sessions | all templates | no |
+| `identity.mfa.manage_own` | Identity | Enrol and disable own MFA | all templates | no |
+| `identity.password.change_own` | Identity | Change own password | all templates | no |
+
+The Step 01 checklist proposed a longer list (`tenant.settings.read/update`, `tenant.security_policy.update`, `tenant.role.read/assign`, `tenant.membership.read`, `audit.event.export`, `identity.session.revoke_any`). Decision 2026-12-17 (engineering; product owner confirms at the gate): ship only permissions that guard an existing endpoint. `view`/`manage` pairs replace `read`/`update`; the security policy is part of `tenant.settings.manage`; assignment is part of `tenant.role.manage` (delegation rule: a member may grant only permissions they hold through roles). Membership administration, audit export and revoking other people's sessions arrive with their endpoints in Step 03.
+
+**Role templates** (spec §5.2 roles, `RoleTemplate` enum; every tenant gets them at creation):
+
+| Template | Contents | Notes |
+| --- | --- | --- |
+| `owner` (Inhaber) | every permission | cannot be changed; the last role manager cannot lose `tenant.role.manage` |
+| `admin` (Administration) | settings view, role view/manage, own-account permissions | |
+| `employee` (Mitarbeitende) | own-account permissions | default for new members |
+| `auditor` (Prüfung, read-only) | `audit.event.view`, own-account permissions | |
+
+Further templates from spec §5.2 are added by the step that brings their permissions: `it_admin` and `hr_admin` (Step 03, Organisation and People), `manager` (Step 03, approvals in Step 05). Custom roles can be created from held permissions. Platform operator rights are not tenant permissions; they exist only on the platform side and only through break-glass.
 
 ## 7. API
 
 | Method | Path | Permission | Notes |
 | --- | --- | --- | --- |
 | GET | `/api/v1/auth/csrf` | public | CSRF token for the SPA |
+| GET | `/api/v1/auth/session` | public | session state: `anonymous`, `mfa_pending`, `mfa_enrolment_required`, `active`, `break_glass` (route guards) |
+| GET | `/api/v1/auth/tenants/{slug}` | public | name of an active tenant for the tenant login URL; 404 otherwise |
+| POST | `/api/v1/auth/break-glass` | one-time entry token | starts the read-only break-glass session |
 | POST | `/api/v1/auth/login` | public, rate-limited | `{identifier, password, tenant?}`; regenerates the session ID and rotates CSRF tokens, so the SPA fetches a new token after sign-in |
 | POST | `/api/v1/auth/mfa/verify` | pending-MFA session | TOTP or recovery code, 5 attempts per challenge |
 | POST | `/api/v1/auth/logout` | authenticated | |
@@ -142,6 +175,8 @@ Role templates: **Owner**, **Admin**, **Employee**, **Auditor** (read-only). Pla
 | POST | `/api/v1/auth/reauthenticate` | authenticated | valid for 10 minutes |
 | GET | `/api/v1/me` | authenticated | user, active membership, tenant, permissions, modules |
 | GET | `/api/v1/me/memberships` · POST `/api/v1/me/active-membership` | authenticated | tenant switch regenerates the session |
+| POST | `/api/v1/me/password` | `identity.password.change_own` + re-auth | ends the other sessions |
+| GET | `/api/v1/me/mfa` | `identity.mfa.manage_own` | MFA on/off and recovery codes left |
 | GET · DELETE | `/api/v1/me/sessions`, `/api/v1/me/sessions/{id}` | `identity.session.manage_own` | |
 | POST | `/api/v1/me/mfa/totp`, `/api/v1/me/mfa/totp/confirm` · DELETE `/api/v1/me/mfa/totp` | `identity.mfa.manage_own` (+ re-auth to disable) | |
 | POST | `/api/v1/me/mfa/recovery-codes` | `identity.mfa.manage_own` + re-auth | regenerates 10 codes |
@@ -150,20 +185,44 @@ Role templates: **Owner**, **Admin**, **Employee**, **Auditor** (read-only). Pla
 | GET · PATCH | `/api/v1/tenant/settings` | `tenant.settings.view` / `.manage` | |
 | GET · PUT | `/api/v1/tenant/entitlements` | `tenant.settings.view` / `tenant.entitlement.manage` | |
 
-Console: `app:tenant:create`, `app:permissions:sync`, `app:audit:verify`, `app:personal-data:map`, `app:platform:break-glass`.
+Console: `app:tenant:create`, `app:tenant:assign-role`, `app:tenant:security-policy`, `app:permissions:sync`, `app:audit:verify`, `app:personal-data:map`, `app:mfa:reencrypt`, `app:platform:operator`, `app:platform:break-glass`, `app:platform:break-glass:end`; dev/test only: `app:demo:seed`, `app:e2e:account`.
 
 ## 8. Events
 
 | Event | Emitted when | Consumers |
 | --- | --- | --- |
 | `TenantCreated` | `app:tenant:create` | Audit; later Organisation (setup wizard, Step 03) |
-| `MembershipActivated` / `MembershipSuspended` | membership state change | Audit; sessions revoked on suspend |
-| `RoleAssigned` / `RoleRevoked` | role assignment changes | Audit; permission cache of the next request |
-| `PasswordChanged` | change or reset | Audit; sessions revoked |
-| `MfaEnabled` / `MfaDisabled` | MFA state change | Audit |
+| `MembershipActivated` / `MembershipSuspended` | membership state change | Audit; sessions end on suspend |
+| `RoleAssigned` / `RoleRevoked` | role assignment changes | Audit; permissions are read fresh on the next request |
+| `PasswordChanged` | change or reset | Audit; other sessions end |
+| `MfaEnabled` / `MfaDisabled` / `RecoveryCodesRegenerated` | MFA state change | Audit |
 | `EntitlementChanged` | module on/off | Audit; navigation (Step 02) |
 
 All events go through the transactional outbox and are relayed by `app:cron:tick`.
+
+### Audit catalogue (Step 01)
+
+Every entry stores: chain (tenant ID or `platform`), sequence, time, actor (user ID, or operator for break-glass), action, subject type and ID, and only the metadata keys allowed for the action (`AuditAction::allowedMetadata()`; other keys are rejected). No passwords, tokens, codes, e-mail addresses, full IP addresses or content.
+
+| Action | Chain | Subject | Allowed metadata |
+| --- | --- | --- | --- |
+| `tenant.created` | tenant | tenant | `slug` |
+| `login.succeeded` | tenant | user | `ipPrefix`, `userAgentFamily`, `mfaPending` |
+| `login.failed` | platform (the tenant is often unknown) | — | `identifierHash`, `reason`, `ipPrefix` |
+| `logout` | tenant | session | — |
+| `session.revoked` | tenant | session | `count`, `scope` |
+| `tenant.switched` | tenant (target) | membership | `fromTenantId` |
+| `mfa.enabled`, `mfa.disabled`, `mfa.recovery_codes_regenerated` | tenant | user | — |
+| `password.reset`, `password.changed` | tenant | user | — |
+| `role.created` | tenant | role | `name`, `permissions` |
+| `role.changed` | tenant | role | `name`, `permissionsAdded`, `permissionsRemoved` |
+| `role.assigned`, `role.removed` | tenant | membership | `roleId`, `roleName` |
+| `entitlement.changed` | tenant | tenant | `module`, `enabled` |
+| `security_policy.changed` | tenant | tenant | `sessionIdleMinutes`, `sessionAbsoluteMinutes`, `breachedPasswordCheck`, `mfaRequiredForAdmins` |
+| `break_glass.started`, `break_glass.ended` | platform **and** tenant | grant | `grantId`, `reason`, `ticket`, `minutes` / `grantId`, `endReason` |
+| `platform.access` | platform | tenant | `reason`, `tenantId` |
+
+Reviewed 2026-12-17 against the code and `AuditTrailTest` (every action is written by its use case).
 
 ## 9. Personal data, security & retention
 
@@ -178,7 +237,7 @@ All events go through the transactional outbox and are relayed by `app:cron:tick
 
 **Security policy defaults (decisions of 2026-12-16):**
 
-- Session timeouts: **30 minutes idle, 12 hours absolute**. Tenant admins may change them within **15 minutes–24 hours** (idle ≤ absolute).
+- Session timeouts: **30 minutes idle, 12 hours absolute**. Tenant admins may change them within **15 minutes–24 hours** (idle ≤ absolute). This replaces the first proposal (2 h idle). There is no "remember me": a new sign-in is needed after the absolute timeout.
 - Breach-password check (HIBP k-anonymity): **on by default**, tenants may switch it off. Only the first 5 hex characters of the SHA-1 hash leave the server. If the service is unreachable, the password is accepted and the check is logged as skipped.
 - MFA required for admin roles: off by default, tenants may switch it on.
 
@@ -190,6 +249,23 @@ All events go through the transactional outbox and are relayed by `app:cron:tick
 - **Residual risk:** anyone with the database credentials can drop the triggers and rewrite rows. The hash chain then detects the change at the next `app:audit:verify`, but cannot prevent it. Mitigation in Step 10: a scheduled export of the chain head hash to a location outside the database (for example the error-tracking or uptime service). Revisit on the VPS (Step 13) with a separate, insert-only database user.
 
 Works-council relevance: **yes** (sign-in records, session metadata, audit). The information sheet states: no tracking of working time or behaviour through sessions; the IP is stored only as a prefix; audit is for security and accountability, not performance evaluation (G17).
+
+### Threat model (reviewed 2026-12-17)
+
+| Threat | Mitigation | Proving tests |
+| --- | --- | --- |
+| Cross-tenant read or write | Doctrine tenant filter, repository assertions, `TenantOwned` PHPStan rule, tenant stamp on messages; other tenants' IDs answer 404 | `CrossTenantIsolationTest`, `TenantCoverageTest`, `TenantFilterTest`, `EntityTenancyRuleTest`, `TenantWorkerTest`, `testOtherTenantsRolesAndMembershipsAreNotFound`, `testClientSuppliedTenantIdIsIgnored` |
+| Privilege escalation | Permission voter on every route; delegation rule (grant only held permissions); owner role fixed; last role manager kept; break-glass read-only | `RouteAccessTest`, `testAssignmentFollowsTheDelegationRule`, `testOwnerRoleCannotBeChanged`, `testTheLastRoleManagerCannotLoseThePermission`, `BreakGlassTest` |
+| IDOR on own resources | Sessions and memberships are looked up by ID **and** owner/tenant | `testSessionsOfOtherAccountsAndTenantsAreNotFound`, `CrossTenantIsolationTest` |
+| CSRF | `X-CSRF-Token` required on every unsafe `/api/` request, including login and logout; `SameSite=Lax` cookie | `testStateChangingRequestsNeedACsrfToken`, `client.test.ts` |
+| Brute force and credential stuffing | Rate limits per identifier (minute and hour), per IP, per reset address; 5 MFA attempts per challenge; breached-password check | `testLoginIsRateLimitedPerIdentifier`, `testLoginIsRateLimitedPerIp`, `testForgotIsRateLimitedPerAddress`, `testFiveWrongCodesEndTheSignIn`, `PasswordPolicyTest` |
+| Account enumeration | Same 401 body and one hash operation for every login failure; forgot always answers 202 | `testEveryFailureLooksTheSame`, `LoginHandlerTest`, `testForgotAlwaysAnswers` |
+| Session fixation and theft | New session ID on sign-in, MFA, enrolment and tenant switch; `__Host-` cookie, `Secure`, `HttpOnly`; server-side timeouts; session IDs stored hashed | `AuthenticationTest` (sign-in), `MfaTest`, `AccountChangesTest`, `testSessionCookieHasTheSecureFlags`, `testIdleTimeoutEndsTheSession`, `HashedSessionIdHandlerTest` |
+| Token and secret leakage | Reset tokens, recovery codes and session IDs only as hashes; TOTP secrets encrypted; reset token in the URL fragment; PII scrubbing in logs and Sentry | `SecretsAtRestTest`, `testRecoveryCodesAreStoredOnlyAsKeyedHashes`, `PiiScrubbingProcessorTest`, `SentryEventScrubberTest` |
+| Audit tampering | Triggers block UPDATE/DELETE; per-chain hash; `app:audit:verify` | `AuditAppendOnlyTest`, `AuditHashTest`, `AuditLogTest` |
+| Operator misuse | Break-glass needs operator flag + TOTP, is read-only, time-limited, informs owners and is audited in both chains | `BreakGlassTest` |
+
+Residual risks are listed in §13 and in the audit protection note above.
 
 ## 10. AI skills
 

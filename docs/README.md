@@ -28,6 +28,7 @@ These three lines are the filter for every decision — product, code, design an
 | [03-design/](./03-design/) | Design system and UX patterns | [design-system.md](./03-design/design-system.md) |
 | [04-steps/](./04-steps/) | **Sequential delivery plan with evidence-based gates** | [README.md](./04-steps/README.md), [PROGRESS.md](./04-steps/PROGRESS.md), [master-check.md](./04-steps/master-check.md) |
 | [05-modules/](./05-modules/) | Detailed module specs (written at each step kickoff) | [README.md](./05-modules/README.md) |
+| [06-guides/](./06-guides/) | Developer how-to guides | [Add a tenant-owned resource](./06-guides/tenant-owned-resource.md) |
 | [templates/](./templates/) | Templates for ADRs, module specs, PRs and gate reports | — |
 
 ---

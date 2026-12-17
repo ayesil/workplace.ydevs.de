@@ -48,11 +48,11 @@
 ### P — Product & spec
 
 - [x] S01-P01 Module spec [platform-kernel.md](../05-modules/platform-kernel.md) written and reviewed (personas, user stories US-001 and US-003, acceptance criteria, permissions, data, retention, AI skills = none, risks). _Done: [platform-kernel.md](../05-modules/platform-kernel.md) with the kickoff decisions of 2026-12-16._
-- [ ] S01-P02 Permission catalogue for Step 01 listed in the spec with description, owning module and default role templates, for example `tenant.settings.read`, `tenant.settings.update`, `tenant.security_policy.update`, `tenant.role.read`, `tenant.role.manage`, `tenant.role.assign`, `tenant.membership.read`, `tenant.entitlement.manage`, `audit.event.read`, `audit.event.export`, `identity.session.revoke_any`.
-- [ ] S01-P03 Role templates defined as permission bundles for the spec §5.2 roles that are relevant now (`tenant_owner`, `tenant_admin`, `it_admin`, `hr_admin`, `manager`, `employee`, `auditor_read_only`); the remaining templates are listed with the step that fills them.
-- [ ] S01-P04 Membership lifecycle documented as a state diagram: `invited → active → suspended → deactivated` (plus `anonymised` from Step 03), with who may trigger each transition.
-- [ ] S01-P05 Session policy documented: proposed defaults (idle timeout 2 h, absolute timeout 12 h, "remember me" off) and the allowed range a tenant may configure — marked `TODO(decision)`.
-- [ ] S01-P06 Audit event catalogue for Step 01 (event type, actor, subject, metadata fields, **no** secrets or content) reviewed.
+- [x] S01-P02 Permission catalogue for Step 01 listed in the spec with description, owning module and default role templates, for example `tenant.settings.read`, `tenant.settings.update`, `tenant.security_policy.update`, `tenant.role.read`, `tenant.role.manage`, `tenant.role.assign`, `tenant.membership.read`, `tenant.entitlement.manage`, `audit.event.read`, `audit.event.export`, `identity.session.revoke_any`. _Done: spec §6 lists the registered catalogue with module, description, role templates and sensitivity. Decision 2026-12-17 (engineering; product owner confirms at the gate): only permissions that guard an existing endpoint; the longer proposal is mapped in the spec._
+- [x] S01-P03 Role templates defined as permission bundles for the spec §5.2 roles that are relevant now (`tenant_owner`, `tenant_admin`, `it_admin`, `hr_admin`, `manager`, `employee`, `auditor_read_only`); the remaining templates are listed with the step that fills them. _Done: templates `owner`, `admin`, `employee`, `auditor` (`RoleTemplate`) with their bundles in spec §6; `it_admin`, `hr_admin` and `manager` are listed with Step 03._
+- [x] S01-P04 Membership lifecycle documented as a state diagram: `invited → active → suspended → deactivated` (plus `anonymised` from Step 03), with who may trigger each transition. _Done: state diagram in spec §5 (`invited → active ⇄ suspended → removed`, `anonymised` from Step 03) with who triggers each transition; enforced by `MembershipStatus::canBecome()`._
+- [x] S01-P05 Session policy documented: proposed defaults (idle timeout 2 h, absolute timeout 12 h, "remember me" off) and the allowed range a tenant may configure — marked `TODO(decision)`. _Done: decision 2026-12-16 replaces the proposal: 30 min idle, 12 h absolute, tenant range 15 min–24 h, no "remember me" (spec §9)._
+- [x] S01-P06 Audit event catalogue for Step 01 (event type, actor, subject, metadata fields, **no** secrets or content) reviewed. _Done: audit catalogue in spec §8 (action, chain, subject, allowed metadata), reviewed against `AuditAction` and `AuditTrailTest`._
 - [x] S01-P07 Break-glass policy written: who may request, maximum duration (proposed 60 min), read-only by default, mandatory reason + ticket reference, how the tenant is informed. _Done: policy in the module spec (US-006 and §9: product owner only, MFA, reason + ticket, read-only, ≤ 60 minutes, platform and tenant chain, owner e-mail) and the runbook break-glass section._
 
 ### B — Backend
@@ -107,7 +107,7 @@
 
 ### A — AI
 
-- [ ] S01-A01 N/A — no AI features in this step. Confirm that no AI SDK is installed and that the `#[PersonalData]` registry and audit metadata allowlist are ready to exclude personal data from future AI indexing (Step 07).
+- [x] S01-A01 N/A — no AI features in this step. Confirm that no AI SDK is installed and that the `#[PersonalData]` registry and audit metadata allowlist are ready to exclude personal data from future AI indexing (Step 07). _Done: no AI SDK in `composer.lock` or `package-lock.json` (checked 2026-12-17). `#[PersonalData]` tags and the per-action audit metadata allowlist are in place for Step 07._
 
 ### S — Security & privacy
 
@@ -124,7 +124,7 @@
 - [x] S01-S11 Tamper test: modifying one audit row directly in the DB makes `app:audit:verify` fail and name the broken sequence. _Done: `AuditLogTest::testVerifyNamesTheChangedEntry` changes row 3 directly (with the update trigger dropped for the test) and the command reports `BROKEN at sequence 3`; a removed row is reported as missing entry._
 - [x] S01-S12 Break-glass tests: access without a grant → 404; expired grant → 404; write attempt with a read-only grant → 403; the tenant chain shows start and end events. _Done: `BreakGlassTest`: unknown or used entry token → 404; non-operator, missing MFA, wrong code, > 60 minutes, short reason or missing ticket → rejected; write → 403; member-only endpoints → 403; after expiry → 401; the tenant chain shows start and end, the platform chain shows the start; the owner gets the e-mail. Expired grants answer 401 on use and 404 on entry._
 - [x] S01-S13 Logs from the whole test suite contain no passwords, tokens, TOTP codes or email addresses (log-scrubber assertion on the captured Monolog handler). _Done: `SecretsAtRestTest` captures every log record of the flows (test-only Monolog handler `captured`) and finds no password, token, TOTP secret, recovery code or e-mail address._
-- [ ] S01-S14 Threat-model review for the kernel (cross-tenant, privilege escalation, IDOR, CSRF, brute force, session fixation) recorded in the module spec with the mitigating test for each threat.
+- [x] S01-S14 Threat-model review for the kernel (cross-tenant, privilege escalation, IDOR, CSRF, brute force, session fixation) recorded in the module spec with the mitigating test for each threat. _Done: threat model in spec §9 with the mitigation and the proving tests for each threat._
 
 ### T — Tests
 
@@ -150,11 +150,11 @@
 
 ### D — Docs
 
-- [ ] S01-D01 Module spec [platform-kernel.md](../05-modules/platform-kernel.md), [module map](../02-architecture/module-map.md) (where roles/permissions live until Step 03), [glossary](../00-product/glossary.md) (break-glass, outbox, role template, active membership), `openapi.json` and `CHANGELOG.md` updated.
-- [ ] S01-D02 ADR for the session strategy (DB sessions + `user_session` metadata) and ADR for the audit hash chain written and accepted; [ADR-0005](../02-architecture/adr/0005-tenant-isolation.md) updated with implementation notes.
-- [ ] S01-D03 Runbook sections: create a tenant, break-glass procedure, verify the audit chain, rotate the TOTP key, unlock a locked-out tenant owner.
-- [ ] S01-D04 "How to add a tenant-owned resource" developer guide (entity, filter, repository assertion, cross-tenant test, `#[PersonalData]`, permission, audit) linked from the backend rules.
-- [ ] S01-D05 [PROGRESS.md](./PROGRESS.md) updated.
+- [x] S01-D01 Module spec [platform-kernel.md](../05-modules/platform-kernel.md), [module map](../02-architecture/module-map.md) (where roles/permissions live until Step 03), [glossary](../00-product/glossary.md) (break-glass, outbox, role template, active membership), `openapi.json` and `CHANGELOG.md` updated. _Done: module spec (screens, lifecycle, permissions, API, events, audit catalogue, threat model), module map (Platform module; roles in Tenant until Step 03), glossary (role template, active membership, break-glass, outbox, hash chain), `openapi.json` (drift check) and `CHANGELOG.md`._
+- [x] S01-D02 ADR for the session strategy (DB sessions + `user_session` metadata) and ADR for the audit hash chain written and accepted; [ADR-0005](../02-architecture/adr/0005-tenant-isolation.md) updated with implementation notes. _Done: [ADR-0010](../02-architecture/adr/0010-database-sessions.md) (database sessions) and [ADR-0011](../02-architecture/adr/0011-audit-hash-chain.md) (audit hash chain) accepted; ADR-0005 has implementation notes._
+- [x] S01-D03 Runbook sections: create a tenant, break-glass procedure, verify the audit chain, rotate the TOTP key, unlock a locked-out tenant owner. _Done: runbook §4: create a tenant, break-glass, verify the audit chain, rotate the MFA key, MFA lockout and locked-out owner._
+- [x] S01-D04 "How to add a tenant-owned resource" developer guide (entity, filter, repository assertion, cross-tenant test, `#[PersonalData]`, permission, audit) linked from the backend rules. _Done: [guide](../06-guides/tenant-owned-resource.md), linked from the backend rules and the docs index._
+- [x] S01-D05 [PROGRESS.md](./PROGRESS.md) updated. _Done: status line and decision log updated on 2026-12-17._
 
 ---
 

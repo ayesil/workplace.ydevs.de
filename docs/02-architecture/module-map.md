@@ -41,8 +41,9 @@ flowchart TB
 | --- | --- | --- | --- | --- |
 | Shared | `src/Shared` | IDs, clock, money, tenancy context, outbox, base exceptions | — | 01 |
 | Identity | `src/Identity` | Accounts, login, MFA, sessions, password reset | Shared | 01 |
-| Tenant | `src/Tenant` | Tenants, memberships, entitlements (modules on/off), settings | Shared, Identity | 01 |
+| Tenant | `src/Tenant` | Tenants, memberships, entitlements (modules on/off), settings; roles and permissions until the Step 03 review (then possibly Organisation) | Shared, Identity | 01 |
 | Audit | `src/Audit` | Append-only audit trail, audit viewer | Shared | 01 |
+| Platform | `src/Platform` | Platform operators, read-only break-glass access to one tenant | Shared, Identity, Tenant (facades) | 01 |
 | Organisation | `src/Organisation` | Departments, teams, locations, roles, permissions, invitations, people directory | Tenant, Identity, Audit | 03 |
 | Notification | `src/Notification` | In-app notifications, email, digests, preferences, push (PWA) | Organisation | 04 |
 | Files | `src/Files` | Upload, storage, scanning port, signed downloads | Tenant | 04 |

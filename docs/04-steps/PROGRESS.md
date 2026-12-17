@@ -6,7 +6,7 @@
 
 ## Current step
 
-**Step 01 — Platform kernel: tenancy, identity, permissions, audit** · Status: 🟡 In progress (tenancy foundation, tenants, accounts, memberships, tenant console scope and personal-data registry, transactional outbox, login, CSRF, database sessions, session list, tenant security policy, password policy, password reset, TOTP MFA, recovery codes, re-authentication, permissions, roles, module entitlements and MFA for admins done; next: audit log with hash chain) · Step 00 ✅ passed on 2026-12-15 ([gate report](./gate-reports/step-00.md))
+**Step 01 — Platform kernel: tenancy, identity, permissions, audit** · Status: 🟡 In progress (backend, frontend, tests and documentation done; next: gate review R01–R10, master check and gate report; open: S01-O04/O05 SMTP on staging with the product owner) · Step 00 ✅ passed on 2026-12-15 ([gate report](./gate-reports/step-00.md))
 
 ## Steps
 
@@ -66,6 +66,9 @@
 | 2026-12-16 | No automatic GitHub Actions runs (cost); the local `bin/check` is the binding quality gate; deploy from the developer machine | Product owner | [ADR-0009](../02-architecture/adr/0009-local-quality-gate.md) |
 | 2026-12-16 | Step 01 kickoff: sessions 30 min / 12 h (tenant range 15 min–24 h), audit retention 2 years, HIBP on by default, roles in the Tenant module, audit triggers + hash chain, break-glass read-only for the product owner only | Product owner | [platform-kernel spec](../05-modules/platform-kernel.md) |
 | 2026-12-16 | Ticketing scope extended (Jira-like): restricted internal notes per queue/role, requester-facing status mapping, watchers and escalation, ticket ↔ task links, composer undo and collision hint, customer request participants | Product owner | [Step 16](step-16-service-desk.md), [Step 17](step-17-customer-portal.md) |
+| 2026-12-17 | Step 01 permission catalogue limited to permissions that guard an existing endpoint (`view`/`manage` pairs); membership, audit export and revoke-any permissions arrive with their endpoints in Step 03 | Engineering (product owner confirms at the gate) | [platform-kernel spec §6](../05-modules/platform-kernel.md#6-permissions) |
+| 2026-12-17 | Database sessions with a session record; audit log with one hash chain per tenant | Engineering (product owner confirms at the gate) | [ADR-0010](../02-architecture/adr/0010-database-sessions.md), [ADR-0011](../02-architecture/adr/0011-audit-hash-chain.md) |
+| 2026-12-17 | Password reset link carries the token in the URL fragment (not in server logs or Referer headers) | Engineering (product owner confirms at the gate) | [platform-kernel spec §4](../05-modules/platform-kernel.md#4-screens--ux) |
 | 2026-12-13 | Initial product focus is a frontline-first German SME workplace. The candidate pilot focuses on employee communication, knowledge and learning; service desk and customer portal remain later, separately validated expansions. This hypothesis does not change the step order. | Product owner | [Product Strategy](../00-product/product-strategy.md) |
 | 2026-12-13 | Ticketing terminology distinguishes organisational teams, service queues and external customer organisations. Internal memberships and customer portal identities have separate access boundaries. Final contracts belong to the Step 16/17 kickoffs. | Product owner | [Product spec §3.9](../00-product/WORKPLACE_PRODUCT_SPEC.md#39-service-desk-and-customer-ticket-portal-jira-like) |
 | 2026-12-13 | Quality decisions use risk classes, exact-commit evidence, explicit residual risk and a defect policy. No gate may claim bug-free software. | Product owner | [ADR-0008](../02-architecture/adr/0008-evidence-driven-quality-and-product-governance.md) |

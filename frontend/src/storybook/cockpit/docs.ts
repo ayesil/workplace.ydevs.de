@@ -54,6 +54,7 @@ export const GROUP_LABELS: Record<string, string> = {
   '04-steps': '04 · Delivery steps',
   'gate-reports': '04 · Gate reports',
   '05-modules': '05 · Module specs',
+  '06-guides': '06 · Developer guides',
   templates: 'Templates',
 };
 
