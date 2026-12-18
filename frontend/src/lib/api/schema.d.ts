@@ -441,6 +441,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/organisation/users": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List people */
+        get: operations["get_api_organisation_users"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organisation/users/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get a person */
+        get: operations["get_api_organisation_user"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Change the profile of a person */
+        patch: operations["patch_api_organisation_user_update"];
+        trace?: never;
+    };
     "/api/v1/auth/break-glass": {
         parameters: {
             query?: never;
@@ -809,6 +844,47 @@ export interface components {
             /** @enum {string} */
             status?: "active" | "archived";
         };
+        User: {
+            /**
+             * Format: uuid
+             * @description Membership ID
+             */
+            id: string;
+            displayName: string;
+            email: string | null;
+            /** @enum {string} */
+            status: "invited" | "active" | "suspended";
+            /** Format: date-time */
+            joinedAt: string | null;
+            roles: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+            }[];
+            jobTitle: string | null;
+            /** Format: uuid */
+            departmentId: string | null;
+            /** Format: uuid */
+            locationId: string | null;
+            /** Format: uuid */
+            managerMembershipId: string | null;
+            personnelNumber: string | null;
+            /** Format: date */
+            startDate: string | null;
+            teamIds: string[];
+        };
+        ProfileInput: {
+            jobTitle?: string | null;
+            /** Format: uuid */
+            departmentId?: string | null;
+            /** Format: uuid */
+            locationId?: string | null;
+            /** Format: uuid */
+            managerMembershipId?: string | null;
+            personnelNumber?: string | null;
+            /** Format: date */
+            startDate?: string | null;
+        };
         Branding: {
             /** @enum {string} */
             preset: "calm-teal" | "graphite-indigo" | "warm-sage";
@@ -925,6 +1001,46 @@ export interface components {
         TeamMembersRequest: {
             /** @default [] */
             membershipIds: string[];
+        };
+        UserListQuery: {
+            /** @default null */
+            q: string | null;
+            /**
+             * @default null
+             * @enum {string|null}
+             */
+            status: "invited" | "active" | "suspended" | null;
+            /** @default null */
+            departmentId: string | null;
+            /** @default null */
+            teamId: string | null;
+            /** @default null */
+            locationId: string | null;
+            /** @default null */
+            roleId: string | null;
+            /**
+             * @default name
+             * @enum {string}
+             */
+            sort: "name" | "-name" | "status" | "-status" | "joinedAt" | "-joinedAt" | "personnelNumber" | "-personnelNumber";
+            /** @default 1 */
+            page: number;
+            /** @default 25 */
+            perPage: number;
+        };
+        ProfileRequest: {
+            /** @default null */
+            jobTitle: string | null;
+            /** @default null */
+            departmentId: string | null;
+            /** @default null */
+            locationId: string | null;
+            /** @default null */
+            managerMembershipId: string | null;
+            /** @default null */
+            personnelNumber: string | null;
+            /** @default null */
+            startDate: string | null;
         };
         BrandingRequest: {
             /** @default  */
@@ -2206,6 +2322,126 @@ export interface operations {
                 content?: never;
             };
             /** @description `unknown-member` or too many members. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    get_api_organisation_users: {
+        parameters: {
+            query?: {
+                /** @description Search in name, personnel number and e-mail. */
+                q?: string;
+                status?: "invited" | "active" | "suspended";
+                /** @description The department and its sub-departments. */
+                departmentId?: string;
+                teamId?: string;
+                locationId?: string;
+                roleId?: string;
+                sort?: "name" | "-name" | "status" | "-status" | "joinedAt" | "-joinedAt" | "personnelNumber" | "-personnelNumber";
+                page?: number;
+                perPage?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page of people. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: components["schemas"]["User"][];
+                        total: number;
+                        page: number;
+                        perPage: number;
+                    };
+                };
+            };
+            /** @description Invalid filter or `unknown-unit`. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    get_api_organisation_user: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The person. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["User"];
+                };
+            };
+            /** @description Not a member of the current tenant. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    patch_api_organisation_user_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProfileInput"];
+            };
+        };
+        responses: {
+            /** @description Updated. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["User"];
+                };
+            };
+            /** @description Not a member of the current tenant. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `personnel-number-taken`. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid field, `unknown-unit`, `unknown-member` or `manager-cycle`. */
             422: {
                 headers: {
                     [name: string]: unknown;

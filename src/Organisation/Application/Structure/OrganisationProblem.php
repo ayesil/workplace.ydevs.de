@@ -44,6 +44,16 @@ final class OrganisationProblem extends RuntimeException implements ProblemAware
         return new self(422, 'unknown-unit', 'A location, department or team does not exist');
     }
 
+    public static function personnelNumberTaken(): self
+    {
+        return new self(409, 'personnel-number-taken', 'The personnel number is already used');
+    }
+
+    public static function managerCycle(): self
+    {
+        return new self(422, 'manager-cycle', 'A person cannot report to themselves, directly or indirectly');
+    }
+
     public function problemStatus(): int
     {
         return $this->status;

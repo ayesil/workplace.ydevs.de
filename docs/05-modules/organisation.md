@@ -289,6 +289,7 @@ All events go through the transactional outbox (Step 01).
 | `department.created` | `name`, `parentId` |
 | `department.moved` | `fromParentId`, `toParentId` |
 | `location.deleted`, `department.deleted`, `team.created`, `team.deleted` | `name` |
+| `profile.changed` | `changed` (field names only, never values) |
 | `team.members_changed` | `added`, `removed` (counts) |
 
 Further actions (invitations, profiles, roles with scope, deactivation, privacy) are added with their endpoints.

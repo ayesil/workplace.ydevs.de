@@ -44,6 +44,7 @@ enum AuditAction: string
     case TeamChanged = 'team.changed';
     case TeamMembersChanged = 'team.members_changed';
     case TeamDeleted = 'team.deleted';
+    case ProfileChanged = 'profile.changed';
 
     /**
      * @return list<string>
@@ -65,7 +66,7 @@ enum AuditAction: string
             self::BreakGlassEnded => ['grantId', 'endReason'],
             self::PlatformAccess => ['reason', 'tenantId'],
             self::BrandingUpdated => ['oldPreset', 'newPreset', 'oldAccentColour', 'newAccentColour', 'logoChanged'],
-            self::CompanyUpdated, self::LocationChanged, self::DepartmentChanged, self::TeamChanged => ['changed'],
+            self::CompanyUpdated, self::LocationChanged, self::DepartmentChanged, self::TeamChanged, self::ProfileChanged => ['changed'],
             self::LocationCreated => ['name', 'bundesland'],
             self::LocationDeleted, self::TeamCreated, self::TeamDeleted, self::DepartmentDeleted => ['name'],
             self::DepartmentCreated => ['name', 'parentId'],

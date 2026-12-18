@@ -28,6 +28,21 @@ final readonly class DoctrineUserRepository implements UserRepository
         return $this->entityManager->find(User::class, $id->uuid());
     }
 
+    public function findMany(array $ids): array
+    {
+        if ([] === $ids) {
+            return [];
+        }
+
+        return array_values($this->entityManager->createQueryBuilder()
+            ->select('u')
+            ->from(User::class, 'u')
+            ->where('u.id IN (:ids)')
+            ->setParameter('ids', array_map(static fn (UserId $id): string => $id->uuid()->toBinary(), $ids))
+            ->getQuery()
+            ->getResult());
+    }
+
     public function findByEmail(EmailAddress $email): ?User
     {
         return $this->entityManager->getRepository(User::class)->findOneBy(['email' => $email->value]);

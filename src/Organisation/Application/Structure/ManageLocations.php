@@ -22,6 +22,7 @@ final readonly class ManageLocations
 {
     public function __construct(
         private LocationRepository $locations,
+        private UnitReferences $references,
         private TenantContext $tenantContext,
         private TransactionRunner $transactions,
         private IdGenerator $ids,
@@ -71,6 +72,9 @@ final readonly class ManageLocations
     {
         $this->transactions->run(function () use ($id): void {
             $location = $this->locations->get($id);
+            if ($this->references->locationInUse($id)) {
+                throw OrganisationProblem::inUse();
+            }
             $this->locations->remove($location);
             $this->audit->record(AuditAction::LocationDeleted, ['name' => $location->name()], 'Location', $id->toString());
         });

@@ -236,6 +236,11 @@ final class LoginHandlerTest extends TestCase
                 return $this->test->userById($id);
             }
 
+            public function findMany(array $ids): array
+            {
+                return array_values(array_filter(array_map($this->test->userById(...), $ids)));
+            }
+
             public function findByEmail(EmailAddress $email): ?User
             {
                 return $this->test->userByEmail($email);

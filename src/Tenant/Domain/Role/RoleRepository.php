@@ -33,6 +33,11 @@ interface RoleRepository
      */
     public function assignmentsOf(MembershipId $membership): array;
 
+    /**
+     * @return list<MembershipRole> every assignment of the current tenant
+     */
+    public function allAssignments(): array;
+
     public function assign(MembershipRole $assignment): void;
 
     public function unassign(MembershipRole $assignment): void;

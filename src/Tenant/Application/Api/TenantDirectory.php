@@ -44,6 +44,35 @@ final readonly class TenantDirectory
         return $tenant instanceof Tenant && $tenant->isActive() ? $tenant->id() : null;
     }
 
+    /**
+     * Members of the current tenant (not removed) with their roles, for member
+     * lists in other modules. Three queries, independent of the member count.
+     *
+     * @return list<MemberSummary>
+     */
+    public function members(): array
+    {
+        $roleNames = [];
+        foreach ($this->roles->all() as $role) {
+            $roleNames[$role->id()->toString()] = $role->name();
+        }
+        $rolesOf = [];
+        foreach ($this->roles->allAssignments() as $assignment) {
+            $roleId = $assignment->roleId()->toString();
+            $rolesOf[$assignment->membershipId()->toString()][$roleId] = $roleNames[$roleId] ?? '';
+        }
+
+        $result = [];
+        foreach ($this->memberships->all() as $membership) {
+            if (MembershipStatus::Removed === $membership->status()) {
+                continue;
+            }
+            $result[] = new MemberSummary($membership->id(), $membership->userId(), $membership->status()->value, $membership->joinedAt(), $rolesOf[$membership->id()->toString()] ?? []);
+        }
+
+        return $result;
+    }
+
     /** Whether $membership belongs to the current tenant and is not removed. */
     public function isMember(MembershipId $membership): bool
     {

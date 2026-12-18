@@ -72,6 +72,11 @@ final readonly class DoctrineTeamRepository implements TeamRepository
         return $counts;
     }
 
+    public function allMembers(): array
+    {
+        return array_values($this->entityManager->getRepository(TeamMember::class)->findAll());
+    }
+
     public function addMember(TeamMember $member): void
     {
         $this->entityManager->persist($member);

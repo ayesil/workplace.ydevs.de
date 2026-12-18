@@ -25,7 +25,7 @@ final class ProblemCatalogue
         'unknown-permission', 'kernel-module', 'unknown-module', 'accent-contrast-insufficient',
         'unknown-preset', 'logo-invalid', 'logo-too-large',
         // Organisation
-        'unit-name-taken', 'unit-in-use', 'department-cycle', 'department-too-deep', 'unknown-member', 'unknown-unit',
+        'unit-name-taken', 'unit-in-use', 'department-cycle', 'department-too-deep', 'unknown-member', 'unknown-unit', 'personnel-number-taken', 'manager-cycle',
         // Platform
         'break-glass-read-only',
     ];

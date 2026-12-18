@@ -32,6 +32,8 @@ final class RolesTest extends WebTestCase
             'organisation.department.manage',
             'organisation.location.manage',
             'organisation.team.manage',
+            'organisation.user.manage',
+            'organisation.user.read',
             'tenant.branding.manage',
             'tenant.entitlement.manage',
             'tenant.role.manage',

@@ -12,5 +12,12 @@ interface UserRepository
 
     public function find(UserId $id): ?User;
 
+    /**
+     * @param list<UserId> $ids
+     *
+     * @return list<User>
+     */
+    public function findMany(array $ids): array;
+
     public function findByEmail(EmailAddress $email): ?User;
 }

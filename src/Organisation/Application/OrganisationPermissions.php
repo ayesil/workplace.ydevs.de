@@ -19,12 +19,18 @@ final readonly class OrganisationPermissions implements PermissionProvider
 
     public const string TEAM_MANAGE = 'organisation.team.manage';
 
+    public const string USER_READ = 'organisation.user.read';
+
+    public const string USER_MANAGE = 'organisation.user.manage';
+
     public function permissions(): array
     {
         return [
             new PermissionDefinition(self::COMPANY_UPDATE, 'Change company data', [RoleTemplate::Owner, RoleTemplate::Admin], true),
             new PermissionDefinition(self::LOCATION_MANAGE, 'Create, change and archive locations', [RoleTemplate::Owner, RoleTemplate::Admin]),
             new PermissionDefinition(self::DEPARTMENT_MANAGE, 'Create, change, move and archive departments', [RoleTemplate::Owner, RoleTemplate::Admin]),
+            new PermissionDefinition(self::USER_READ, 'Read people and their profiles', [RoleTemplate::Owner, RoleTemplate::Admin, RoleTemplate::Hr, RoleTemplate::Auditor]),
+            new PermissionDefinition(self::USER_MANAGE, 'Change profiles of people', [RoleTemplate::Owner, RoleTemplate::Admin, RoleTemplate::Hr]),
             new PermissionDefinition(self::TEAM_MANAGE, 'Create and change teams and their members', [RoleTemplate::Owner, RoleTemplate::Admin, RoleTemplate::Hr]),
         ];
     }

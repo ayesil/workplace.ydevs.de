@@ -59,6 +59,11 @@ final readonly class DoctrineRoleRepository implements RoleRepository
         return array_values($this->entityManager->getRepository(MembershipRole::class)->findBy(['membershipId' => $membership->uuid()]));
     }
 
+    public function allAssignments(): array
+    {
+        return array_values($this->entityManager->getRepository(MembershipRole::class)->findAll());
+    }
+
     public function assign(MembershipRole $assignment): void
     {
         $this->entityManager->persist($assignment);

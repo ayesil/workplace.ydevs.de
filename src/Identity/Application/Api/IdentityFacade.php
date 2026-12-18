@@ -71,6 +71,23 @@ final readonly class IdentityFacade
         }
     }
 
+    /**
+     * One query for many accounts, for member lists.
+     *
+     * @param list<UserId> $ids
+     *
+     * @return array<string, AccountSummary> user ID => summary
+     */
+    public function accountSummaries(array $ids): array
+    {
+        $result = [];
+        foreach ($this->users->findMany($ids) as $user) {
+            $result[$user->id()->toString()] = new AccountSummary($user->id(), $user->displayName(), $user->email()?->value, $user->locale());
+        }
+
+        return $result;
+    }
+
     public function accountSummary(UserId $id): ?AccountSummary
     {
         $user = $this->users->find($id);

@@ -35,6 +35,11 @@ interface TeamRepository
      */
     public function memberCounts(): array;
 
+    /**
+     * @return list<TeamMember> every team membership of the current tenant
+     */
+    public function allMembers(): array;
+
     public function addMember(TeamMember $member): void;
 
     public function removeMember(TeamMember $member): void;

@@ -10,6 +10,12 @@ App\Identity\Domain\Session\UserSession userAgentFamily security_log until 30 da
 App\Identity\Domain\User displayName identity until the account is deleted no
 App\Identity\Domain\User email contact until the account is deleted no
 App\Identity\Domain\User passwordHash credentials until changed or the account is deleted; never returned by the API no
+App\Organisation\Domain\Profile\OrgProfile departmentId employment until the membership is anonymised yes
+App\Organisation\Domain\Profile\OrgProfile jobTitle employment until the membership is anonymised yes
+App\Organisation\Domain\Profile\OrgProfile locationId employment until the membership is anonymised yes
+App\Organisation\Domain\Profile\OrgProfile managerMembershipId employment until the membership is anonymised yes
+App\Organisation\Domain\Profile\OrgProfile personnelNumber identity until the membership is anonymised yes
+App\Organisation\Domain\Profile\OrgProfile startDate employment until the membership is anonymised yes
 App\Organisation\Domain\Team\TeamMember membershipId employment until the person leaves the team or is anonymised yes
 App\Platform\Domain\BreakGlassGrant operatorId security_log 2 years no
 App\Tenant\Domain\Membership joinedAt employment until the membership is removed yes

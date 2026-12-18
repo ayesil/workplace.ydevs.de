@@ -97,6 +97,34 @@ nelmio_api_doc:
                         homeDepartmentId: { type: [string, 'null'], format: uuid }
                         leadMembershipId: { type: [string, 'null'], format: uuid }
                         status: { type: string, enum: [active, archived] }
+                User:
+                    type: object
+                    required: [id, displayName, email, status, joinedAt, roles, jobTitle, departmentId, locationId, managerMembershipId, personnelNumber, startDate, teamIds]
+                    properties:
+                        id: { type: string, format: uuid, description: 'Membership ID' }
+                        displayName: { type: string }
+                        email: { type: [string, 'null'] }
+                        status: { type: string, enum: [invited, active, suspended] }
+                        joinedAt: { type: [string, 'null'], format: date-time }
+                        roles:
+                            type: array
+                            items: { type: object, required: [id, name], properties: { id: { type: string, format: uuid }, name: { type: string } } }
+                        jobTitle: { type: [string, 'null'] }
+                        departmentId: { type: [string, 'null'], format: uuid }
+                        locationId: { type: [string, 'null'], format: uuid }
+                        managerMembershipId: { type: [string, 'null'], format: uuid }
+                        personnelNumber: { type: [string, 'null'] }
+                        startDate: { type: [string, 'null'], format: date }
+                        teamIds: { type: array, items: { type: string, format: uuid } }
+                ProfileInput:
+                    type: object
+                    properties:
+                        jobTitle: { type: [string, 'null'], maxLength: 80 }
+                        departmentId: { type: [string, 'null'], format: uuid }
+                        locationId: { type: [string, 'null'], format: uuid }
+                        managerMembershipId: { type: [string, 'null'], format: uuid }
+                        personnelNumber: { type: [string, 'null'], maxLength: 30, pattern: '^[A-Za-z0-9][A-Za-z0-9._-]{0,29}$' }
+                        startDate: { type: [string, 'null'], format: date }
                 Branding:
                     type: object
                     required: [preset, accentColour, logoUrl]
