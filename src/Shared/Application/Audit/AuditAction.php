@@ -55,6 +55,7 @@ enum AuditAction: string
     case StartPasswordIssued = 'start_password.issued';
     case CompanyDayAdded = 'company_day.added';
     case CompanyDayRemoved = 'company_day.removed';
+    case SetupApplied = 'setup.applied';
 
     /**
      * @return list<string>
@@ -86,6 +87,7 @@ enum AuditAction: string
             self::InvitationResent, self::InvitationRevoked, self::InvitationAccepted => ['channel'],
             self::InvitationCardsPrinted => ['count'],
             self::CompanyDayAdded, self::CompanyDayRemoved => ['day', 'name', 'locationId'],
+            self::SetupApplied => ['locations', 'departments', 'modules', 'invitations'],
             default => [],
         };
     }

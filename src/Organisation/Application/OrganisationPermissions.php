@@ -29,6 +29,8 @@ final readonly class OrganisationPermissions implements PermissionProvider
 
     public const string HOLIDAY_CALENDAR_MANAGE = 'organisation.holiday_calendar.manage';
 
+    public const string SETUP_MANAGE = 'organisation.setup.manage';
+
     public const string ROLE_ASSIGN_SCOPED = 'organisation.role.assign_scoped';
 
     public function permissions(): array
@@ -43,6 +45,7 @@ final readonly class OrganisationPermissions implements PermissionProvider
             new PermissionDefinition(self::USER_DEACTIVATE, 'Deactivate and reactivate people', [RoleTemplate::Owner, RoleTemplate::Admin, RoleTemplate::Hr], true, scopable: true),
             new PermissionDefinition(self::ROLE_ASSIGN_SCOPED, 'Assign roles to people, limited to a location, department or team', [RoleTemplate::Owner, RoleTemplate::Admin], true, scopable: true),
             new PermissionDefinition(self::HOLIDAY_CALENDAR_MANAGE, 'Add and remove company days off', [RoleTemplate::Owner, RoleTemplate::Admin, RoleTemplate::Hr]),
+            new PermissionDefinition(self::SETUP_MANAGE, 'Run and apply the setup wizard', [RoleTemplate::Owner], true),
             new PermissionDefinition(self::TEAM_MANAGE, 'Create and change teams and their members', [RoleTemplate::Owner, RoleTemplate::Admin, RoleTemplate::Hr]),
         ];
     }

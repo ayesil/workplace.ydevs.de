@@ -34,6 +34,7 @@ final class RolesTest extends WebTestCase
             'organisation.invitation.manage',
             'organisation.location.manage',
             'organisation.role.assign_scoped',
+            'organisation.setup.manage',
             'organisation.team.manage',
             'organisation.user.deactivate',
             'organisation.user.manage',

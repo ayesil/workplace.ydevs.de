@@ -144,6 +144,8 @@ As an auditor I want to filter, read and export the tenant's audit events and se
 
 Every suggestion is marked „Vorschlag“. Stable keys (industry template key + name) make applying idempotent.
 
+Implementation: `SetupState` stores the answers, the step and the applied keys (`location:<name>`, `department:<name>`, `invitation:<email>`). A key applied once is never applied again, so a suggestion the admin deleted later does not come back. A unit with the same name counts as applied. Module answers go through the dependency check; one failing part rolls back the whole apply. Size answers stay stored for the frontend (role suggestions from 21 people). Department sets per industry: `DepartmentTemplates`.
+
 ## 5. Domain model
 
 ```mermaid
@@ -302,6 +304,7 @@ All events go through the transactional outbox (Step 01).
 | `role.assigned`, `role.removed` | `roleId`, `roleName`, `scopeType`, `scopeId` |
 | `membership.deactivated`, `membership.reactivated`, `start_password.issued` | — |
 | `team.members_changed` | `added`, `removed` (counts) |
+| `setup.applied` | `locations`, `departments`, `modules`, `invitations` (counts created now) |
 | `company_day.added`, `company_day.removed` | `day`, `name`, `locationId` |
 
 Further actions (invitations, profiles, roles with scope, deactivation, privacy) are added with their endpoints.

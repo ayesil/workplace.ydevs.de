@@ -514,6 +514,44 @@ export interface paths {
         patch: operations["patch_api_organisation_location_update"];
         trace?: never;
     };
+    "/api/v1/organisation/setup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Saved wizard answers and the suggestions per industry */
+        get: operations["get_api_organisation_setup"];
+        /** Save the answers and the current step */
+        put: operations["put_api_organisation_setup_save"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organisation/setup/apply": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Create the suggested structure
+         * @description Idempotent: applying again creates nothing twice.
+         */
+        post: operations["post_api_organisation_setup_apply"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/organisation/teams": {
         parameters: {
             query?: never;
@@ -988,6 +1026,34 @@ export interface components {
             defaultLocale?: "de" | "en";
             timezone?: string;
         };
+        SetupAnswers: {
+            /** @enum {string|null} */
+            industry?: "production" | "trade" | "services" | "crafts" | "health" | "public" | "other" | null;
+            /** @enum {string|null} */
+            size?: "1-20" | "21-100" | "101-500" | "500+" | null;
+            locations?: {
+                name: string;
+                bundesland: string;
+            }[];
+            departments?: string[];
+            modules?: string[];
+            admins?: {
+                /** Format: email */
+                email: string;
+                /** @enum {string} */
+                role: "admin" | "hr";
+            }[];
+        };
+        SetupState: {
+            step: number;
+            answers: WithRequired<components["schemas"]["SetupAnswers"], "industry" | "size" | "locations" | "departments" | "modules" | "admins">;
+            /** Format: date-time */
+            appliedAt: string | null;
+            departmentTemplates: {
+                [key: string]: string[];
+            };
+            sizes: string[];
+        };
         HolidayEntry: {
             /** Format: date */
             date: string;
@@ -1317,6 +1383,14 @@ export interface components {
              * @enum {string|null}
              */
             status: "active" | "archived" | null;
+        };
+        SetupRequest: {
+            /** @default 1 */
+            step: number;
+            /** @default [] */
+            answers: {
+                [key: string]: unknown;
+            };
         };
         TeamRequest: {
             /** @default null */
@@ -2810,6 +2884,95 @@ export interface operations {
             };
         };
     };
+    get_api_organisation_setup: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The state. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SetupState"];
+                };
+            };
+        };
+    };
+    put_api_organisation_setup_save: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    step: number;
+                    answers: components["schemas"]["SetupAnswers"];
+                };
+            };
+        };
+        responses: {
+            /** @description Saved. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SetupState"];
+                };
+            };
+            /** @description Invalid answer. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    post_api_organisation_setup_apply: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Counts of what was created now. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        created: {
+                            locations: number;
+                            departments: number;
+                            modules: number;
+                            invitations: number;
+                        };
+                        state: components["schemas"]["SetupState"];
+                    };
+                };
+            };
+            /** @description `unknown-module`, `module-dependency-missing`. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     get_api_organisation_teams: {
         parameters: {
             query?: never;
@@ -4084,3 +4247,6 @@ export interface operations {
         };
     };
 }
+type WithRequired<T, K extends keyof T> = T & {
+    [P in K]-?: T[P];
+};

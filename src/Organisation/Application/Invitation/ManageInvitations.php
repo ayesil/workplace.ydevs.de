@@ -83,6 +83,18 @@ final readonly class ManageInvitations
         return $invitation;
     }
 
+    /** False when the address already belongs to a member or has a pending invitation. */
+    public function canInvite(string $email): bool
+    {
+        $email = mb_strtolower(trim($email));
+        $existing = $this->identity->accountIdByEmail($email);
+        if ($existing instanceof UserId && $this->onboarding->isMember($existing)) {
+            return false;
+        }
+
+        return !$this->invitations->findPendingForEmail($email, $this->clock->now()) instanceof Invitation;
+    }
+
     public function create(NewInvitation $new): IssuedInvitation
     {
         return $this->transactions->run(function () use ($new): IssuedInvitation {

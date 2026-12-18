@@ -41,6 +41,32 @@ nelmio_api_doc:
                         vatId: { type: [string, 'null'], example: DE123456789 }
                         defaultLocale: { type: string, enum: [de, en] }
                         timezone: { type: string }
+                SetupAnswers:
+                    type: object
+                    properties:
+                        industry: { type: string, nullable: true, enum: [production, trade, services, crafts, health, public, other, null] }
+                        size: { type: string, nullable: true, enum: ['1-20', '21-100', '101-500', '500+', null] }
+                        locations:
+                            type: array
+                            maxItems: 20
+                            items: { type: object, required: [name, bundesland], properties: { name: { type: string }, bundesland: { type: string } } }
+                        departments: { type: array, maxItems: 50, items: { type: string } }
+                        modules: { type: array, maxItems: 40, items: { type: string } }
+                        admins:
+                            type: array
+                            maxItems: 10
+                            items: { type: object, required: [email, role], properties: { email: { type: string, format: email }, role: { type: string, enum: [admin, hr] } } }
+                SetupState:
+                    type: object
+                    required: [step, answers, appliedAt, departmentTemplates, sizes]
+                    properties:
+                        step: { type: integer }
+                        answers:
+                            allOf: [{ $ref: '#/components/schemas/SetupAnswers' }]
+                            required: [industry, size, locations, departments, modules, admins]
+                        appliedAt: { type: string, format: date-time, nullable: true }
+                        departmentTemplates: { type: object, additionalProperties: { type: array, items: { type: string } } }
+                        sizes: { type: array, items: { type: string } }
                 HolidayEntry:
                     type: object
                     required: [date, key, kind, name, companyDayId, locationId]

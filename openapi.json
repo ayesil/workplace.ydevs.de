@@ -1616,6 +1616,130 @@
                 }
             }
         },
+        "/api/v1/organisation/setup": {
+            "get": {
+                "tags": [
+                    "Organisation"
+                ],
+                "summary": "Saved wizard answers and the suggestions per industry",
+                "operationId": "get_api_organisation_setup",
+                "responses": {
+                    "200": {
+                        "description": "The state.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SetupState"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "put": {
+                "tags": [
+                    "Organisation"
+                ],
+                "summary": "Save the answers and the current step",
+                "operationId": "put_api_organisation_setup_save",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "step",
+                                    "answers"
+                                ],
+                                "properties": {
+                                    "step": {
+                                        "type": "integer",
+                                        "maximum": 7,
+                                        "minimum": 1
+                                    },
+                                    "answers": {
+                                        "$ref": "#/components/schemas/SetupAnswers"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Saved.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SetupState"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Invalid answer."
+                    }
+                }
+            }
+        },
+        "/api/v1/organisation/setup/apply": {
+            "post": {
+                "tags": [
+                    "Organisation"
+                ],
+                "summary": "Create the suggested structure",
+                "description": "Idempotent: applying again creates nothing twice.",
+                "operationId": "post_api_organisation_setup_apply",
+                "responses": {
+                    "200": {
+                        "description": "Counts of what was created now.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "required": [
+                                        "created",
+                                        "state"
+                                    ],
+                                    "properties": {
+                                        "created": {
+                                            "required": [
+                                                "locations",
+                                                "departments",
+                                                "modules",
+                                                "invitations"
+                                            ],
+                                            "properties": {
+                                                "locations": {
+                                                    "type": "integer"
+                                                },
+                                                "departments": {
+                                                    "type": "integer"
+                                                },
+                                                "modules": {
+                                                    "type": "integer"
+                                                },
+                                                "invitations": {
+                                                    "type": "integer"
+                                                }
+                                            },
+                                            "type": "object"
+                                        },
+                                        "state": {
+                                            "$ref": "#/components/schemas/SetupState"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "`unknown-module`, `module-dependency-missing`."
+                    }
+                }
+            }
+        },
         "/api/v1/organisation/teams": {
             "get": {
                 "tags": [
@@ -3507,6 +3631,149 @@
                 },
                 "type": "object"
             },
+            "SetupAnswers": {
+                "properties": {
+                    "industry": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "enum": [
+                            "production",
+                            "trade",
+                            "services",
+                            "crafts",
+                            "health",
+                            "public",
+                            "other",
+                            null
+                        ]
+                    },
+                    "size": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "enum": [
+                            "1-20",
+                            "21-100",
+                            "101-500",
+                            "500+",
+                            null
+                        ]
+                    },
+                    "locations": {
+                        "type": "array",
+                        "items": {
+                            "required": [
+                                "name",
+                                "bundesland"
+                            ],
+                            "properties": {
+                                "name": {
+                                    "type": "string"
+                                },
+                                "bundesland": {
+                                    "type": "string"
+                                }
+                            },
+                            "type": "object"
+                        },
+                        "maxItems": 20
+                    },
+                    "departments": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        },
+                        "maxItems": 50
+                    },
+                    "modules": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        },
+                        "maxItems": 40
+                    },
+                    "admins": {
+                        "type": "array",
+                        "items": {
+                            "required": [
+                                "email",
+                                "role"
+                            ],
+                            "properties": {
+                                "email": {
+                                    "type": "string",
+                                    "format": "email"
+                                },
+                                "role": {
+                                    "type": "string",
+                                    "enum": [
+                                        "admin",
+                                        "hr"
+                                    ]
+                                }
+                            },
+                            "type": "object"
+                        },
+                        "maxItems": 10
+                    }
+                },
+                "type": "object"
+            },
+            "SetupState": {
+                "required": [
+                    "step",
+                    "answers",
+                    "appliedAt",
+                    "departmentTemplates",
+                    "sizes"
+                ],
+                "properties": {
+                    "step": {
+                        "type": "integer"
+                    },
+                    "answers": {
+                        "required": [
+                            "industry",
+                            "size",
+                            "locations",
+                            "departments",
+                            "modules",
+                            "admins"
+                        ],
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/SetupAnswers"
+                            }
+                        ]
+                    },
+                    "appliedAt": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "departmentTemplates": {
+                        "type": "object",
+                        "additionalProperties": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "sizes": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    }
+                },
+                "type": "object"
+            },
             "HolidayEntry": {
                 "required": [
                     "date",
@@ -4705,6 +4972,22 @@
                             "active",
                             "archived"
                         ]
+                    }
+                },
+                "type": "object"
+            },
+            "SetupRequest": {
+                "properties": {
+                    "step": {
+                        "type": "integer",
+                        "default": 1,
+                        "maximum": 7,
+                        "minimum": 1
+                    },
+                    "answers": {
+                        "type": "object",
+                        "default": [],
+                        "additionalProperties": {}
                     }
                 },
                 "type": "object"

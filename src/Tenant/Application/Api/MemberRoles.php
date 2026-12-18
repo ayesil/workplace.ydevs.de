@@ -55,6 +55,12 @@ final readonly class MemberRoles
     ) {
     }
 
+    /** ID of the role created from a template (`admin`, `hr` …) in the current tenant. */
+    public function templateRoleId(string $template): ?string
+    {
+        return $this->roles->findByTemplate($template)?->id()->toString();
+    }
+
     /**
      * @return list<array{roleId: string, roleName: string, template: ?string, scope: ?Scope}>
      */
