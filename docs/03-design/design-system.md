@@ -34,13 +34,15 @@ Tokens are defined once (`tokens.json`, W3C Design Tokens format), compiled to C
 | Semantic | success, warning, danger, info (each with bg, fg, border) | | Status |
 
 - The neutral scale is slightly cool (blue-grey), 13 steps.
+- **Theme presets (decided 2026-12-18):** `calm-teal` (default; teal-blue accent, cool neutrals), `graphite-indigo` (indigo accent, neutral graphite) and `warm-sage` (sage accent, slightly warm neutrals). Each preset fills the same tokens for light, dark and high-contrast; `--color-ai` and the semantic colours are shared. The tenant sets the default preset; each user may choose another. More presets can be added as token blocks.
+- **Module colours:** `--color-module-<key>`, low saturation, per preset and theme. Only for the sidebar icon and the thin rule under the page header; never for actions, links or status.
 - **Contrast:** meet WCAG 2.2 AA: normal text ≥ 4.5:1, large text ≥ 3:1, and meaningful non-text controls/indicators ≥ 3:1. Higher contrast is a design target where it preserves the visual hierarchy. CI verifies token pairs; final combinations are checked in rendered states.
-- Tenant branding can override only `--color-accent` and the logo. The system auto-generates the accessible scale and rejects colours that fail contrast.
+- Tenant branding can choose the default preset, override `--color-accent` (the preset's neutrals stay) and set the logo. The system auto-generates the accessible scale and rejects colours that fail contrast.
 
 ### 2.2 Typography
 
 - **Inter** (variable, self-hosted, `font-display: swap`) for UI. Tabular numbers (`font-variant-numeric: tabular-nums`) in tables, times and money.
-- Optional display face for marketing and empty-state headlines only (decide in Step 02).
+- No display face (decided 2026-12-18): headings use Inter's display optical size.
 - Type scale (rem, 1.200 minor third, 16 px base): `xs 12 · sm 14 · base 16 · lg 18 · xl 20 · 2xl 24 · 3xl 30 · 4xl 36`.
 - Line height: 1.5 for body, 1.25 for headings. Use `text-wrap: balance` on headings and `pretty` on paragraphs.
 - Maximum reading width is 72ch.

@@ -14,7 +14,9 @@
 **In scope**
 
 - Token pipeline: W3C Design Tokens (`tokens.json`) → Style Dictionary → CSS variables for light, dark and high-contrast + Tailwind theme + Storybook theme
-- Tenant accent colour with an auto-generated accessible scale and a contrast guard; tenant logo
+- Three **theme presets** (`calm-teal` default, `graphite-indigo`, `warm-sage`), each with light, dark and high-contrast variants; the tenant sets the default, every user may choose another (decided 2026-12-18). A new preset is one token block.
+- Subtle **module colours** (`--color-module-<key>`) for the sidebar icon and the page-header rule only (decided 2026-12-18)
+- Tenant accent colour with an auto-generated accessible scale and a contrast guard; it replaces the accent of the active preset, the neutrals stay; tenant logo
 - Self-hosted Inter (variable) and the decision on an optional display face
 - Component library per [design system §5](../03-design/design-system.md#5-components-built-in-step-02-extended-per-step): foundations, actions, basic inputs, feedback, overlays, navigation, plus the minimal data-display set the shell needs (`Card`, `Badge`, `Avatar`, `List`)
 - Storybook with a docs page, every variant/state, keyboard spec, axe test and visual baselines per component
@@ -69,7 +71,8 @@
 - [ ] S02-B03 Uploaded SVG logos are sanitised (no scripts, no external references, no `foreignObject`) or rasterised; PNG dimensions limited; files served with `Content-Type` from detection, not the client.
 - [ ] S02-B04 `GET /api/v1/auth/invitations/{token}` (public, rate-limited) returns only tenant name, logo and inviter display name for a valid token, and a generic 404 otherwise; contract agreed with Step 03 and stubbed in fixtures.
 - [ ] S02-B05 `GET /api/v1/i18n/{locale}` is **not** added; translations are bundled at build time. Server Problem Details translation keys are listed in a generated file consumed by the SPA so every server error has de + en text.
-- [ ] S02-B06 Audit events for `branding.updated` (old/new accent colour, logo changed yes/no; no file content).
+- [ ] S02-B06 Audit events for `branding.updated` (old/new accent colour, old/new preset, logo changed yes/no; no file content).
+- [ ] S02-B07 Tenant default preset `branding.preset` (`calm-teal` · `graphite-indigo` · `warm-sage`, validated against the preset list) in `GET/PUT /api/v1/tenant/branding`; unknown presets → 422.
 
 ### F — Frontend & design
 
@@ -97,6 +100,8 @@
 - [ ] S02-F22 Theme handling: system / light / dark / high-contrast, plus density comfortable/compact and reduced motion (`prefers-reduced-motion` → opacity fades only); applied before first paint (no flash of the wrong theme).
 - [ ] S02-F23 Every data view template (`ResourcePage` example in Storybook) demonstrates the five states — skeleton loading, helpful empty, recoverable error, success, permission-limited (G41).
 - [ ] S02-F24 Motion tokens used through a small `motion` helper; dialogs, drawers and toasts animate with `--duration-base`/`--ease-out`; no looping animation anywhere.
+- [ ] S02-F25 Theme presets: `tokens.json` defines `calm-teal`, `graphite-indigo` and `warm-sage` (neutral scale + accent per light/dark/high-contrast) applied with `[data-preset]`; `--color-ai` and semantic colours are shared by all presets. The active preset is the user's choice, else the tenant default, else `calm-teal`; the user's choice is stored locally until Step 04 persists preferences. Adding a preset needs only a token block (the contrast test and Storybook pick it up automatically).
+- [ ] S02-F26 Module colours: `--color-module-<key>` per preset and theme (low saturation, ≥ 3:1 as non-text against the sidebar surface), registered with the navigation item; used only for the sidebar icon and the page-header rule, never for buttons, links or status.
 
 ### A — AI
 
@@ -122,6 +127,7 @@
 - [ ] S02-T06 Playwright E2E `@step-02`: login → shell → open/close context panel → switch theme → switch language → logout; login with MFA; reset password via Mailpit; invite accept (stub); 403 and 404 pages; offline page via network emulation.
 - [ ] S02-T07 Keyboard-only E2E: the full login → navigate sidebar → open dialog → close path works without a mouse with visible focus at every step.
 - [ ] S02-T08 Manual screen-reader pass (VoiceOver macOS/iOS, NVDA) on auth screens, shell and error pages documented in the gate report.
+- [ ] S02-T10 Preset tests: the contrast matrix runs for every preset × theme (and the module colours as non-text); E2E switches the preset as a user and as tenant default; no flash of the wrong preset on reload.
 - [ ] S02-T09 Accent-colour tests: a list of known passing/failing colours is accepted/rejected identically by backend (PHPUnit) and frontend (Vitest).
 
 ### O — Ops & DevOps
@@ -177,8 +183,8 @@
 ## Open questions
 
 - `TODO(decision)` Later: offer a tenant-level "du" variant (backlog; isolation of address-sensitive strings is already required by S02-P02).
-- `TODO(decision)` Optional display face for marketing and empty-state headlines — which one (licence for self-hosting must allow web embedding) or none?
-- `TODO(decision)` Final accent (#0F6E8C) and AI violet (#6D5BD0) values after contrast tuning and a 5-second test.
-- `TODO(decision)` Illustration set: commission an illustrator (budget, licence incl. modification rights) or create in-house?
-- `TODO(decision)` Visual regression tool: self-hosted Playwright screenshots vs. a hosted service (hosted services would receive synthetic screenshots only; check data-processing terms).
-- `TODO(decision)` Terms/privacy acceptance on invite accept: which documents and wording (to be reviewed) — final texts arrive in Step 10.
+- Decided 2026-12-18: no display face; headings use Inter's display optical size.
+- Decided 2026-12-18: start from #0F6E8C and #6D5BD0, tuned by the contrast test; three presets instead of one palette; the product owner approves the presets in Storybook.
+- Decided 2026-12-18: in-house monoline SVG set following the style guide; replaceable later.
+- Decided 2026-12-18: self-hosted Playwright screenshots inside DDEV, run by `bin/check` (ADR-0009).
+- Decided 2026-12-18: invite accept shows a required checkbox linking to placeholder terms and privacy pages; final texts arrive in Step 10.
