@@ -45,6 +45,7 @@ final readonly class CompanyController
             RequestFields::has($request, 'vatId'),
             $payload->defaultLocale,
             $payload->timezone,
+            $payload->anonymiseAfterMonths,
         ));
 
         return new JsonResponse(Presenter::company($company));

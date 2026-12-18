@@ -16,6 +16,7 @@ final readonly class CompanyChange
         public bool $vatIdGiven = false,
         public ?string $defaultLocale = null,
         public ?string $timezone = null,
+        public ?int $anonymiseAfterMonths = null,
     ) {
     }
 }

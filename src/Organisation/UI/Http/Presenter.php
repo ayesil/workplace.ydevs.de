@@ -23,6 +23,7 @@ final class Presenter
             'vatId' => $company->vatId(),
             'defaultLocale' => $company->defaultLocale(),
             'timezone' => $company->timezone(),
+            'anonymiseAfterMonths' => $company->anonymiseAfterMonths(),
         ];
     }
 

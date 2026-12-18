@@ -330,6 +330,7 @@ Further actions (invitations, profiles, roles with scope, deactivation, privacy)
 - Erasure runs every eraser in one transaction: Organisation (profile, team memberships, invitations to the address, links as manager, lead or head), Tenant (roles removed; the membership row stays with status `removed` and a random user ID, event `MembershipAnonymised`), Identity (sessions in the tenant; the account with MFA and tokens only when it was the last membership and is no platform operator).
 - Not touched by erasure: relayed outbox rows and PHP session rows. Both expire on their own schedule (outbox purge after relay, session lifetime).
 - The privacy permissions belong to the kernel module key `privacy`, which is code of this module.
+- Anonymisation (S03-B16): `AnonymiseLeaversTask` runs hourly; it erases people deactivated longer than the company setting `anonymiseAfterMonths` (default 6, 1–36, `PATCH /organisation/company`) with trigger `retention`, at most 50 people or 30 seconds per run, and deletes erasure reports older than 3 years. `tenant_membership.suspended_at` starts the period; people deactivated before this release start on the migration date.
 
 Works-council relevance: **yes**. The Organisation sheet states that the module stores organisational data and does not monitor behaviour or performance; the audit log records administrative actions only.
 

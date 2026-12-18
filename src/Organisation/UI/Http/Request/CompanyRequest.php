@@ -19,6 +19,8 @@ final readonly class CompanyRequest
         public ?string $defaultLocale = null,
         #[Assert\Timezone]
         public ?string $timezone = null,
+        #[Assert\Range(min: 1, max: 36)]
+        public ?int $anonymiseAfterMonths = null,
     ) {
     }
 }

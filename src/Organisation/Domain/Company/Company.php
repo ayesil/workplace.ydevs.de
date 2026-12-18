@@ -24,6 +24,8 @@ class Company implements TenantOwned, RecordsEvents
 
     public const array LOCALES = ['de', 'en'];
 
+    public const int DEFAULT_ANONYMISE_AFTER_MONTHS = 6;
+
     #[ORM\Column(type: 'uuid')]
     private Uuid $tenantId;
 
@@ -38,6 +40,10 @@ class Company implements TenantOwned, RecordsEvents
 
     #[ORM\Column(length: 64)]
     private string $timezone = 'Europe/Berlin';
+
+    /** Retention after deactivation before the anonymisation job runs (S03-B16, decision of 2026-12-18). */
+    #[ORM\Column(type: 'smallint', options: ['default' => 6])]
+    private int $anonymiseAfterMonths = self::DEFAULT_ANONYMISE_AFTER_MONTHS;
 
     public function __construct(
         #[ORM\Id]
@@ -83,6 +89,11 @@ class Company implements TenantOwned, RecordsEvents
         return $this->timezone;
     }
 
+    public function anonymiseAfterMonths(): int
+    {
+        return $this->anonymiseAfterMonths;
+    }
+
     public function updatedAt(): DateTimeImmutable
     {
         return $this->updatedAt;
@@ -91,8 +102,9 @@ class Company implements TenantOwned, RecordsEvents
     /**
      * @param list<string> $changed field names, for the audit log and the event
      */
-    public function change(string $legalName, Address $address, ?string $vatId, string $defaultLocale, string $timezone, DateTimeImmutable $now, array $changed): void
+    public function change(string $legalName, Address $address, ?string $vatId, string $defaultLocale, string $timezone, int $anonymiseAfterMonths, DateTimeImmutable $now, array $changed): void
     {
+        $this->anonymiseAfterMonths = $anonymiseAfterMonths;
         $this->legalName = $legalName;
         $this->address = $address;
         $this->vatId = $vatId;

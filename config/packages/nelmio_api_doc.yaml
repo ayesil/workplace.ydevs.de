@@ -26,13 +26,14 @@ nelmio_api_doc:
                         country: { type: [string, 'null'], example: DE }
                 Company:
                     type: object
-                    required: [legalName, address, vatId, defaultLocale, timezone]
+                    required: [legalName, address, vatId, defaultLocale, timezone, anonymiseAfterMonths]
                     properties:
                         legalName: { type: string }
                         address: { $ref: '#/components/schemas/Address' }
                         vatId: { type: [string, 'null'] }
                         defaultLocale: { type: string, enum: [de, en] }
                         timezone: { type: string, example: Europe/Berlin }
+                        anonymiseAfterMonths: { type: integer, minimum: 1, maximum: 36, description: 'Months after deactivation until the data of a person is anonymised.' }
                 CompanyInput:
                     type: object
                     properties:
@@ -41,6 +42,7 @@ nelmio_api_doc:
                         vatId: { type: [string, 'null'], example: DE123456789 }
                         defaultLocale: { type: string, enum: [de, en] }
                         timezone: { type: string }
+                        anonymiseAfterMonths: { type: integer, minimum: 1, maximum: 36 }
                 SetupAnswers:
                     type: object
                     properties:

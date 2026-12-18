@@ -17,6 +17,7 @@ use App\Tenant\Domain\Role\RoleRepository;
 use App\Tenant\Domain\Tenant;
 use App\Tenant\Domain\TenantRepository;
 use App\Tenant\Domain\TenantSlug;
+use DateTimeImmutable;
 use InvalidArgumentException;
 use Symfony\Component\Uid\Uuid;
 
@@ -102,6 +103,19 @@ final readonly class TenantDirectory
         }
 
         return ['user' => $found->userId(), 'status' => $found->status()->value, 'otherMemberships' => $this->memberships->countOtherMemberships($found->userId(), $membership)];
+    }
+
+    /**
+     * Deactivated memberships of all tenants, oldest first, for the
+     * anonymisation job (S03-B16). Page with the last row as cursor.
+     *
+     * @param array{string, string}|null $after suspendedAt and membership ID of the last row
+     *
+     * @return list<array{tenantId: string, membershipId: string, suspendedAt: string}>
+     */
+    public function suspendedBefore(DateTimeImmutable $before, ?array $after, int $limit): array
+    {
+        return $this->memberships->suspendedBefore($before, $after, $limit);
     }
 
     /** Whether $membership belongs to the current tenant and is not removed. */

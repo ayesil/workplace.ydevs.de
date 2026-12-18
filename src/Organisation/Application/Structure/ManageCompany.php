@@ -48,10 +48,11 @@ final readonly class ManageCompany
             $vatId = $change->vatIdGiven ? $change->vatId : $company->vatId();
             $locale = $change->defaultLocale ?? $company->defaultLocale();
             $timezone = $change->timezone ?? $company->timezone();
-            $after = ['legalName' => $legalName, 'address' => $address->toArray(), 'vatId' => $vatId, 'defaultLocale' => $locale, 'timezone' => $timezone];
+            $months = $change->anonymiseAfterMonths ?? $company->anonymiseAfterMonths();
+            $after = ['legalName' => $legalName, 'address' => $address->toArray(), 'vatId' => $vatId, 'defaultLocale' => $locale, 'timezone' => $timezone, 'anonymiseAfterMonths' => $months];
             $changed = array_keys(array_filter($after, static fn (mixed $value, string $key): bool => $value !== $before[$key], \ARRAY_FILTER_USE_BOTH));
 
-            $company->change($legalName, $address, $vatId, $locale, $timezone, $this->clock->now(), $changed);
+            $company->change($legalName, $address, $vatId, $locale, $timezone, $months, $this->clock->now(), $changed);
             if ([] !== $changed) {
                 $this->audit->record(AuditAction::CompanyUpdated, ['changed' => $changed], 'Company', $company->tenantId()->toString());
             }
@@ -72,6 +73,6 @@ final readonly class ManageCompany
      */
     private static function snapshot(Company $company): array
     {
-        return ['legalName' => $company->legalName(), 'address' => $company->address()->toArray(), 'vatId' => $company->vatId(), 'defaultLocale' => $company->defaultLocale(), 'timezone' => $company->timezone()];
+        return ['legalName' => $company->legalName(), 'address' => $company->address()->toArray(), 'vatId' => $company->vatId(), 'defaultLocale' => $company->defaultLocale(), 'timezone' => $company->timezone(), 'anonymiseAfterMonths' => $company->anonymiseAfterMonths()];
     }
 }

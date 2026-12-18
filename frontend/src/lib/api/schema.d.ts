@@ -1070,6 +1070,8 @@ export interface components {
             defaultLocale: "de" | "en";
             /** @example Europe/Berlin */
             timezone: string;
+            /** @description Months after deactivation until the data of a person is anonymised. */
+            anonymiseAfterMonths: number;
         };
         CompanyInput: {
             legalName?: string;
@@ -1079,6 +1081,7 @@ export interface components {
             /** @enum {string} */
             defaultLocale?: "de" | "en";
             timezone?: string;
+            anonymiseAfterMonths?: number;
         };
         SetupAnswers: {
             /** @enum {string|null} */
@@ -1396,6 +1399,8 @@ export interface components {
             defaultLocale: "de" | "en" | null;
             /** @default null */
             timezone: string | null;
+            /** @default null */
+            anonymiseAfterMonths: number | null;
         };
         DepartmentRequest: {
             /** @default null */

@@ -4,10 +4,13 @@ declare(strict_types=1);
 
 namespace App\Tests\Api\Organisation;
 
+use App\Organisation\Application\Privacy\AnonymiseLeaversTask;
 use App\Organisation\Domain\Privacy\ErasureReport;
+use App\Shared\Application\Tenancy\TenantContext;
 use App\Tenant\Domain\Event\MembershipAnonymised;
 use App\Tests\Api\Identity\SignsInThroughTheApi;
 use App\Tests\Integration\Tenancy\CoversTenantIsolation;
+use Doctrine\Persistence\ManagerRegistry;
 use PHPUnit\Framework\Attributes\Group;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
@@ -91,6 +94,36 @@ final class PrivacyTest extends WebTestCase
 
         $this->client->jsonRequest('POST', '/api/v1/auth/login', ['identifier' => $workerEmail, 'password' => self::PASSWORD], ['HTTP_X_CSRF_TOKEN' => $this->csrf()]);
         self::assertResponseStatusCodeSame(401);
+    }
+
+    public function testTheJobAnonymisesLeaversAfterTheCompanyRetentionPeriod(): void
+    {
+        [$emailA, $tenantA] = $this->account();
+        [, $leaverA] = $this->addMember($tenantA, 'employee');
+        [$emailB, $tenantB] = $this->account();
+        [, $leaverB] = $this->addMember($tenantB, 'employee');
+
+        $this->login($emailB, self::PASSWORD);
+        $this->send('PATCH', '/api/v1/organisation/company', ['anonymiseAfterMonths' => 12]);
+        self::assertSame(12, $this->field('anonymiseAfterMonths'));
+        $this->send('POST', '/api/v1/organisation/users/'.$leaverB.'/deactivate', []);
+        $this->login($emailA, self::PASSWORD);
+        $this->send('POST', '/api/v1/organisation/users/'.$leaverA.'/deactivate', []);
+        self::assertResponseIsSuccessful();
+        foreach ([$leaverA, $leaverB] as $membership) {
+            $this->connection()->executeStatement('UPDATE tenant_membership SET suspended_at = UTC_TIMESTAMP() - INTERVAL 7 MONTH WHERE id = UNHEX(?)', [str_replace('-', '', $membership)]);
+        }
+
+        $container = self::getContainer();
+        $container->get(TenantContext::class)->reset();
+        $container->get(ManagerRegistry::class)->resetManager();
+        $result = $container->get(AnonymiseLeaversTask::class)();
+
+        self::assertGreaterThanOrEqual(1, $result['anonymised']);
+        $status = fn (string $membership): mixed => $this->connection()->fetchOne('SELECT status FROM tenant_membership WHERE id = UNHEX(?)', [str_replace('-', '', $membership)]);
+        self::assertSame('removed', $status($leaverA), 'Default period of 6 months is over.');
+        self::assertSame('suspended', $status($leaverB), 'Company B keeps data for 12 months.');
+        self::assertSame('retention', $this->connection()->fetchOne('SELECT erasure_trigger FROM organisation_erasure_report WHERE subject_membership_id = UNHEX(?)', [str_replace('-', '', $leaverA)]));
     }
 
     /**

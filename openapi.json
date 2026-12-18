@@ -3707,7 +3707,8 @@
                     "address",
                     "vatId",
                     "defaultLocale",
-                    "timezone"
+                    "timezone",
+                    "anonymiseAfterMonths"
                 ],
                 "properties": {
                     "legalName": {
@@ -3732,6 +3733,12 @@
                     "timezone": {
                         "type": "string",
                         "example": "Europe/Berlin"
+                    },
+                    "anonymiseAfterMonths": {
+                        "description": "Months after deactivation until the data of a person is anonymised.",
+                        "type": "integer",
+                        "maximum": 36,
+                        "minimum": 1
                     }
                 },
                 "type": "object"
@@ -3761,6 +3768,11 @@
                     },
                     "timezone": {
                         "type": "string"
+                    },
+                    "anonymiseAfterMonths": {
+                        "type": "integer",
+                        "maximum": 36,
+                        "minimum": 1
                     }
                 },
                 "type": "object"
@@ -4978,6 +4990,15 @@
                             "null"
                         ],
                         "default": null
+                    },
+                    "anonymiseAfterMonths": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "default": null,
+                        "maximum": 36,
+                        "minimum": 1
                     }
                 },
                 "type": "object"

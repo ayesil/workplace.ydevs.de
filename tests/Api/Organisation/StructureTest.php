@@ -35,7 +35,7 @@ final class StructureTest extends WebTestCase
         $this->login($employee, self::PASSWORD);
         $this->client->request('GET', '/api/v1/organisation/company');
         self::assertResponseIsSuccessful();
-        self::assertSame(['legalName', 'address', 'vatId', 'defaultLocale', 'timezone'], array_keys($this->json()));
+        self::assertSame(['legalName', 'address', 'vatId', 'defaultLocale', 'timezone', 'anonymiseAfterMonths'], array_keys($this->json()));
         self::assertNotSame('', $this->field('legalName'));
         $this->send('PATCH', '/api/v1/organisation/company', ['legalName' => 'Neu GmbH']);
         self::assertResponseStatusCodeSame(403);
