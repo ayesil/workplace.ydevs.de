@@ -33,7 +33,7 @@
 - Employee self-service "My data" and request deadlines (I-16) → Step 10
 - HR records, contracts, onboarding journeys → Step 22
 - Kiosk badge (NFC) login → Step 21; passkeys, SSO, SCIM provisioning → Step 28
-- SMS invitations (needs an SMS provider + DPA) → Step 28 (`TODO(decision)`)
+- SMS invitations (needs an SMS provider + DPA) → Step 28 (decided 2026-12-18)
 - Absence/holiday usage in calendars and leave → Step 19
 - Bulk import via CSV beyond the basic import below → Step 28 (SCIM/HR connectors)
 
@@ -182,9 +182,11 @@
 
 ## Open questions
 
-- `TODO(decision)` Lockout threshold and unlock procedure for email-less accounts, and whether HR may reset their passwords (to be reviewed with IT security).
-- `TODO(decision)` SMS invitations (I-01) in Step 03 with a provider + DPA, or deferred to Step 28?
-- `TODO(decision)` Retention between deactivation and automatic anonymisation (proposal: 6 months, configurable; to be reviewed).
-- `TODO(decision)` Do roles/permissions move from Tenant to Organisation (open from Step 01)?
-- `TODO(decision)` Works-council sheet disclaimer wording and whether a labour-law reviewer signs off the template (to be reviewed).
-- `TODO(decision)` Which regional holidays beyond statutory ones (e.g. Augsburger Friedensfest, Fronleichnam in parts of Saxony/Thuringia) are modelled at municipality level or left as company extra days?
+Decided by the product owner at the kickoff on 2026-12-18:
+
+- **Email-less accounts:** the same lockout as every account (5 failed attempts → 15 minutes). An admin or HR unlocks the account and resets the password; the reset is audited and the person must choose a new password at the next sign-in. IT-security review of the thresholds before the pilot (Step 10).
+- **SMS invitations:** deferred to Step 28 (needs an SMS provider and a DPA).
+- **Deactivation → anonymisation:** automatic after 6 months, configurable per tenant.
+- **Roles and permissions:** stay in the Tenant module; Organisation assigns scoped roles (location, department, team) through the Tenant facade.
+- **Works-council sheet:** disclaimer „Vorlage – keine Rechtsberatung“; a labour-law reviewer checks the template before the pilot (Step 10).
+- **Regional holidays:** statutory holidays per Bundesland are built in; municipal holidays (for example Augsburger Friedensfest, Fronleichnam in parts of Saxony and Thuringia) are added by the company as extra days.
