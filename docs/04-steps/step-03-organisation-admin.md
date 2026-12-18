@@ -126,6 +126,7 @@
 - [ ] S03-T04 Infection on `src/Organisation/Domain` with covered-code MSI ≥ 80 %.
 - [ ] S03-T05 Playwright E2E `@step-03`: run the setup wizard → create location/department/team → invite by email (Mailpit) → accept → assign scoped role; print QR card → accept via QR URL → personnel-number login; deactivate user → session ends; export and erasure flow; audit viewer shows the events.
 - [ ] S03-T06 Accessibility: axe on every admin page; keyboard path through the wizard and tree editor; screen-reader pass recorded in the gate report.
+- [ ] S03-T08 Manual screen-reader pass (VoiceOver macOS/iOS) carried over from S02-T08: auth screens, shell (sidebar, user menu, context panel), error pages, appearance and branding pages, together with the Step 03 screens; NVDA before the pilot (Step 10). Recorded in the gate report.
 - [ ] S03-T07 OpenAPI contract validation in all Step 03 API tests; N+1 query assertions on users list, departments tree and audit list.
 
 ### O — Ops & DevOps

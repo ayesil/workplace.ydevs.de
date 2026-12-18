@@ -1,9 +1,9 @@
 # Gate Report — Step 02: Design system & app shell
 
-- **Date:** 2026-12-18 (gate pending: manual screen-reader pass)
+- **Date:** 2026-12-18 (gate passed)
 - **Gate commit:** `ec38aa0` on `main` (merge commit of PR #11; PR #10 `0bb5fa8` brought Step 02). Full `bin/check` passed on it with a clean tree, 2026-12-18T17:12Z.
-- **Tag:** _`step-02-done` on the gate commit_
-- **Result:** ☐ PASSED ☐ FAILED — 76 / 77 items done; open: S02-T08 (manual screen-reader pass by the product owner).
+- **Tag:** `step-02-done` on `ec38aa0`
+- **Result:** ☒ PASSED ☐ FAILED — 77 / 77 items done (S02-T08 moved to S03-T08 by product-owner decision).
 
 ## 1. Summary
 
@@ -20,8 +20,8 @@ Step 02 delivers the design system and the app shell:
 
 ## 2. Step checklist
 
-- Items total: 77 · checked: 76 · open: 1.
-- Open for the product owner: S02-T08 (manual VoiceOver pass; NVDA needs a Windows machine).
+- Items total: 77 · checked: 77 · open: 0.
+- **S02-T08:** moved to S03-T08 by product-owner decision on 2026-12-18. The manual VoiceOver pass covers the Step 02 and Step 03 screens together; NVDA before the pilot (Step 10).
 
 ## 3. Evidence (local, DDEV, 2026-12-18)
 
@@ -68,7 +68,7 @@ Proofs that the new checks fail when they should:
 | A2 Fresh install & upgrade | ✅ see §3 |
 | A3 Tests | ✅; the AI eval suite starts in Step 07 |
 | A4 Security & privacy | ✅ gitleaks; rate limit on the invitation lookup (429 test); logo sanitiser test set; per-response style nonce, no `unsafe-inline`; audit metadata allow-list; no new personal fields; staging log sample clean |
-| A5 Design & accessibility | ✅ design QA checklist; axe 0 on all stories and routes; keyboard E2E; visual baselines reviewed; Lighthouse budgets. ⏳ manual VoiceOver pass (S02-T08) |
+| A5 Design & accessibility | ✅ design QA checklist; axe 0 on all stories and routes; keyboard E2E; visual baselines reviewed; Lighthouse budgets. manual VoiceOver pass moved to S03-T08 (product-owner decision) |
 | A6 Performance | ✅ size and Lighthouse budgets; no new API endpoint on a hot path |
 | A7 Operations | ✅ staging deploy of `ec38aa0` with Storybook; cache headers; health; empty failed transport |
 | A8 Bugs & docs | ✅ no open S0–S2 defects; docs updated (design system, ADR-0012, guide, module map, glossary, runbook, CHANGELOG, OpenAPI) |
@@ -77,7 +77,7 @@ Proofs that the new checks fail when they should:
 
 | Command / check | Reason | Follow-up |
 | --- | --- | --- |
-| Manual VoiceOver / NVDA pass | Needs a person with the screen reader; NVDA needs Windows | Product owner (VoiceOver); NVDA before the pilot (Step 10) |
+| Manual VoiceOver / NVDA pass | No time for the product owner at the gate; NVDA needs Windows | S03-T08 (VoiceOver); NVDA before the pilot (Step 10) |
 
 ## 6. Findings during the step
 
@@ -95,3 +95,4 @@ Proofs that the new checks fail when they should:
 - The accent algorithm exists in PHP and TypeScript; the shared vectors keep them equal only for the listed colours.
 - Invitations are a stub until Step 03; the accept endpoint answers 404 for every token on staging and live.
 - High-contrast mode uses fixed accent values, so a tenant accent has less effect there (by design).
+- Screen-reader behaviour is checked only by automated tests (axe, keyboard E2E, focus and announcement tests) until the manual pass in S03-T08.
