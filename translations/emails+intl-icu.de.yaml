@@ -13,3 +13,17 @@ break_glass:
     ticket: 'Ticket'
     until: 'Endet spätestens'
     read_only: 'Der Zugriff kann nichts ändern. Jeder Zugriff steht im Audit-Protokoll Ihres Unternehmens.'
+invitation:
+    subject: 'Einladung zu {tenant} in Workplace'
+    greeting: '{name, select, other {Guten Tag {name},} none {Guten Tag,}}'
+    intro: '{inviter} lädt Sie zu {tenant} in Workplace ein. Über den folgenden Link legen Sie Ihren Namen und ein Passwort fest.'
+    button: 'Einladung annehmen'
+    expiry: 'Der Link gilt {days, plural, one {# Tag} other {# Tage}} und nur einmal.'
+    ignore: 'Wenn Sie diese Einladung nicht erwartet haben, ignorieren Sie diese E-Mail.'
+invitation_card:
+    title: 'Einladungskarten {tenant}'
+    welcome: 'Willkommen bei Workplace'
+    welcome_name: 'Willkommen, {name}'
+    scan: 'QR-Code mit dem Smartphone scannen und Passwort festlegen.'
+    or_code: 'Oder {url} öffnen und diesen Code eingeben:'
+    valid_until: 'Gültig bis {date}. Nur einmal verwendbar. Karte nicht weitergeben.'

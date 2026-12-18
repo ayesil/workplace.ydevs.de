@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Identity\Application\Login;
 
 use App\Identity\Application\Api\ActiveMembership;
+use App\Identity\Application\Api\LoginIdentifierResolver;
 use App\Identity\Application\Api\MembershipGate;
 use App\Identity\Application\Api\MfaRequirement;
 use App\Identity\Application\Api\SessionPrincipal;

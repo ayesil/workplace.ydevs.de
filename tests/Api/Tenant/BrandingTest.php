@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Tests\Api\Tenant;
 
 use App\Tests\Api\Identity\SignsInThroughTheApi;
-use App\Tests\Fixtures\Invitation\FixtureInvitations;
 use PHPUnit\Framework\Attributes\Group;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
@@ -123,29 +122,6 @@ final class BrandingTest extends WebTestCase
         self::assertSame(['preset' => 'calm-teal', 'accentColour' => null, 'logoUrl' => null], $this->json());
         $this->client->request('GET', '/api/v1/tenant/branding/logo');
         self::assertResponseStatusCodeSame(404, 'Tenant B never gets the logo of tenant A.');
-    }
-
-    public function testInvitationLookupAnswersOnlyForValidTokensAndIsRateLimited(): void
-    {
-        $this->client->request('GET', '/api/v1/auth/invitations/'.FixtureInvitations::TOKEN);
-        self::assertResponseIsSuccessful();
-        self::assertSame(['tenantSlug' => 'muster', 'tenantName' => 'Muster GmbH', 'inviterName' => 'Anna Schmidt', 'email' => 'lea.wagner@example.test'], $this->json());
-
-        $this->client->jsonRequest('POST', '/api/v1/auth/invitations/'.FixtureInvitations::TOKEN.'/accept', ['displayName' => 'Lea Wagner', 'password' => 'eine lange passphrase', 'acceptTerms' => false], ['HTTP_X_CSRF_TOKEN' => $this->csrf()]);
-        self::assertResponseStatusCodeSame(422);
-        self::assertSame('acceptTerms', $this->field('violations.0.field'));
-
-        $this->client->jsonRequest('POST', '/api/v1/auth/invitations/'.FixtureInvitations::TOKEN.'/accept', ['displayName' => 'Lea Wagner', 'password' => 'eine lange passphrase', 'acceptTerms' => true], ['HTTP_X_CSRF_TOKEN' => $this->csrf()]);
-        self::assertResponseStatusCodeSame(204);
-
-        for ($attempt = 0; $attempt < 20; ++$attempt) {
-            $this->client->request('GET', '/api/v1/auth/invitations/unknown-token-'.str_pad((string) $attempt, 6, '0'));
-            if (429 === $this->client->getResponse()->getStatusCode()) {
-                break;
-            }
-            self::assertResponseStatusCodeSame(404);
-        }
-        self::assertResponseStatusCodeSame(429);
     }
 
     /**

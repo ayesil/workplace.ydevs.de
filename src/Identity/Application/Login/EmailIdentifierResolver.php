@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Identity\Application\Login;
 
+use App\Identity\Application\Api\LoginIdentifierResolver;
 use App\Identity\Domain\EmailAddress;
 use App\Identity\Domain\UserRepository;
 use App\Shared\Domain\Id\UserId;

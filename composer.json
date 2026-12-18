@@ -23,6 +23,7 @@
         "phpdocumentor/reflection-docblock": "^6.0.3",
         "phpstan/phpdoc-parser": "^2.6.1",
         "sentry/sentry-symfony": "^5.18",
+        "setasign/tfpdf": "^1.33",
         "symfony/clock": "8.2.*",
         "symfony/console": "8.2.*",
         "symfony/doctrine-messenger": "8.2.*",

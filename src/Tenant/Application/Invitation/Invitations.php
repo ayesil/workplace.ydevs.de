@@ -19,6 +19,14 @@ interface Invitations
      * Creates the account and an active membership, then ends the invitation.
      *
      * @return bool false for an unknown, used or expired token
+     *
+     * @throws InvitationRejected when the input breaks a rule (password policy)
      */
     public function accept(string $token, string $displayName, #[SensitiveParameter] string $password): bool;
+
+    /**
+     * Exchanges the short code of a QR card or a one-time code for a new
+     * link token of the same invitation, inside the company of $tenantSlug.
+     */
+    public function tokenForCode(string $tenantSlug, #[SensitiveParameter] string $code): ?string;
 }

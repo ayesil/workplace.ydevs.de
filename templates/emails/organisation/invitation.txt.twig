@@ -1,0 +1,13 @@
+{% trans_default_domain 'emails' %}
+{{ 'invitation.greeting'|trans({'name': name ?? 'none'}, locale: locale) }}
+
+{{ 'invitation.intro'|trans({'inviter': inviter, 'tenant': tenant}, locale: locale) }}
+
+{{ inviteUrl }}
+
+{{ 'invitation.expiry'|trans({'days': days}, locale: locale) }}
+
+{{ 'invitation.ignore'|trans(locale: locale) }}
+
+-- 
+Workplace

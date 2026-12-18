@@ -160,6 +160,25 @@ final readonly class ManageRoles
     }
 
     /**
+     * Whether the current member may grant these roles (delegation rule,
+     * S01-B27); used when an invitation presets roles.
+     *
+     * @param list<RoleId> $roleIds
+     *
+     * @throws RoleProblem
+     */
+    public function assertCanGrant(array $roleIds): void
+    {
+        $permissions = [];
+        foreach ($roleIds as $roleId) {
+            foreach ($this->roles->get($roleId)->permissionNames() as $permission) {
+                $permissions[$permission] = true;
+            }
+        }
+        $this->assertDelegable(array_keys($permissions));
+    }
+
+    /**
      * @param list<string> $permissions
      *
      * @throws RoleProblem

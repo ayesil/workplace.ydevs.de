@@ -73,6 +73,18 @@ final readonly class TenantDirectory
         return $result;
     }
 
+    /** The account of an active membership of the current tenant, or null. */
+    public function activeUserOf(MembershipId $membership): ?UserId
+    {
+        try {
+            $found = $this->memberships->get($membership);
+        } catch (ResourceNotFound) {
+            return null;
+        }
+
+        return $found->isActive() ? $found->userId() : null;
+    }
+
     /** Whether $membership belongs to the current tenant and is not removed. */
     public function isMember(MembershipId $membership): bool
     {
@@ -81,6 +93,11 @@ final readonly class TenantDirectory
         } catch (ResourceNotFound) {
             return false;
         }
+    }
+
+    public function slug(TenantId $tenant): ?string
+    {
+        return $this->tenants->find($tenant)?->slug()->value;
     }
 
     public function name(TenantId $tenant): ?string

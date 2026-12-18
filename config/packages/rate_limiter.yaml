@@ -7,10 +7,11 @@ rate_limiter:
             policy: sliding_window
             limit: 20
             interval: '1 minute'
+        # 5 attempts per account in 15 minutes (decided 2026-12-18 for all accounts, S03-P05).
         login_identifier:
             policy: sliding_window
             limit: 5
-            interval: '1 minute'
+            interval: '15 minutes'
         login_identifier_hourly:
             policy: sliding_window
             limit: 20

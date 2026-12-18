@@ -192,7 +192,7 @@ Membership lifecycle (Tenant) extended: `invited → active → suspended (= dea
 
 ### 5.2 Accounts without e-mail (S03-P05, decided 2026-12-18)
 
-- Same password policy as every account (≥ 12 characters, breach check) and the same lockout (5 failures → 15 minutes).
+- Same password policy as every account (≥ 12 characters, breach check) and the same lockout: 5 attempts per account in 15 minutes, then 20 per hour (applies to every account since 2026-12-18).
 - No e-mail reset: an admin or HR resets the password (start password, single-use, 14 days, forced change at the next sign-in). Unlock and reset are audited.
 - MFA by TOTP app on the employee's own phone is available; it is not required for employee roles.
 - Permissions marked `administrative` (for example role management, entitlements, branding, erasure) can never be held by an account without e-mail; assignment returns 422 `email-required-for-role`.
@@ -252,8 +252,8 @@ Automatic anonymisation 6 months after deactivation (tenant setting, 1–36 mont
 | POST | `/api/v1/organisation/users/import` | `organisation.invitation.manage` | CSV ≤ 500 rows, dry run |
 | GET / POST | `/api/v1/organisation/invitations` | `organisation.invitation.manage` | |
 | POST / DELETE | `/api/v1/organisation/invitations/{id}/resend`, `/{id}` | as above | |
-| GET / POST | `/api/v1/organisation/invitations/{id}/card.pdf`, `/api/v1/organisation/invitations/cards` | as above | batch ≤ 200 |
-| GET / POST | `/api/v1/auth/invitations/{token}`, `…/accept` | public, rate-limited | contract from Step 02 |
+| POST | `/api/v1/organisation/invitations/cards` | as above | PDF, ≤ 200; POST because printing replaces the secrets of the printed invitations |
+| GET / POST | `/api/v1/auth/invitations/{token}`, `…/accept`, `/api/v1/auth/invitations/code` | public, rate-limited | contract from Step 02; the code endpoint returns a link token |
 | PUT | `/api/v1/memberships/{id}/roles` | `organisation.role.assign_scoped` | `{roleId, scopeType, scopeId}` |
 | GET / PUT | `/api/v1/tenant/modules`, `/api/v1/tenant/modules/{key}` | session / `tenant.entitlement.manage` | 422 on missing dependency |
 | GET / PUT / POST | `/api/v1/organisation/setup`, `…/apply` | `organisation.setup.manage` | resumable, idempotent |
@@ -290,6 +290,9 @@ All events go through the transactional outbox (Step 01).
 | `department.moved` | `fromParentId`, `toParentId` |
 | `location.deleted`, `department.deleted`, `team.created`, `team.deleted` | `name` |
 | `profile.changed` | `changed` (field names only, never values) |
+| `invitation.created` | `channel`, `roleCount` |
+| `invitation.resent`, `invitation.revoked`, `invitation.accepted` | `channel` |
+| `invitation.cards_printed` | `count` |
 | `team.members_changed` | `added`, `removed` (counts) |
 
 Further actions (invitations, profiles, roles with scope, deactivation, privacy) are added with their endpoints.

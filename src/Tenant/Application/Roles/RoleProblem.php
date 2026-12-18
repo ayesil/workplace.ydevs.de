@@ -34,6 +34,21 @@ final class RoleProblem extends RuntimeException implements ProblemAware
         return new self(409, 'owner-role-locked', 'The owner role cannot be changed');
     }
 
+    public static function unknownRole(): self
+    {
+        return new self(422, 'unknown-role', 'A role does not exist');
+    }
+
+    public static function emailRequired(): self
+    {
+        return new self(422, 'email-required-for-role', 'Administrative roles need an account with an e-mail address');
+    }
+
+    public static function alreadyMember(): self
+    {
+        return new self(409, 'already-member', 'The person is already a member of this company');
+    }
+
     public static function unknownPermission(): self
     {
         return new self(422, 'unknown-permission', 'A permission is not known');

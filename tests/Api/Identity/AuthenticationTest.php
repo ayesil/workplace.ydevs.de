@@ -4,22 +4,21 @@ declare(strict_types=1);
 
 namespace App\Tests\Api\Identity;
 
-use App\Tests\Fixtures\Identity\InMemoryPersonnelNumberResolver;
+use App\Organisation\Domain\Profile\OrgProfile;
+use App\Organisation\Domain\Profile\OrgProfileRepository;
+use App\Organisation\Domain\Profile\ProfileData;
+use App\Shared\Application\Tenancy\TenantContext;
 use DateTimeImmutable;
+use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\Group;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+use Symfony\Component\Uid\Uuid;
 
 #[Group('regression')]
 #[Group('step-01')]
 final class AuthenticationTest extends WebTestCase
 {
     use SignsInThroughTheApi;
-
-    protected function tearDown(): void
-    {
-        InMemoryPersonnelNumberResolver::clear();
-        parent::tearDown();
-    }
 
     public function testStateChangingRequestsNeedACsrfToken(): void
     {
@@ -106,7 +105,14 @@ final class AuthenticationTest extends WebTestCase
     {
         [, $created, $slug] = $this->account();
         [, , $otherSlug] = $this->account();
-        InMemoryPersonnelNumberResolver::register($slug, '1001', $created->ownerId);
+        $container = self::getContainer();
+        $container->get(TenantContext::class)->runAsTenant($created->tenantId, static function () use ($container, $created): void {
+            $profile = new OrgProfile(Uuid::v7(), $created->tenantId, $created->ownerMembershipId, new DateTimeImmutable());
+            $profile->change(new ProfileData(personnelNumber: '1001'), new DateTimeImmutable());
+            $container->get(OrgProfileRepository::class)->add($profile);
+            $container->get(EntityManagerInterface::class)->flush();
+        });
+        $container->get(TenantContext::class)->reset();
 
         $this->login('1001', self::PASSWORD);
         self::assertResponseStatusCodeSame(401);

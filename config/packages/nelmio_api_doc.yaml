@@ -125,6 +125,40 @@ nelmio_api_doc:
                         managerMembershipId: { type: [string, 'null'], format: uuid }
                         personnelNumber: { type: [string, 'null'], maxLength: 30, pattern: '^[A-Za-z0-9][A-Za-z0-9._-]{0,29}$' }
                         startDate: { type: [string, 'null'], format: date }
+                Invitation:
+                    type: object
+                    required: [id, channel, status, email, firstName, personnelNumber, departmentId, teamId, roleIds, mailStatus, expiresAt, createdAt, acceptedMembershipId]
+                    properties:
+                        id: { type: string, format: uuid }
+                        channel: { type: string, enum: [email, qr, code] }
+                        status: { type: string, enum: [pending, accepted, revoked, expired] }
+                        email: { type: [string, 'null'] }
+                        firstName: { type: [string, 'null'] }
+                        personnelNumber: { type: [string, 'null'] }
+                        departmentId: { type: [string, 'null'], format: uuid }
+                        teamId: { type: [string, 'null'], format: uuid }
+                        roleIds: { type: array, items: { type: string, format: uuid } }
+                        mailStatus: { type: string, enum: [none, queued, sent] }
+                        expiresAt: { type: string, format: date-time }
+                        createdAt: { type: string, format: date-time }
+                        acceptedMembershipId: { type: [string, 'null'], format: uuid }
+                IssuedInvitation:
+                    type: object
+                    required: [invitation, code]
+                    properties:
+                        invitation: { $ref: '#/components/schemas/Invitation' }
+                        code: { type: [string, 'null'], description: 'One-time code; shown only in this response.' }
+                InvitationInput:
+                    type: object
+                    required: [channel]
+                    properties:
+                        channel: { type: string, enum: [email, qr, code] }
+                        email: { type: [string, 'null'], format: email }
+                        firstName: { type: [string, 'null'], maxLength: 80 }
+                        personnelNumber: { type: [string, 'null'], maxLength: 30 }
+                        departmentId: { type: [string, 'null'], format: uuid }
+                        teamId: { type: [string, 'null'], format: uuid }
+                        roleIds: { type: array, maxItems: 10, items: { type: string, format: uuid } }
                 Branding:
                     type: object
                     required: [preset, accentColour, logoUrl]

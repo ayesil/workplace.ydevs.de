@@ -13,3 +13,17 @@ break_glass:
     ticket: 'Ticket'
     until: 'Ends at the latest'
     read_only: 'The access cannot change anything. Every access is in your company audit log.'
+invitation:
+    subject: 'Invitation to {tenant} in Workplace'
+    greeting: '{name, select, other {Hello {name},} none {Hello,}}'
+    intro: '{inviter} invites you to {tenant} in Workplace. Use the link below to set your name and a password.'
+    button: 'Accept invitation'
+    expiry: 'The link is valid for {days, plural, one {# day} other {# days}} and only once.'
+    ignore: 'If you did not expect this invitation, ignore this e-mail.'
+invitation_card:
+    title: 'Invitation cards {tenant}'
+    welcome: 'Welcome to Workplace'
+    welcome_name: 'Welcome, {name}'
+    scan: 'Scan the QR code with your phone and set a password.'
+    or_code: 'Or open {url} and enter this code:'
+    valid_until: 'Valid until {date}. Use it once. Do not pass the card on.'

@@ -30,6 +30,7 @@ final class RolesTest extends WebTestCase
             'identity.session.manage_own',
             'organisation.company.update',
             'organisation.department.manage',
+            'organisation.invitation.manage',
             'organisation.location.manage',
             'organisation.team.manage',
             'organisation.user.manage',

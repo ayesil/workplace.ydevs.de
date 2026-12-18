@@ -26,7 +26,7 @@ final class RouteAccessTest extends WebTestCase
 {
     use SignsInThroughTheApi;
 
-    private const array PUBLIC = ['api_auth_csrf', 'api_auth_login', 'api_auth_logout', 'api_auth_password_forgot', 'api_auth_password_reset', 'api_auth_break_glass', 'api_auth_session', 'api_auth_tenant', 'api_auth_tenant_logo', 'api_auth_invitation', 'api_auth_invitation_accept'];
+    private const array PUBLIC = ['api_auth_csrf', 'api_auth_login', 'api_auth_logout', 'api_auth_password_forgot', 'api_auth_password_reset', 'api_auth_break_glass', 'api_auth_session', 'api_auth_tenant', 'api_auth_tenant_logo', 'api_auth_invitation', 'api_auth_invitation_accept', 'api_auth_invitation_code'];
 
     /** Need a session, but no permission: the own profile, the MFA step and re-authentication. */
     private const array SESSION_ONLY = ['api_me', 'api_organisation_company', 'api_organisation_locations', 'api_organisation_location', 'api_organisation_departments', 'api_organisation_department', 'api_organisation_teams', 'api_organisation_team', 'api_tenant_branding', 'api_tenant_branding_logo', 'api_me_memberships', 'api_me_active_membership', 'api_auth_mfa_verify', 'api_auth_reauthenticate'];

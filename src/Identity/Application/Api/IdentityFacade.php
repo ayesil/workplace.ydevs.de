@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Identity\Application\Api;
 
 use App\Identity\Application\Login\PasswordHasher;
+use App\Identity\Application\Password\PasswordPolicy;
 use App\Identity\Domain\EmailAddress;
 use App\Identity\Domain\User;
 use App\Identity\Domain\UserRepository;
@@ -25,6 +26,7 @@ final readonly class IdentityFacade
         private IdGenerator $ids,
         private ClockInterface $clock,
         private PasswordHasher $hasher,
+        private PasswordPolicy $passwordPolicy,
     ) {
     }
 
@@ -69,6 +71,48 @@ final readonly class IdentityFacade
         } catch (InvalidArgumentException) {
             return null;
         }
+    }
+
+    /**
+     * The translation key of the first password-policy violation, or null.
+     */
+    public function passwordViolation(#[SensitiveParameter] string $password, bool $checkBreaches): ?string
+    {
+        return ($this->passwordPolicy->violations($password, $checkBreaches)[0] ?? null)?->value;
+    }
+
+    /**
+     * Creates an account with a password (invitation accept, S03-B08). The
+     * e-mail address is optional: frontline staff sign in with a personnel
+     * number. The caller checks the policy first and runs in a transaction.
+     *
+     * @throws InvalidArgumentException for an invalid or taken e-mail address
+     */
+    public function createAccount(?string $email, string $displayName, string $locale, #[SensitiveParameter] string $password): UserId
+    {
+        $address = null === $email ? null : EmailAddress::fromString($email);
+        if ($address instanceof EmailAddress && $this->users->findByEmail($address) instanceof User) {
+            throw new InvalidArgumentException('The e-mail address has an account already.');
+        }
+
+        $user = new User(UserId::fromUuid($this->ids->generate()), $address, $displayName, $locale, $this->clock->now());
+        $user->changePasswordHash($this->hasher->hash($password));
+        $this->users->add($user);
+
+        return $user->id();
+    }
+
+    public function hasPassword(UserId $id): bool
+    {
+        return true === $this->users->find($id)?->hasPassword();
+    }
+
+    /** Whether $password is the password of an existing account; proves ownership when an invitation links it. */
+    public function verifyPassword(UserId $id, #[SensitiveParameter] string $password): bool
+    {
+        $hash = $this->users->find($id)?->passwordHash();
+
+        return null !== $hash && $this->hasher->verify($hash, $password);
     }
 
     /**

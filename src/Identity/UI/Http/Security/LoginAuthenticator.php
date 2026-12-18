@@ -58,7 +58,7 @@ final class LoginAuthenticator extends AbstractAuthenticator implements Authenti
         [$identifier, $password, $tenant] = $this->credentials($request);
 
         $this->consume($this->ipLimiter, $request->getClientIp() ?? 'unknown');
-        // Two stages: 5 per minute, then 20 per hour, so the wait grows with
+        // Two stages: 5 per 15 minutes, then 20 per hour, so the wait grows with
         // continued guessing (progressive delay, S01-B33).
         $this->consume($this->identifierLimiter, $this->identifierKey($identifier, $tenant));
         $this->consume($this->identifierHourlyLimiter, $this->identifierKey($identifier, $tenant));

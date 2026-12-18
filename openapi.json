@@ -1030,6 +1030,201 @@
                 }
             }
         },
+        "/api/v1/organisation/invitations": {
+            "get": {
+                "tags": [
+                    "Organisation"
+                ],
+                "summary": "List invitations, newest first",
+                "operationId": "get_api_organisation_invitations",
+                "responses": {
+                    "200": {
+                        "description": "Invitations and the e-mail queue.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "required": [
+                                        "items",
+                                        "mailQueued"
+                                    ],
+                                    "properties": {
+                                        "items": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/Invitation"
+                                            }
+                                        },
+                                        "mailQueued": {
+                                            "description": "E-mails still waiting for the hourly sending budget.",
+                                            "type": "integer"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "post": {
+                "tags": [
+                    "Organisation"
+                ],
+                "summary": "Invite a person",
+                "operationId": "post_api_organisation_invitations_create",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/InvitationInput"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Created. `code` is set only for one-time codes and is shown only now.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/IssuedInvitation"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Missing permission or a preset role the member cannot grant (`permission-delegation-denied`)."
+                    },
+                    "409": {
+                        "description": "`already-member`, `invitation-pending` or `personnel-number-taken`."
+                    },
+                    "422": {
+                        "description": "Invalid field, `invitation-email-required`, `email-required-for-role`, `unknown-role` or `unknown-unit`."
+                    }
+                }
+            }
+        },
+        "/api/v1/organisation/invitations/{id}/resend": {
+            "post": {
+                "tags": [
+                    "Organisation"
+                ],
+                "summary": "New link or code for an open invitation; the old one stops working",
+                "operationId": "post_api_organisation_invitation_resend",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "[0-9a-f]{8}-[0-9a-f]{4}-[13-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Renewed.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/IssuedInvitation"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Not an invitation of the current tenant."
+                    },
+                    "409": {
+                        "description": "`invitation-closed`."
+                    }
+                }
+            }
+        },
+        "/api/v1/organisation/invitations/{id}": {
+            "delete": {
+                "tags": [
+                    "Organisation"
+                ],
+                "summary": "Revoke an open invitation",
+                "operationId": "delete_api_organisation_invitation_revoke",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "[0-9a-f]{8}-[0-9a-f]{4}-[13-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Revoked."
+                    },
+                    "404": {
+                        "description": "Not an invitation of the current tenant."
+                    },
+                    "409": {
+                        "description": "`invitation-closed`."
+                    }
+                }
+            }
+        },
+        "/api/v1/organisation/invitations/cards": {
+            "post": {
+                "tags": [
+                    "Organisation"
+                ],
+                "summary": "Print QR cards (PDF) for up to 200 open QR invitations",
+                "operationId": "post_api_organisation_invitation_cards",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "invitationIds"
+                                ],
+                                "properties": {
+                                    "invitationIds": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "string",
+                                            "format": "uuid"
+                                        },
+                                        "maxItems": 200
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "A4 PDF, eight cards per page.",
+                        "content": {
+                            "application/pdf": {
+                                "schema": {
+                                    "type": "string",
+                                    "format": "binary"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "An invitation is not one of the current tenant."
+                    },
+                    "409": {
+                        "description": "`invitation-closed`: not an open QR invitation."
+                    }
+                }
+            }
+        },
         "/api/v1/organisation/locations": {
             "get": {
                 "tags": [
@@ -2012,7 +2207,8 @@
                                         "tenantSlug",
                                         "tenantName",
                                         "inviterName",
-                                        "email"
+                                        "email",
+                                        "personnelNumber"
                                     ],
                                     "properties": {
                                         "tenantSlug": {
@@ -2025,6 +2221,13 @@
                                             "type": "string"
                                         },
                                         "email": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        },
+                                        "personnelNumber": {
+                                            "description": "Set when the company signs this person in with a personnel number.",
                                             "type": [
                                                 "string",
                                                 "null"
@@ -2099,6 +2302,65 @@
                     },
                     "422": {
                         "description": "Validation failed (password policy, terms)."
+                    }
+                }
+            }
+        },
+        "/api/v1/auth/invitations/code": {
+            "post": {
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "Exchange the code of a QR card or a one-time code for an invitation link token",
+                "operationId": "post_api_auth_invitation_code",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "tenant",
+                                    "code"
+                                ],
+                                "properties": {
+                                    "tenant": {
+                                        "description": "Company slug from the login URL.",
+                                        "type": "string"
+                                    },
+                                    "code": {
+                                        "type": "string",
+                                        "example": "K7M2QX"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Continue with `/invite#<token>`.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "required": [
+                                        "token"
+                                    ],
+                                    "properties": {
+                                        "token": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Unknown, used or expired code (one answer for all)."
+                    },
+                    "429": {
+                        "description": "Too many attempts from this address."
                     }
                 }
             }
@@ -3233,6 +3495,187 @@
                 },
                 "type": "object"
             },
+            "Invitation": {
+                "required": [
+                    "id",
+                    "channel",
+                    "status",
+                    "email",
+                    "firstName",
+                    "personnelNumber",
+                    "departmentId",
+                    "teamId",
+                    "roleIds",
+                    "mailStatus",
+                    "expiresAt",
+                    "createdAt",
+                    "acceptedMembershipId"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "channel": {
+                        "type": "string",
+                        "enum": [
+                            "email",
+                            "qr",
+                            "code"
+                        ]
+                    },
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "pending",
+                            "accepted",
+                            "revoked",
+                            "expired"
+                        ]
+                    },
+                    "email": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "firstName": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "personnelNumber": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "departmentId": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "uuid"
+                    },
+                    "teamId": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "uuid"
+                    },
+                    "roleIds": {
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    },
+                    "mailStatus": {
+                        "type": "string",
+                        "enum": [
+                            "none",
+                            "queued",
+                            "sent"
+                        ]
+                    },
+                    "expiresAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "createdAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "acceptedMembershipId": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "uuid"
+                    }
+                },
+                "type": "object"
+            },
+            "IssuedInvitation": {
+                "required": [
+                    "invitation",
+                    "code"
+                ],
+                "properties": {
+                    "invitation": {
+                        "$ref": "#/components/schemas/Invitation"
+                    },
+                    "code": {
+                        "description": "One-time code; shown only in this response.",
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                },
+                "type": "object"
+            },
+            "InvitationInput": {
+                "required": [
+                    "channel"
+                ],
+                "properties": {
+                    "channel": {
+                        "type": "string",
+                        "enum": [
+                            "email",
+                            "qr",
+                            "code"
+                        ]
+                    },
+                    "email": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "email"
+                    },
+                    "firstName": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 80
+                    },
+                    "personnelNumber": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 30
+                    },
+                    "departmentId": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "uuid"
+                    },
+                    "teamId": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "uuid"
+                    },
+                    "roleIds": {
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "maxItems": 10
+                    }
+                },
+                "type": "object"
+            },
             "Branding": {
                 "required": [
                     "preset",
@@ -3490,6 +3933,80 @@
                             "null"
                         ],
                         "default": null
+                    }
+                },
+                "type": "object"
+            },
+            "InvitationRequest": {
+                "properties": {
+                    "channel": {
+                        "type": "string",
+                        "default": "",
+                        "enum": [
+                            "email",
+                            "qr",
+                            "code"
+                        ]
+                    },
+                    "email": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "default": null,
+                        "maxLength": 254
+                    },
+                    "firstName": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "default": null,
+                        "maxLength": 80
+                    },
+                    "personnelNumber": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "pattern": "[A-Za-z0-9][A-Za-z0-9._-]{0,29}",
+                        "default": null
+                    },
+                    "departmentId": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "default": null
+                    },
+                    "teamId": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "default": null
+                    },
+                    "roleIds": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        },
+                        "default": [],
+                        "maxItems": 10
+                    }
+                },
+                "type": "object"
+            },
+            "InvitationCardsRequest": {
+                "properties": {
+                    "invitationIds": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        },
+                        "default": [],
+                        "maxItems": 200,
+                        "minItems": 1
                     }
                 },
                 "type": "object"
@@ -3795,6 +4312,21 @@
                     "acceptTerms": {
                         "type": "boolean",
                         "default": false
+                    }
+                },
+                "type": "object"
+            },
+            "RedeemInvitationCodeRequest": {
+                "properties": {
+                    "tenant": {
+                        "type": "string",
+                        "default": "",
+                        "maxLength": 63
+                    },
+                    "code": {
+                        "type": "string",
+                        "default": "",
+                        "maxLength": 12
                     }
                 },
                 "type": "object"

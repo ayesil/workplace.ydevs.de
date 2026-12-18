@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace App\Identity\Application\Login;
+namespace App\Identity\Application\Api;
 
 use App\Shared\Domain\Id\UserId;
 use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 
 /**
  * Turns what the user typed into an account. The e-mail resolver ships with
- * Identity; the personnel-number resolver comes with Organisation (Step 03).
+ * Identity; the personnel-number resolver comes with Organisation (Step 03); this interface is the extension point for other modules.
  */
 #[AutoconfigureTag]
 interface LoginIdentifierResolver

@@ -12,6 +12,7 @@ final readonly class InvitationPreview
         public string $tenantName,
         public string $inviterName,
         public ?string $email,
+        public ?string $personnelNumber = null,
     ) {
     }
 }

@@ -350,6 +350,75 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/organisation/invitations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List invitations, newest first */
+        get: operations["get_api_organisation_invitations"];
+        put?: never;
+        /** Invite a person */
+        post: operations["post_api_organisation_invitations_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organisation/invitations/{id}/resend": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** New link or code for an open invitation; the old one stops working */
+        post: operations["post_api_organisation_invitation_resend"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organisation/invitations/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Revoke an open invitation */
+        delete: operations["delete_api_organisation_invitation_revoke"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organisation/invitations/cards": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Print QR cards (PDF) for up to 200 open QR invitations */
+        post: operations["post_api_organisation_invitation_cards"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/organisation/locations": {
         parameters: {
             query?: never;
@@ -593,6 +662,23 @@ export interface paths {
         put?: never;
         /** Accept an invitation: display name, password, terms */
         post: operations["post_api_auth_invitation_accept"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/invitations/code": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Exchange the code of a QR card or a one-time code for an invitation link token */
+        post: operations["post_api_auth_invitation_code"];
         delete?: never;
         options?: never;
         head?: never;
@@ -885,6 +971,48 @@ export interface components {
             /** Format: date */
             startDate?: string | null;
         };
+        Invitation: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            channel: "email" | "qr" | "code";
+            /** @enum {string} */
+            status: "pending" | "accepted" | "revoked" | "expired";
+            email: string | null;
+            firstName: string | null;
+            personnelNumber: string | null;
+            /** Format: uuid */
+            departmentId: string | null;
+            /** Format: uuid */
+            teamId: string | null;
+            roleIds: string[];
+            /** @enum {string} */
+            mailStatus: "none" | "queued" | "sent";
+            /** Format: date-time */
+            expiresAt: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: uuid */
+            acceptedMembershipId: string | null;
+        };
+        IssuedInvitation: {
+            invitation: components["schemas"]["Invitation"];
+            /** @description One-time code; shown only in this response. */
+            code: string | null;
+        };
+        InvitationInput: {
+            /** @enum {string} */
+            channel: "email" | "qr" | "code";
+            /** Format: email */
+            email?: string | null;
+            firstName?: string | null;
+            personnelNumber?: string | null;
+            /** Format: uuid */
+            departmentId?: string | null;
+            /** Format: uuid */
+            teamId?: string | null;
+            roleIds?: string[];
+        };
         Branding: {
             /** @enum {string} */
             preset: "calm-teal" | "graphite-indigo" | "warm-sage";
@@ -964,6 +1092,29 @@ export interface components {
         MoveDepartmentRequest: {
             /** @default null */
             parentId: string | null;
+        };
+        InvitationRequest: {
+            /**
+             * @default
+             * @enum {string}
+             */
+            channel: "email" | "qr" | "code";
+            /** @default null */
+            email: string | null;
+            /** @default null */
+            firstName: string | null;
+            /** @default null */
+            personnelNumber: string | null;
+            /** @default null */
+            departmentId: string | null;
+            /** @default null */
+            teamId: string | null;
+            /** @default [] */
+            roleIds: string[];
+        };
+        InvitationCardsRequest: {
+            /** @default [] */
+            invitationIds: string[];
         };
         LocationRequest: {
             /** @default null */
@@ -1061,6 +1212,12 @@ export interface components {
             password: string;
             /** @default false */
             acceptTerms: boolean;
+        };
+        RedeemInvitationCodeRequest: {
+            /** @default  */
+            tenant: string;
+            /** @default  */
+            code: string;
         };
         RoleRequest: {
             /** @default null */
@@ -1969,6 +2126,185 @@ export interface operations {
             };
         };
     };
+    get_api_organisation_invitations: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Invitations and the e-mail queue. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: components["schemas"]["Invitation"][];
+                        /** @description E-mails still waiting for the hourly sending budget. */
+                        mailQueued: number;
+                    };
+                };
+            };
+        };
+    };
+    post_api_organisation_invitations_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InvitationInput"];
+            };
+        };
+        responses: {
+            /** @description Created. `code` is set only for one-time codes and is shown only now. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IssuedInvitation"];
+                };
+            };
+            /** @description Missing permission or a preset role the member cannot grant (`permission-delegation-denied`). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `already-member`, `invitation-pending` or `personnel-number-taken`. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid field, `invitation-email-required`, `email-required-for-role`, `unknown-role` or `unknown-unit`. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    post_api_organisation_invitation_resend: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Renewed. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IssuedInvitation"];
+                };
+            };
+            /** @description Not an invitation of the current tenant. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `invitation-closed`. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    delete_api_organisation_invitation_revoke: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Revoked. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not an invitation of the current tenant. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `invitation-closed`. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    post_api_organisation_invitation_cards: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    invitationIds: string[];
+                };
+            };
+        };
+        responses: {
+            /** @description A4 PDF, eight cards per page. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
+                };
+            };
+            /** @description An invitation is not one of the current tenant. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `invitation-closed`: not an open QR invitation. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     get_api_organisation_locations: {
         parameters: {
             query?: never;
@@ -2726,6 +3062,8 @@ export interface operations {
                         tenantName: string;
                         inviterName: string;
                         email: string | null;
+                        /** @description Set when the company signs this person in with a personnel number. */
+                        personnelNumber: string | null;
                     };
                 };
             };
@@ -2781,6 +3119,51 @@ export interface operations {
             };
             /** @description Validation failed (password policy, terms). */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    post_api_auth_invitation_code: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @description Company slug from the login URL. */
+                    tenant: string;
+                    /** @example K7M2QX */
+                    code: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Continue with `/invite#<token>`. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        token: string;
+                    };
+                };
+            };
+            /** @description Unknown, used or expired code (one answer for all). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Too many attempts from this address. */
+            429: {
                 headers: {
                     [name: string]: unknown;
                 };

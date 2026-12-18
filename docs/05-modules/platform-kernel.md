@@ -285,7 +285,7 @@ None. AI never takes part in authentication or authorisation decisions (G20).
 
 - Login p95 < 500 ms on staging, excluding the deliberate progressive delay after failures.
 - Password hashing: Symfony `auto` (argon2id) tuned to ≈ 250 ms on the All-Inkl CPU; the dummy hash for unknown accounts uses the same cost.
-- Rate limits: login 5 per minute per hashed identifier and 20 per minute per IP with progressive delay; MFA 5 attempts per challenge; password reset 3 per hour per identifier and 20 per hour per IP.
+- Rate limits: login 5 per 15 minutes per hashed identifier (decided 2026-12-18) and 20 per minute per IP with progressive delay; MFA 5 attempts per challenge; password reset 3 per hour per identifier and 20 per hour per IP.
 - Rate-limiter and session storage use the database (PDO) on shared hosting; Redis from Step 13.
 - All screens meet WCAG 2.2 AA with keyboard-only use.
 

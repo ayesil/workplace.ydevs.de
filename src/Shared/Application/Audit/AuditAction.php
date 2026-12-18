@@ -45,6 +45,11 @@ enum AuditAction: string
     case TeamMembersChanged = 'team.members_changed';
     case TeamDeleted = 'team.deleted';
     case ProfileChanged = 'profile.changed';
+    case InvitationCreated = 'invitation.created';
+    case InvitationResent = 'invitation.resent';
+    case InvitationRevoked = 'invitation.revoked';
+    case InvitationAccepted = 'invitation.accepted';
+    case InvitationCardsPrinted = 'invitation.cards_printed';
 
     /**
      * @return list<string>
@@ -72,6 +77,9 @@ enum AuditAction: string
             self::DepartmentCreated => ['name', 'parentId'],
             self::DepartmentMoved => ['fromParentId', 'toParentId'],
             self::TeamMembersChanged => ['added', 'removed'],
+            self::InvitationCreated => ['channel', 'roleCount'],
+            self::InvitationResent, self::InvitationRevoked, self::InvitationAccepted => ['channel'],
+            self::InvitationCardsPrinted => ['count'],
             default => [],
         };
     }
