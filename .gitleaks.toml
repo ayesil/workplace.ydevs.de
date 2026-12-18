@@ -4,7 +4,7 @@
 useDefault = true
 
 [[allowlists]]
-description = "Non-secret MFA keys for DDEV and the test suite (ADR-0002); staging and live use their own key in shared/.env.local."
+description = "Non-secret MFA and export keys for DDEV and the test suite (ADR-0002); staging and live use their own keys in shared/.env.local."
 condition = "AND"
 paths = ['''(^|/)\.env\.(dev|test)$''']
-regexes = ['''^(bedB3MxzsOwLjdE2Sx/15pZ3fV3\+9AcGSnPaipNHaB0=|bbMYYZNOveUpc7t2b1gfbYRovhawkjuMu3udIWOPTJY=|L0AZo6/QwOE5jkuXlURstZGCxrVLp6\+9RFQX8TEJtrA=)$''']
+regexes = ['''^(bedB3MxzsOwLjdE2Sx/15pZ3fV3\+9AcGSnPaipNHaB0=|bbMYYZNOveUpc7t2b1gfbYRovhawkjuMu3udIWOPTJY=|L0AZo6/QwOE5jkuXlURstZGCxrVLp6\+9RFQX8TEJtrA=|BD6pRjAtl02d5tM6IV6mwQz6nxd/Oealaw2NaQsx2hE=|Z3TKjmwrHvrKrUvDlJrcAKxbcxSuSAfy9yl2qZUJoG8=)$''']

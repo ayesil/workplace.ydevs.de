@@ -1,0 +1,23 @@
+{% trans_default_domain 'emails' %}
+<!DOCTYPE html>
+<html lang="{{ locale }}">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ 'export_ready.subject'|trans({'tenant': tenant}, locale: locale) }}</title>
+</head>
+<body style="margin:0;padding:24px;background:#f6f7f9;font-family:-apple-system,'Segoe UI',Roboto,Arial,sans-serif;color:#1c1f24;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;margin:0 auto;background:#ffffff;border-radius:12px;">
+        <tr>
+            <td style="padding:32px;">
+                <p style="margin:0 0 16px;font-size:16px;line-height:24px;">{{ 'export_ready.greeting'|trans({'name': name}, locale: locale) }}</p>
+                <p style="margin:0 0 24px;font-size:16px;line-height:24px;">{{ 'export_ready.intro'|trans({'tenant': tenant}, locale: locale) }}</p>
+                <p style="margin:0 0 24px;">
+                    <a href="{{ url }}" style="display:inline-block;padding:12px 20px;background:#1f4fd1;color:#ffffff;border-radius:8px;font-weight:600;text-decoration:none;">{{ 'export_ready.button'|trans(locale: locale) }}</a>
+                </p>
+                <p style="margin:0;font-size:14px;line-height:20px;color:#4a5160;">{{ 'export_ready.expiry'|trans({'days': days}, locale: locale) }}</p>
+            </td>
+        </tr>
+    </table>
+</body>
+</html>

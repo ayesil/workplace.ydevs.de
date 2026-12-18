@@ -27,3 +27,9 @@ invitation_card:
     scan: 'Scan the QR code with your phone and set a password.'
     or_code: 'Or open {url} and enter this code:'
     valid_until: 'Valid until {date}. Use it once. Do not pass the card on.'
+export_ready:
+    subject: 'Data export for {tenant} is ready'
+    greeting: 'Hello {name},'
+    intro: 'the data export you requested in {tenant} is ready. Download it in the admin area under "Privacy".'
+    button: 'Open privacy'
+    expiry: 'The export can be downloaded once and is deleted after {days, plural, one {# day} other {# days}}.'

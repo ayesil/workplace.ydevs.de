@@ -268,7 +268,9 @@ Automatic anonymisation 6 months after deactivation (tenant setting, 1–36 mont
 | DELETE | `/api/v1/organisation/company-days/{id}` | as above | |
 | GET | `/api/v1/privacy/registry` | `privacy.registry.read` | fields of enabled modules with export/erasure exemptions |
 | GET | `/api/v1/privacy/erasures` | `privacy.registry.read` | latest 100 erasure reports |
-| POST | `/api/v1/privacy/subjects/{membershipId}/exports` | `privacy.subject.export` | async |
+| POST | `/api/v1/privacy/subjects/{membershipId}/exports` | `privacy.subject.export` | 202; built by `BuildSubjectExportsTask` (≤ 3 per minute) |
+| GET | `/api/v1/privacy/exports` | `privacy.subject.export` | exports the current member requested |
+| POST / GET | `/api/v1/privacy/exports/{id}/link`, `…/download` | `privacy.subject.export`, requester only | signed link valid 10 minutes; one download (then 410 `export-gone`); 409 `export-not-ready` |
 | POST | `/api/v1/privacy/subjects/{membershipId}/erasure` | `privacy.subject.erase` + re-auth | `{confirmation, reason}`; the person must be deactivated (409 `erasure-needs-deactivation`); confirmation = display name (422 `erasure-confirmation-mismatch`) |
 | GET | `/api/v1/organisation/works-council-sheets/{moduleKey}.{pdf,md}` | `organisation.works_council_sheet.generate` | |
 | GET | `/api/v1/audit/events`, `/api/v1/audit/events/{id}` | `audit.event.view` | cursor pagination |
@@ -330,6 +332,7 @@ Further actions (invitations, profiles, roles with scope, deactivation, privacy)
 - Erasure runs every eraser in one transaction: Organisation (profile, team memberships, invitations to the address, links as manager, lead or head), Tenant (roles removed; the membership row stays with status `removed` and a random user ID, event `MembershipAnonymised`), Identity (sessions in the tenant; the account with MFA and tokens only when it was the last membership and is no platform operator).
 - Not touched by erasure: relayed outbox rows and PHP session rows. Both expire on their own schedule (outbox purge after relay, session lifetime).
 - The privacy permissions belong to the kernel module key `privacy`, which is code of this module.
+- Export (S03-B18, S03-S07): a ZIP with `README.txt` and one JSON file per exporter section (`organisation`, `membership`, `account`, `audit`), no passwords, keys or hashes. Stored encrypted (XChaCha20-Poly1305, `PRIVACY_EXPORT_KEY`, export ID as associated data) in the default storage; the file goes on download, file and row go 7 days after the request. The requester gets an e-mail without a link. Erasure deletes open exports of the person.
 - Anonymisation (S03-B16): `AnonymiseLeaversTask` runs hourly; it erases people deactivated longer than the company setting `anonymiseAfterMonths` (default 6, 1–36, `PATCH /organisation/company`) with trigger `retention`, at most 50 people or 30 seconds per run, and deletes erasure reports older than 3 years. `tenant_membership.suspended_at` starts the period; people deactivated before this release start on the migration date.
 
 Works-council relevance: **yes**. The Organisation sheet states that the module stores organisational data and does not monitor behaviour or performance; the audit log records administrative actions only.

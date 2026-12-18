@@ -1,0 +1,11 @@
+{% trans_default_domain 'emails' %}
+{{ 'export_ready.greeting'|trans({'name': name}, locale: locale) }}
+
+{{ 'export_ready.intro'|trans({'tenant': tenant}, locale: locale) }}
+
+{{ url }}
+
+{{ 'export_ready.expiry'|trans({'days': days}, locale: locale) }}
+
+-- 
+Workplace

@@ -34,6 +34,7 @@
    SENTRY_DSN=<project DSN from Sentry (EU)>
    SENTRY_ENVIRONMENT=staging   # or live
    MFA_ENCRYPTION_KEY=<php -r 'echo base64_encode(random_bytes(32));'>   # own key per stage; losing it disables every TOTP enrolment
+   PRIVACY_EXPORT_KEY=<php -r 'echo base64_encode(random_bytes(32));'>   # own key per stage; encrypts subject exports for at most 7 days, a new key only makes open exports unreadable
    ```
 
 6. KAS cron (every minute, or the shortest interval the tariff allows):

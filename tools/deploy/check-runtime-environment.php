@@ -20,6 +20,8 @@ $required = [
     'CRON_HTTP_PASSWORD' => '/^CRON_HTTP_PASSWORD=\S+$/m',
     // 32 random bytes, base64 (S01-B19).
     'MFA_ENCRYPTION_KEY' => '/^MFA_ENCRYPTION_KEY=[A-Za-z0-9+\/]{43}=\s*$/m',
+    // 32 random bytes, base64 (S03-S07).
+    'PRIVACY_EXPORT_KEY' => '/^PRIVACY_EXPORT_KEY=[A-Za-z0-9+\/]{43}=\s*$/m',
 ];
 $invalid = [];
 

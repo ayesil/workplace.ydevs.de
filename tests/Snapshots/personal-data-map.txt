@@ -14,6 +14,7 @@ App\Organisation\Domain\Invitation\Invitation email contact deleted 30 days afte
 App\Organisation\Domain\Invitation\Invitation firstName identity deleted 30 days after the invitation is closed yes
 App\Organisation\Domain\Invitation\Invitation personnelNumber identity deleted 30 days after the invitation is closed yes
 App\Organisation\Domain\Privacy\ErasureReport subjectMembershipId identity 3 years (proof of erasure) yes
+App\Organisation\Domain\Privacy\SubjectExport subjectMembershipId identity deleted 7 days after the request yes
 App\Organisation\Domain\Profile\OrgProfile departmentId employment until the membership is anonymised yes
 App\Organisation\Domain\Profile\OrgProfile jobTitle employment until the membership is anonymised yes
 App\Organisation\Domain\Profile\OrgProfile locationId employment until the membership is anonymised yes

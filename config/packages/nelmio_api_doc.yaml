@@ -80,6 +80,16 @@ nelmio_api_doc:
                         retention: { type: string }
                         exportExemption: { type: string, nullable: true, description: 'Why the subject export leaves the entity out.' }
                         erasureExemption: { type: string, nullable: true, description: 'Why erasure keeps the entity.' }
+                SubjectExport:
+                    type: object
+                    required: [id, membershipId, status, createdAt, readyAt, expiresAt]
+                    properties:
+                        id: { type: string, format: uuid }
+                        membershipId: { type: string, format: uuid }
+                        status: { type: string, enum: [queued, ready, downloaded] }
+                        createdAt: { type: string, format: date-time }
+                        readyAt: { type: string, format: date-time, nullable: true }
+                        expiresAt: { type: string, format: date-time }
                 ErasureReport:
                     type: object
                     required: [id, membershipId, requestedBy, trigger, reason, counts, executedAt]

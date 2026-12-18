@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace App\Tests\Api\Organisation;
 
 use App\Organisation\Application\Privacy\AnonymiseLeaversTask;
+use App\Organisation\Application\Privacy\BuildSubjectExportsTask;
 use App\Organisation\Domain\Privacy\ErasureReport;
+use App\Organisation\Domain\Privacy\SubjectExport;
 use App\Shared\Application\Tenancy\TenantContext;
 use App\Tenant\Domain\Event\MembershipAnonymised;
 use App\Tests\Api\Identity\SignsInThroughTheApi;
@@ -13,12 +15,16 @@ use App\Tests\Integration\Tenancy\CoversTenantIsolation;
 use Doctrine\Persistence\ManagerRegistry;
 use PHPUnit\Framework\Attributes\Group;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+use Symfony\Component\Mime\Email;
+use Symfony\Component\Mime\RawMessage;
+use ZipArchive;
 
-/** Registry and erasure of one person's data (S03-B17, B19, S03-S07). */
+/** Registry, export and erasure of one person's data (S03-B16–B19, S03-S07). */
 #[Group('api')]
 #[Group('regression')]
 #[Group('step-03')]
 #[CoversTenantIsolation(ErasureReport::class)]
+#[CoversTenantIsolation(SubjectExport::class)]
 final class PrivacyTest extends WebTestCase
 {
     use SignsInThroughTheApi;
@@ -94,6 +100,58 @@ final class PrivacyTest extends WebTestCase
 
         $this->client->jsonRequest('POST', '/api/v1/auth/login', ['identifier' => $workerEmail, 'password' => self::PASSWORD], ['HTTP_X_CSRF_TOKEN' => $this->csrf()]);
         self::assertResponseStatusCodeSame(401);
+    }
+
+    public function testAnExportIsBuiltEncryptedAndDownloadedOnce(): void
+    {
+        [$ownerEmail, $tenant] = $this->account();
+        [$workerEmail, $worker] = $this->addMember($tenant, 'employee');
+        $marker = 'MRK'.strtoupper(bin2hex(random_bytes(4)));
+
+        $this->login($ownerEmail, self::PASSWORD);
+        $this->send('PATCH', '/api/v1/organisation/users/'.$worker, ['jobTitle' => 'Job '.$marker]);
+        $this->send('POST', '/api/v1/privacy/subjects/'.$worker.'/exports', []);
+        self::assertResponseStatusCodeSame(202);
+        self::assertSame('queued', $this->field('status'));
+        $id = $this->text('id');
+        self::assertEquals(['exportId' => $id], $this->lastAudit($tenant->tenantId->toString(), 'privacy.export_requested'));
+
+        $this->send('POST', '/api/v1/privacy/exports/'.$id.'/link', []);
+        $this->client->request('GET', $this->text('url'));
+        self::assertResponseStatusCodeSame(409);
+        self::assertSame('https://workplace.ydevs.de/problems/export-not-ready', $this->field('type'));
+
+        $container = self::getContainer();
+        $container->get(TenantContext::class)->reset();
+        $container->get(ManagerRegistry::class)->resetManager();
+        self::assertGreaterThanOrEqual(1, $container->get(BuildSubjectExportsTask::class)()['built']);
+        $container->get(TenantContext::class)->reset();
+
+        $stored = $container->get('default.storage')->read('privacy-exports/'.$tenant->tenantId->toString().'/'.$id.'.bin');
+        self::assertStringNotContainsString($marker, $stored, 'Encrypted at rest.');
+        self::assertStringStartsNotWith('PK', $stored);
+        $mails = array_filter(self::getMailerMessages(), static fn (RawMessage $message): bool => $message instanceof Email && $ownerEmail === ($message->getTo()[0] ?? null)?->getAddress());
+        self::assertCount(1, $mails, 'The requester hears that the export is ready.');
+
+        $this->client->request('GET', '/api/v1/privacy/exports');
+        self::assertSame('ready', $this->field('items.0.status'));
+        $this->client->request('GET', '/api/v1/privacy/exports/'.$id.'/download');
+        self::assertResponseStatusCodeSame(404, 'Only with a signed link.');
+
+        $this->send('POST', '/api/v1/privacy/exports/'.$id.'/link', []);
+        $url = $this->text('url');
+        $this->client->request('GET', $url);
+        self::assertResponseIsSuccessful();
+        self::assertResponseHeaderSame('Content-Type', 'application/zip');
+        $files = $this->unzip($this->client->getInternalResponse()->getContent());
+        self::assertArrayHasKey('README.txt', $files);
+        self::assertStringContainsString($marker, $files['organisation.json'] ?? '');
+        self::assertStringContainsString($workerEmail, $files['account.json'] ?? '');
+        self::assertStringNotContainsString('password', strtolower($files['account.json'] ?? ''));
+
+        $this->client->request('GET', $url);
+        self::assertResponseStatusCodeSame(410, 'Single use.');
+        self::assertFalse($container->get('default.storage')->fileExists('privacy-exports/'.$tenant->tenantId->toString().'/'.$id.'.bin'));
     }
 
     public function testTheJobAnonymisesLeaversAfterTheCompanyRetentionPeriod(): void
@@ -176,6 +234,30 @@ final class PrivacyTest extends WebTestCase
         }
 
         return $result;
+    }
+
+    /**
+     * @return array<string, string> file name => content
+     */
+    private function unzip(string $content): array
+    {
+        $file = tempnam(sys_get_temp_dir(), 'wp-test-');
+        self::assertIsString($file);
+        file_put_contents($file, $content);
+        $zip = new ZipArchive();
+        self::assertTrue($zip->open($file));
+        $files = [];
+        for ($i = 0; $i < $zip->numFiles; ++$i) {
+            $name = $zip->getNameIndex($i);
+            $data = false === $name ? false : $zip->getFromName($name);
+            if (\is_string($name) && \is_string($data)) {
+                $files[$name] = $data;
+            }
+        }
+        $zip->close();
+        unlink($file);
+
+        return $files;
     }
 
     /**

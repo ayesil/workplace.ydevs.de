@@ -20,6 +20,7 @@ final class RuntimeEnvironmentCheckTest extends TestCase
             'CRON_HTTP_USER=staging-cron',
             'CRON_HTTP_PASSWORD='.$secret,
             'MFA_ENCRYPTION_KEY='.base64_encode(str_repeat('k', 32)),
+            'PRIVACY_EXPORT_KEY='.base64_encode(str_repeat('p', 32)),
             'APP_DEBUG=0',
         ]));
 
@@ -48,7 +49,7 @@ final class RuntimeEnvironmentCheckTest extends TestCase
         self::assertStringNotContainsString($secret, $result['stdout'].$result['stderr']);
     }
 
-    public function testMfaKeyMustBeThirtyTwoBytes(): void
+    public function testEncryptionKeysMustBeThirtyTwoBytes(): void
     {
         $base = [
             'APP_ENV=prod',
@@ -59,14 +60,18 @@ final class RuntimeEnvironmentCheckTest extends TestCase
             'CRON_HTTP_USER=c',
             'CRON_HTTP_PASSWORD=p',
         ];
+        $mfa = 'MFA_ENCRYPTION_KEY='.base64_encode(random_bytes(32));
+        $export = 'PRIVACY_EXPORT_KEY='.base64_encode(random_bytes(32));
 
-        foreach (['', 'MFA_ENCRYPTION_KEY=', 'MFA_ENCRYPTION_KEY='.base64_encode('too short')] as $line) {
-            $result = $this->runChecker(implode("\n", [...$base, $line]));
-            self::assertSame(1, $result['exitCode']);
-            self::assertStringContainsString('MFA_ENCRYPTION_KEY', $result['stderr']);
+        foreach (['MFA_ENCRYPTION_KEY' => $export, 'PRIVACY_EXPORT_KEY' => $mfa] as $key => $other) {
+            foreach (['', $key.'=', $key.'='.base64_encode('too short')] as $line) {
+                $result = $this->runChecker(implode("\n", [...$base, $other, $line]));
+                self::assertSame(1, $result['exitCode']);
+                self::assertStringContainsString($key, $result['stderr']);
+            }
         }
 
-        self::assertSame(0, $this->runChecker(implode("\n", [...$base, 'MFA_ENCRYPTION_KEY='.base64_encode(random_bytes(32))]))['exitCode']);
+        self::assertSame(0, $this->runChecker(implode("\n", [...$base, $mfa, $export]))['exitCode']);
     }
 
     public function testSentryDsnRequiresAStageEnvironment(): void
@@ -80,6 +85,7 @@ final class RuntimeEnvironmentCheckTest extends TestCase
             'CRON_HTTP_USER=c',
             'CRON_HTTP_PASSWORD=p',
             'MFA_ENCRYPTION_KEY='.base64_encode(str_repeat('k', 32)),
+            'PRIVACY_EXPORT_KEY='.base64_encode(str_repeat('p', 32)),
             'SENTRY_DSN=https://key@sentry.example.test/1',
         ];
 

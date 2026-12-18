@@ -5,18 +5,26 @@ declare(strict_types=1);
 namespace App\Organisation\Infrastructure\Privacy;
 
 use App\Organisation\Domain\Invitation\Invitation;
+use App\Organisation\Domain\Privacy\SubjectExport;
+use App\Organisation\Domain\Privacy\SubjectExportRepository;
 use App\Organisation\Domain\Profile\OrgProfile;
 use App\Organisation\Domain\Team\TeamMember;
 use App\Shared\Application\Privacy\DataSubject;
 use App\Shared\Application\Privacy\PersonalDataEraser;
 use App\Shared\Application\Privacy\PersonalDataExporter;
 use Doctrine\DBAL\Connection;
+use League\Flysystem\FilesystemOperator;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
-/** Profile, team memberships and invitations of a person (S03-B18, B19). */
+/** Profile, team memberships, invitations and open exports of a person (S03-B18, B19). */
 final readonly class OrganisationPersonalData implements PersonalDataExporter, PersonalDataEraser
 {
-    public function __construct(private Connection $connection)
-    {
+    public function __construct(
+        private Connection $connection,
+        private SubjectExportRepository $exports,
+        #[Autowire(service: 'default.storage')]
+        private FilesystemOperator $storage,
+    ) {
     }
 
     public function section(): string
@@ -31,7 +39,7 @@ final readonly class OrganisationPersonalData implements PersonalDataExporter, P
 
     public function covers(): array
     {
-        return [OrgProfile::class, TeamMember::class, Invitation::class];
+        return [OrgProfile::class, TeamMember::class, Invitation::class, SubjectExport::class];
     }
 
     public function export(DataSubject $subject): array
@@ -69,6 +77,13 @@ final readonly class OrganisationPersonalData implements PersonalDataExporter, P
         $count += $this->run('UPDATE organisation_department SET head_membership_id = NULL WHERE tenant_id = ? AND head_membership_id = ?', [$tenant, $membership]);
         $count += $this->run('UPDATE organisation_invitation SET invited_by = NULL WHERE tenant_id = ? AND invited_by = ?', [$tenant, $membership]);
         $count += $this->run('UPDATE organisation_invitation SET accepted_membership_id = NULL WHERE tenant_id = ? AND accepted_membership_id = ?', [$tenant, $membership]);
+        foreach ($this->exports->ofSubject($subject->membership->uuid()) as $export) {
+            if ($this->storage->fileExists($export->path())) {
+                $this->storage->delete($export->path());
+            }
+            $this->exports->remove($export);
+            ++$count;
+        }
         if (null !== $subject->email) {
             $email = mb_strtolower($subject->email);
             $this->run('DELETE t FROM organisation_invitation_token t JOIN organisation_invitation i ON i.id = t.invitation_id WHERE i.tenant_id = ? AND i.email = ?', [$tenant, $email]);

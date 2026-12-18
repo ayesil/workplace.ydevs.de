@@ -1718,6 +1718,165 @@
                 }
             }
         },
+        "/api/v1/privacy/subjects/{membershipId}/exports": {
+            "post": {
+                "tags": [
+                    "Privacy"
+                ],
+                "summary": "Queue a data export of one person",
+                "description": "Built within minutes; the requester gets an e-mail.",
+                "operationId": "post_api_privacy_subject_export",
+                "parameters": [
+                    {
+                        "name": "membershipId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "[0-9a-f]{8}-[0-9a-f]{4}-[13-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}"
+                        }
+                    }
+                ],
+                "responses": {
+                    "202": {
+                        "description": "Queued.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SubjectExport"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Not a member of the current tenant."
+                    }
+                }
+            }
+        },
+        "/api/v1/privacy/exports": {
+            "get": {
+                "tags": [
+                    "Privacy"
+                ],
+                "summary": "Exports the current member requested",
+                "operationId": "get_api_privacy_exports",
+                "responses": {
+                    "200": {
+                        "description": "Newest first.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "required": [
+                                        "items"
+                                    ],
+                                    "properties": {
+                                        "items": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/SubjectExport"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/privacy/exports/{id}/link": {
+            "post": {
+                "tags": [
+                    "Privacy"
+                ],
+                "summary": "A signed download link, valid 10 minutes",
+                "operationId": "post_api_privacy_export_link",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "[0-9a-f]{8}-[0-9a-f]{4}-[13-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The link.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "required": [
+                                        "url",
+                                        "expiresAt"
+                                    ],
+                                    "properties": {
+                                        "url": {
+                                            "type": "string"
+                                        },
+                                        "expiresAt": {
+                                            "type": "string",
+                                            "format": "date-time"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Not an export of the current member."
+                    }
+                }
+            }
+        },
+        "/api/v1/privacy/exports/{id}/download": {
+            "get": {
+                "tags": [
+                    "Privacy"
+                ],
+                "summary": "Download the export once",
+                "description": "Needs the signed link and the session of the requester.",
+                "operationId": "get_api_privacy_export_download",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "[0-9a-f]{8}-[0-9a-f]{4}-[13-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The ZIP.",
+                        "content": {
+                            "application/zip": {
+                                "schema": {
+                                    "type": "string",
+                                    "format": "binary"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Invalid or expired link, or not an export of the current member."
+                    },
+                    "409": {
+                        "description": "`export-not-ready`."
+                    },
+                    "410": {
+                        "description": "`export-gone`: downloaded already or expired."
+                    }
+                }
+            }
+        },
         "/api/v1/privacy/registry": {
             "get": {
                 "tags": [
@@ -3967,6 +4126,50 @@
                             "string",
                             "null"
                         ]
+                    }
+                },
+                "type": "object"
+            },
+            "SubjectExport": {
+                "required": [
+                    "id",
+                    "membershipId",
+                    "status",
+                    "createdAt",
+                    "readyAt",
+                    "expiresAt"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "membershipId": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "queued",
+                            "ready",
+                            "downloaded"
+                        ]
+                    },
+                    "createdAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "readyAt": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "expiresAt": {
+                        "type": "string",
+                        "format": "date-time"
                     }
                 },
                 "type": "object"

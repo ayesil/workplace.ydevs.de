@@ -27,3 +27,9 @@ invitation_card:
     scan: 'QR-Code mit dem Smartphone scannen und Passwort festlegen.'
     or_code: 'Oder {url} öffnen und diesen Code eingeben:'
     valid_until: 'Gültig bis {date}. Nur einmal verwendbar. Karte nicht weitergeben.'
+export_ready:
+    subject: 'Datenexport für {tenant} ist bereit'
+    greeting: 'Guten Tag {name},'
+    intro: 'der angeforderte Datenexport in {tenant} ist fertig. Sie laden ihn im Verwaltungsbereich unter „Datenschutz“ herunter.'
+    button: 'Zum Datenschutz-Bereich'
+    expiry: 'Der Export lässt sich einmal herunterladen und wird nach {days, plural, one {# Tag} other {# Tagen}} gelöscht.'
