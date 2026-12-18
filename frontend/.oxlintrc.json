@@ -20,7 +20,8 @@
     "dist/**",
     "playwright-report/**",
     "test-results/**",
-    "storybook-static/**"
+    "storybook-static/**",
+    "public/theme-boot.js"
   ],
   "rules": {
     "react/rules-of-hooks": "error",

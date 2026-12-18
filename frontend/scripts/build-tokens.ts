@@ -1,0 +1,284 @@
+/**
+ * Builds the design tokens (S02-F01, S02-F25):
+ * - src/styles/tokens/tokens.css: base tokens on :root and colour roles per
+ *   `[data-preset][data-theme]`, with defaults for pages without the theme
+ *   bootstrap (prefers-color-scheme, prefers-contrast).
+ * - src/styles/tokens/tailwind-theme.css: Tailwind v4 theme that maps only
+ *   token variables (no default palette, G40).
+ * - src/styles/tokens/presets.ts: preset, theme and module colour names.
+ * - public/theme-boot.js: applies preset and theme before the first paint.
+ *
+ * `--check` fails when a committed file differs from the build (S02-O01).
+ */
+import { readFileSync, writeFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import StyleDictionary from 'style-dictionary';
+import type { DesignTokens } from 'style-dictionary/types';
+
+interface Tree {
+  [key: string]: unknown;
+}
+
+interface Preset {
+  name: string;
+  neutral: string;
+  accent: string;
+  isDefault: boolean;
+}
+
+const THEMES = ['light', 'dark', 'high-contrast'] as const;
+type ThemeName = (typeof THEMES)[number];
+
+function isTree(value: unknown): value is Tree {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function child(tree: unknown, key: string): Tree {
+  const value = isTree(tree) ? tree[key] : undefined;
+  if (!isTree(value)) {
+    throw new Error(`tokens.json: group "${key}" is missing.`);
+  }
+
+  return value;
+}
+
+function text(tree: Tree, key: string): string {
+  const value = tree[key];
+  if (typeof value !== 'string') {
+    throw new Error(`tokens.json: "${key}" must be a string.`);
+  }
+
+  return value;
+}
+
+// Style Dictionary validates the token structure itself; an object is enough here.
+function isDesignTokens(value: unknown): value is DesignTokens {
+  return isTree(value);
+}
+
+function toDesignTokens(tree: Tree): DesignTokens {
+  if (!isDesignTokens(tree)) {
+    throw new Error('Tokens must be an object.');
+  }
+
+  return tree;
+}
+
+const dir = fileURLToPath(new URL('../src/styles/tokens/', import.meta.url));
+const parsed: unknown = JSON.parse(readFileSync(`${dir}tokens.json`, 'utf8'));
+if (!isTree(parsed)) {
+  throw new Error('tokens.json must contain an object.');
+}
+const source = parsed;
+const check = process.argv.includes('--check');
+
+const presets: Preset[] = Object.entries(child(source, 'preset'))
+  .filter(([name]) => !name.startsWith('$'))
+  .map(([name, value]) => {
+    const config = child(child(value, '$extensions'), 'workplace');
+
+    return {
+      name,
+      neutral: text(config, 'neutral'),
+      accent: text(config, 'accent'),
+      isDefault: config['default'] === true,
+    };
+  });
+const defaultPreset = presets.find((preset) => preset.isDefault) ?? presets[0];
+if (defaultPreset === undefined) {
+  throw new Error('tokens.json defines no preset.');
+}
+
+const palette = child(source, 'palette');
+const themes = child(source, 'theme');
+const base: Tree = Object.fromEntries(
+  Object.entries(source).filter(([key]) => !['preset', 'palette', 'theme'].includes(key)),
+);
+const moduleNames = Object.keys(child(child(themes, 'light'), 'module'));
+
+async function css(tokens: Tree, selector: string, colourOnly: boolean): Promise<string> {
+  const dictionary = new StyleDictionary({
+    tokens: toDesignTokens(tokens),
+    log: { verbosity: 'silent', warnings: 'disabled' },
+    platforms: {
+      css: {
+        transformGroup: 'css',
+        files: [
+          {
+            destination: 'out.css',
+            format: 'css/variables',
+            filter: (token: { path: string[] }) => !colourOnly || token.path[0] === 'color',
+            options: { selector, outputReferences: false, showFileHeader: false },
+          },
+        ],
+      },
+    },
+  });
+  const [result] = await dictionary.formatPlatform('css');
+  const output = result?.output;
+
+  return typeof output === 'string' ? output.trim() : '';
+}
+
+async function colours(preset: Preset, theme: ThemeName, selector: string): Promise<string> {
+  return css(
+    {
+      palette,
+      neutral: child(palette, preset.neutral),
+      accent: child(palette, preset.accent),
+      color: child(themes, theme),
+    },
+    selector,
+    true,
+  );
+}
+
+function indent(block: string): string {
+  return block
+    .split('\n')
+    .map((line) => (line === '' ? line : `  ${line}`))
+    .join('\n');
+}
+
+const baseCss = await css(base, ':root', false);
+const presetBlocks = await Promise.all(
+  presets.flatMap((preset) =>
+    THEMES.map(async (theme) =>
+      colours(preset, theme, `[data-preset='${preset.name}'][data-theme='${theme}']`),
+    ),
+  ),
+);
+// Without the bootstrap script (or before it runs) the default preset follows the system.
+const fallback = ':root:not([data-theme])';
+const [fallbackLight, fallbackDark, fallbackContrast] = await Promise.all(
+  THEMES.map(async (theme) => colours(defaultPreset, theme, fallback)),
+);
+
+const tokensCss = `${[
+  '/* Generated by scripts/build-tokens.ts from tokens.json. Do not edit. */',
+  baseCss,
+  ...presetBlocks,
+  fallbackLight,
+  `@media (prefers-color-scheme: dark) {\n${indent(fallbackDark ?? '')}\n}`,
+  `@media (prefers-contrast: more) {\n${indent(fallbackContrast ?? '')}\n}`,
+].join('\n\n')}\n`;
+
+const names = (block: string): string[] =>
+  [...block.matchAll(/--([\w-]+):/g)].map((match) => match[1] ?? '');
+const colourNames = names(fallbackLight ?? '');
+const baseNames = names(baseCss);
+
+function valueOf(name: string): string {
+  // Media queries cannot read custom properties, so breakpoints are copied as values.
+  const match = new RegExp(`--${name}: ([^;]+);`).exec(baseCss);
+  if (match?.[1] === undefined) {
+    throw new Error(`Token ${name} not found.`);
+  }
+
+  return match[1];
+}
+
+function mapped(prefix: string, target: string): string[] {
+  return baseNames
+    .filter((name) => name.startsWith(prefix))
+    .map((name) => `  --${target}${name.slice(prefix.length)}: var(--${name});`);
+}
+
+const tailwindTheme = [
+  '/* Generated by scripts/build-tokens.ts. Tailwind sees only token variables (G40). */',
+  '@theme inline {',
+  '  --*: initial;',
+  ...colourNames.map((name) => `  --${name}: var(--${name});`),
+  ...mapped('space-', 'spacing-'),
+  ...mapped('radius-', 'radius-'),
+  ...mapped('font-size-', 'text-'),
+  ...mapped('font-weight-', 'font-weight-'),
+  '  --font-sans: var(--font-family-sans);',
+  '  --font-mono: var(--font-family-mono);',
+  ...mapped('shadow-', 'shadow-'),
+  ...mapped('ease-', 'ease-'),
+  ...baseNames
+    .filter((name) => name.startsWith('breakpoint-'))
+    .map((name) => `  --breakpoint-${name.slice(11)}: ${valueOf(name)};`),
+  '}',
+  '',
+].join('\n');
+
+const quoted = (values: readonly string[]): string =>
+  values.map((value) => `'${value}'`).join(', ');
+
+const presetsTs = [
+  '// Generated by scripts/build-tokens.ts from tokens.json. Do not edit.',
+  `export const PRESETS = [${quoted(presets.map((preset) => preset.name))}] as const;`,
+  'export type Preset = (typeof PRESETS)[number];',
+  `export const DEFAULT_PRESET: Preset = '${defaultPreset.name}';`,
+  `export const THEMES = [${quoted(THEMES)}] as const;`,
+  'export type Theme = (typeof THEMES)[number];',
+  `export const MODULE_COLOURS = [${quoted(moduleNames)}] as const;`,
+  'export type ModuleColour = (typeof MODULE_COLOURS)[number];',
+  '',
+].join('\n');
+
+// Runs in <head> before the first paint (S02-F22). A plain file, because the
+// CSP allows no inline script. Same rules as src/lib/theme/theme.ts.
+const bootJs = `// Generated by scripts/build-tokens.ts. Do not edit.
+(function () {
+  var presets = ${JSON.stringify(presets.map((preset) => preset.name))};
+  var themes = ${JSON.stringify(THEMES)};
+  var root = document.documentElement;
+  function read(key) {
+    try {
+      return window.localStorage.getItem(key);
+    } catch (ignored) {
+      return null;
+    }
+  }
+  function media(query) {
+    return typeof window.matchMedia === 'function' && window.matchMedia(query).matches;
+  }
+  var preset = read('workplace.preset');
+  if (presets.indexOf(preset) === -1) preset = read('workplace.tenantPreset');
+  if (presets.indexOf(preset) === -1) preset = '${defaultPreset.name}';
+  var theme = read('workplace.theme');
+  if (themes.indexOf(theme) === -1) {
+    theme = media('(prefers-contrast: more)') ? 'high-contrast' : media('(prefers-color-scheme: dark)') ? 'dark' : 'light';
+  }
+  root.setAttribute('data-preset', preset);
+  root.setAttribute('data-theme', theme);
+  root.setAttribute('data-density', read('workplace.density') === 'compact' ? 'compact' : 'comfortable');
+})();
+`;
+
+const outputs: [string, string][] = [
+  [`${dir}tokens.css`, tokensCss],
+  [`${dir}tailwind-theme.css`, tailwindTheme],
+  [`${dir}presets.ts`, presetsTs],
+  [fileURLToPath(new URL('../public/theme-boot.js', import.meta.url)), bootJs],
+];
+
+let stale = false;
+for (const [path, content] of outputs) {
+  if (!check) {
+    writeFileSync(path, content);
+    continue;
+  }
+  let current = '';
+  try {
+    current = readFileSync(path, 'utf8');
+  } catch {
+    // A missing file is stale.
+  }
+  if (current !== content) {
+    process.stderr.write(`${path} is stale. Run: npm run tokens\n`);
+    stale = true;
+  }
+}
+
+if (stale) {
+  process.exit(1);
+}
+process.stdout.write(
+  check
+    ? 'Tokens are up to date.\n'
+    : `Tokens built: ${String(presets.length)} presets × ${String(THEMES.length)} themes.\n`,
+);
