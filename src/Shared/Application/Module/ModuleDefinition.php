@@ -16,6 +16,8 @@ final readonly class ModuleDefinition
     public function __construct(
         public string $key,
         public bool $kernel = false,
+        /** @var list<string> modules that must be on for this one to work (S03-B12) */
+        public array $dependencies = [],
     ) {
         if (1 !== preg_match('/^[a-z][a-z0-9]{1,39}$/', $key)) {
             throw new InvalidArgumentException(\sprintf('Module key "%s" must have 2 to 40 lowercase letters or digits.', $key));

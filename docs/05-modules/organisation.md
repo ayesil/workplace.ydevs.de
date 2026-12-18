@@ -102,6 +102,8 @@ As an admin I want each location to have the statutory holidays of its Bundeslan
 
 - Statutory holidays for all 16 Bundesländer are computed per year (fixed dates, Easter-relative, Buß- und Bettag).
 - Municipal holidays (Augsburger Friedensfest, Fronleichnam in parts of Saxony and Thuringia) are added as company extra days.
+- A company day applies to one location or, without a location, to every location. A location with its own company days cannot be deleted (409 `unit-in-use`).
+- Rules and their sources: [organisation-holidays.md](organisation-holidays.md).
 
 ### US-ORG-010 — Read the audit log
 
@@ -166,7 +168,7 @@ classDiagram
 - **Team**: name, description, optional home department, lead, members (`TeamMember`).
 - **OrgProfile** (one per membership): job title, department, location, manager (membership), personnel number (unique per tenant, optional), start date (optional). Invariant: no manager cycles.
 - **Invitation**: channel `email | qr | code`, token hash (SHA-256), fallback code hash, expiry, preset department/team/roles, invited e-mail (email channel only), first name (QR card), state machine below.
-- **HolidayRule** (platform, code): statutory holidays per Bundesland; **HolidayCalendar** (tenant): Bundesland + extra company days.
+- **HolidayRule** (platform, code `StatutoryHolidays`): statutory holidays per Bundesland, 2024–2035; **HolidayCalendar**: not stored, it is the Bundesland of a location plus the **CompanyDay** rows (tenant; date, name, optional location). The calendar ID in the API is the location ID.
 - **SetupState** (tenant): answers per question, current step, applied flag.
 - **SubjectExport** / **ErasureReport** (tenant): job state, requester, encrypted file reference, expiry, counts per module.
 
@@ -225,7 +227,7 @@ Automatic anonymisation 6 months after deactivation (tenant setting, 1–36 mont
 | `organisation.setup.manage` | Run and apply the setup wizard | Owner | yes |
 | `organisation.works_council_sheet.generate` | Download works-council sheets | Owner, Admin, HR | no |
 | `tenant.entitlement.manage` | Enable or disable modules (Step 01) | Owner | yes |
-| `tenant.holiday_calendar.manage` | Edit holiday calendars and company days | Owner, Admin, HR | no |
+| `organisation.holiday_calendar.manage` | Add and remove company days (named `tenant.holiday_calendar.manage` in the checklist; calendars belong to Organisation) | Owner, Admin, HR | no |
 | `privacy.registry.read` | Read the personal-data registry | Owner, Admin, HR, Auditor | no |
 | `privacy.subject.export` | Export one person's data | Owner, HR | yes |
 | `privacy.subject.erase` | Erase one person's data | Owner | yes |
@@ -257,10 +259,11 @@ Automatic anonymisation 6 months after deactivation (tenant setting, 1–36 mont
 | POST | `/api/v1/organisation/invitations/cards` | as above | PDF, ≤ 200; POST because printing replaces the secrets of the printed invitations |
 | GET / POST | `/api/v1/auth/invitations/{token}`, `…/accept`, `/api/v1/auth/invitations/code` | public, rate-limited | contract from Step 02; the code endpoint returns a link token |
 | GET / PUT | `/api/v1/organisation/users/{id}/roles` | `organisation.user.read` / `organisation.role.assign_scoped` | `{assignments: [{roleId, scopeType?, scopeId?}]}`; the Step 01 `PUT /api/v1/memberships/{id}/roles` changes only company-wide assignments |
-| GET / PUT | `/api/v1/tenant/modules`, `/api/v1/tenant/modules/{key}` | session / `tenant.entitlement.manage` | 422 on missing dependency |
+| GET / PUT | `/api/v1/tenant/entitlements` | session / `tenant.entitlement.manage` | Step 01 endpoint; items carry `dependencies`; 422 `module-dependency-missing` (`missing`) or `module-required` (`requiredBy`) |
 | GET / PUT / POST | `/api/v1/organisation/setup`, `…/apply` | `organisation.setup.manage` | resumable, idempotent |
-| GET | `/api/v1/organisation/holiday-calendars/{id}?year=` | session | |
-| PATCH | `/api/v1/organisation/holiday-calendars/{id}` | `tenant.holiday_calendar.manage` | company days |
+| GET | `/api/v1/organisation/holiday-calendars/{locationId}?year=` | session | statutory and company days; years 2024–2035 |
+| GET / POST | `/api/v1/organisation/company-days?year=` | `organisation.holiday_calendar.manage` | 409 `company-day-taken` |
+| DELETE | `/api/v1/organisation/company-days/{id}` | as above | |
 | GET | `/api/v1/privacy/registry` | `privacy.registry.read` | |
 | POST | `/api/v1/privacy/subjects/{membershipId}/exports` | `privacy.subject.export` | async |
 | POST | `/api/v1/privacy/subjects/{membershipId}/erasure` | `privacy.subject.erase` + re-auth | typed confirmation |
@@ -278,6 +281,7 @@ Automatic anonymisation 6 months after deactivation (tenant setting, 1–36 mont
 | `TeamMembershipChanged` | members of a team changed | audience caches |
 | `InvitationCreated`, `InvitationAccepted` | invitation lifecycle | Notification (Step 04) |
 | `MembershipDeactivated`, `MembershipReactivated`, `MembershipAnonymised` | lifecycle | every module with personal data |
+| `HolidayCalendarChanged` | company day added or removed | Absence (Step 19), Calendar (Step 18) |
 | `TenantSetupCompleted` | wizard applied | Dashboard (Step 04) onboarding card |
 
 All events go through the transactional outbox (Step 01).
@@ -298,6 +302,7 @@ All events go through the transactional outbox (Step 01).
 | `role.assigned`, `role.removed` | `roleId`, `roleName`, `scopeType`, `scopeId` |
 | `membership.deactivated`, `membership.reactivated`, `start_password.issued` | — |
 | `team.members_changed` | `added`, `removed` (counts) |
+| `company_day.added`, `company_day.removed` | `day`, `name`, `locationId` |
 
 Further actions (invitations, profiles, roles with scope, deactivation, privacy) are added with their endpoints.
 

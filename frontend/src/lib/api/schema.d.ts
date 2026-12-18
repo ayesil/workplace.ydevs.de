@@ -350,6 +350,64 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/organisation/holiday-calendars/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Holidays of a location in a year
+         * @description The calendar ID is the location ID.
+         */
+        get: operations["get_api_organisation_holiday_calendar"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organisation/company-days": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Company days of a year */
+        get: operations["get_api_organisation_company_days"];
+        put?: never;
+        /**
+         * Add a company day off
+         * @description Without `locationId` the day applies to every location.
+         */
+        post: operations["post_api_organisation_company_day_add"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organisation/company-days/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove a company day off */
+        delete: operations["delete_api_organisation_company_day_remove"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/organisation/invitations": {
         parameters: {
             query?: never;
@@ -930,6 +988,31 @@ export interface components {
             defaultLocale?: "de" | "en";
             timezone?: string;
         };
+        HolidayEntry: {
+            /** Format: date */
+            date: string;
+            /** @description Stable key of a statutory holiday, or `company_day`. */
+            key: string;
+            /** @enum {string} */
+            kind: "statutory" | "company";
+            name: string;
+            /** Format: uuid */
+            companyDayId: string | null;
+            /**
+             * Format: uuid
+             * @description Set for a company day of one location only.
+             */
+            locationId: string | null;
+        };
+        CompanyDay: {
+            /** Format: uuid */
+            id: string;
+            /** Format: date */
+            date: string;
+            name: string;
+            /** Format: uuid */
+            locationId: string | null;
+        };
         Location: {
             /** Format: uuid */
             id: string;
@@ -1115,6 +1198,7 @@ export interface components {
                 module: string;
                 kernel: boolean;
                 enabled: boolean;
+                dependencies: string[];
             }[];
         };
         MfaCodeRequest: {
@@ -1182,6 +1266,14 @@ export interface components {
         MoveDepartmentRequest: {
             /** @default null */
             parentId: string | null;
+        };
+        CompanyDayRequest: {
+            /** @default  */
+            date: string;
+            /** @default  */
+            name: string;
+            /** @default null */
+            locationId: string | null;
         };
         InvitationRequest: {
             /**
@@ -2217,6 +2309,158 @@ export interface operations {
             };
             /** @description `department-cycle`, `department-too-deep` or `unknown-unit`. */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    get_api_organisation_holiday_calendar: {
+        parameters: {
+            query?: {
+                year?: number | null;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Statutory holidays and company days, sorted by date. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        locationId: string;
+                        year: number;
+                        items: components["schemas"]["HolidayEntry"][];
+                    };
+                };
+            };
+            /** @description Not a location of the current tenant. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `holiday-year-out-of-range`. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    get_api_organisation_company_days: {
+        parameters: {
+            query?: {
+                year?: number | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Sorted by date. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: components["schemas"]["CompanyDay"][];
+                    };
+                };
+            };
+            /** @description `holiday-year-out-of-range`. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    post_api_organisation_company_day_add: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: date */
+                    date: string;
+                    name: string;
+                    /** Format: uuid */
+                    locationId?: string | null;
+                };
+            };
+        };
+        responses: {
+            /** @description Added. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompanyDay"];
+                };
+            };
+            /** @description Not a location of the current tenant. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `company-day-taken`. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid field or `holiday-year-out-of-range`. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    delete_api_organisation_company_day_remove: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Removed. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a company day of the current tenant. */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -3341,7 +3585,7 @@ export interface operations {
                     "application/json": components["schemas"]["Entitlements"];
                 };
             };
-            /** @description `kernel-module` or `unknown-module`. */
+            /** @description `kernel-module`, `unknown-module`, `module-dependency-missing` (extension `missing`) or `module-required` (extension `requiredBy`). */
             422: {
                 headers: {
                     [name: string]: unknown;

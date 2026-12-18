@@ -37,6 +37,7 @@ final class RegisteredPermissionsTest extends KernelTestCase
         'api_organisation_department',
         'api_organisation_teams',
         'api_organisation_team',
+        'api_organisation_holiday_calendar',
         'api_tenant_branding_logo',
         'api_auth_csrf',
         'api_auth_login',

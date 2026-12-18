@@ -35,7 +35,7 @@ final readonly class EntitlementsController
         new OA\Property(property: 'modules', type: 'object', example: ['learning' => true], additionalProperties: new OA\AdditionalProperties(type: 'boolean')),
     ]))]
     #[OA\Response(response: 200, description: 'The new state.', content: new OA\JsonContent(ref: '#/components/schemas/Entitlements'))]
-    #[OA\Response(response: 422, description: '`kernel-module` or `unknown-module`.')]
+    #[OA\Response(response: 422, description: '`kernel-module`, `unknown-module`, `module-dependency-missing` (extension `missing`) or `module-required` (extension `requiredBy`).')]
     public function change(#[MapRequestPayload] EntitlementsRequest $payload): JsonResponse
     {
         $this->entitlements->change($payload->modules);

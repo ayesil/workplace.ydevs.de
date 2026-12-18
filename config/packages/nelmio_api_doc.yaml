@@ -41,6 +41,24 @@ nelmio_api_doc:
                         vatId: { type: [string, 'null'], example: DE123456789 }
                         defaultLocale: { type: string, enum: [de, en] }
                         timezone: { type: string }
+                HolidayEntry:
+                    type: object
+                    required: [date, key, kind, name, companyDayId, locationId]
+                    properties:
+                        date: { type: string, format: date }
+                        key: { type: string, description: 'Stable key of a statutory holiday, or `company_day`.' }
+                        kind: { type: string, enum: [statutory, company] }
+                        name: { type: string }
+                        companyDayId: { type: string, format: uuid, nullable: true }
+                        locationId: { type: string, format: uuid, nullable: true, description: 'Set for a company day of one location only.' }
+                CompanyDay:
+                    type: object
+                    required: [id, date, name, locationId]
+                    properties:
+                        id: { type: string, format: uuid }
+                        date: { type: string, format: date }
+                        name: { type: string }
+                        locationId: { type: string, format: uuid, nullable: true }
                 Location:
                     type: object
                     required: [id, name, bundesland, timezone, address, status]
@@ -190,11 +208,12 @@ nelmio_api_doc:
                             type: array
                             items:
                                 type: object
-                                required: [module, kernel, enabled]
+                                required: [module, kernel, enabled, dependencies]
                                 properties:
                                     module: { type: string }
                                     kernel: { type: boolean }
                                     enabled: { type: boolean }
+                                    dependencies: { type: array, items: { type: string } }
     areas:
         default:
             path_patterns:

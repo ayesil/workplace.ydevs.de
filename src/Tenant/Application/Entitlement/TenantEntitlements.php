@@ -86,6 +86,7 @@ final class TenantEntitlements implements Entitlements, ResetInterface
                 throw EntitlementProblem::kernelModule();
             }
         }
+        $this->assertDependencies($changes);
 
         $this->transactions->run(function () use ($changes): void {
             $now = $this->clock->now();
@@ -111,7 +112,7 @@ final class TenantEntitlements implements Entitlements, ResetInterface
     }
 
     /**
-     * @return list<array{module: string, kernel: bool, enabled: bool}>
+     * @return list<array{module: string, kernel: bool, enabled: bool, dependencies: list<string>}>
      */
     public function overview(): array
     {
@@ -119,7 +120,40 @@ final class TenantEntitlements implements Entitlements, ResetInterface
             'module' => $module->key,
             'kernel' => $module->kernel,
             'enabled' => $this->isEnabled($module->key),
+            'dependencies' => $module->dependencies,
         ], $this->modules->all()));
+    }
+
+    /**
+     * The state after $changes must be consistent: every enabled module has
+     * its dependencies enabled (S03-B12).
+     *
+     * @param array<string, bool> $changes
+     *
+     * @throws EntitlementProblem
+     */
+    private function assertDependencies(array $changes): void
+    {
+        $after = [];
+        foreach ($this->modules->all() as $module) {
+            $after[$module->key] = $changes[$module->key] ?? $this->isEnabled($module->key);
+        }
+        foreach ($this->modules->all() as $module) {
+            if (!$after[$module->key]) {
+                continue;
+            }
+            foreach ($module->dependencies as $dependency) {
+                if (($after[$dependency] ?? false) === true) {
+                    continue;
+                }
+                // Name the cause the admin acted on: the module switched off, or the dependency to switch on first.
+                if (false === ($changes[$dependency] ?? null)) {
+                    throw EntitlementProblem::requiredBy($module->key);
+                }
+
+                throw EntitlementProblem::dependencyMissing($dependency);
+            }
+        }
     }
 
     public function reset(): void

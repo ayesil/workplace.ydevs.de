@@ -6,7 +6,7 @@
 | --- | --- | --- | --- |
 | Platform kernel (Identity, Tenant, Audit) | [platform-kernel.md](./platform-kernel.md) | 01 | ✅ reviewed |
 | Design system | see [03-design/design-system.md](../03-design/design-system.md) | 02 | ✅ baseline |
-| Organisation | [organisation.md](./organisation.md) | 03 | 🟡 draft (decisions confirmed) |
+| Organisation | [organisation.md](./organisation.md), [holiday rules](./organisation-holidays.md) | 03 | 🟡 draft (decisions confirmed) |
 | Workspace essentials (Notification, Inbox, Dashboard, Search, Files, Directory) | `workspace-essentials.md` | 04 | ⬜ |
 | Communication (Announcements) | `announcements.md` | 05 | ⬜ |
 | Knowledge | `knowledge.md` | 06 | ⬜ |

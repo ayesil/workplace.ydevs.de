@@ -64,6 +64,16 @@ final class OrganisationProblem extends RuntimeException implements ProblemAware
         return new self(422, 'manager-cycle', 'A person cannot report to themselves, directly or indirectly');
     }
 
+    public static function yearOutOfRange(): self
+    {
+        return new self(422, 'holiday-year-out-of-range', 'Holidays are known for 2024 to 2035');
+    }
+
+    public static function companyDayTaken(): self
+    {
+        return new self(409, 'company-day-taken', 'This day is already a day off here');
+    }
+
     public function problemStatus(): int
     {
         return $this->status;

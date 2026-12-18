@@ -1032,6 +1032,218 @@
                 }
             }
         },
+        "/api/v1/organisation/holiday-calendars/{id}": {
+            "get": {
+                "tags": [
+                    "Organisation"
+                ],
+                "summary": "Holidays of a location in a year",
+                "description": "The calendar ID is the location ID.",
+                "operationId": "get_api_organisation_holiday_calendar",
+                "parameters": [
+                    {
+                        "name": "year",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": [
+                                "integer",
+                                "null"
+                            ],
+                            "default": null,
+                            "maximum": 2035,
+                            "minimum": 2024
+                        }
+                    },
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "[0-9a-f]{8}-[0-9a-f]{4}-[13-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Statutory holidays and company days, sorted by date.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "required": [
+                                        "locationId",
+                                        "year",
+                                        "items"
+                                    ],
+                                    "properties": {
+                                        "locationId": {
+                                            "type": "string",
+                                            "format": "uuid"
+                                        },
+                                        "year": {
+                                            "type": "integer"
+                                        },
+                                        "items": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/HolidayEntry"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Not a location of the current tenant."
+                    },
+                    "422": {
+                        "description": "`holiday-year-out-of-range`."
+                    }
+                }
+            }
+        },
+        "/api/v1/organisation/company-days": {
+            "get": {
+                "tags": [
+                    "Organisation"
+                ],
+                "summary": "Company days of a year",
+                "operationId": "get_api_organisation_company_days",
+                "parameters": [
+                    {
+                        "name": "year",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": [
+                                "integer",
+                                "null"
+                            ],
+                            "default": null,
+                            "maximum": 2035,
+                            "minimum": 2024
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Sorted by date.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "required": [
+                                        "items"
+                                    ],
+                                    "properties": {
+                                        "items": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/CompanyDay"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "`holiday-year-out-of-range`."
+                    }
+                }
+            },
+            "post": {
+                "tags": [
+                    "Organisation"
+                ],
+                "summary": "Add a company day off",
+                "description": "Without `locationId` the day applies to every location.",
+                "operationId": "post_api_organisation_company_day_add",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "date",
+                                    "name"
+                                ],
+                                "properties": {
+                                    "date": {
+                                        "type": "string",
+                                        "format": "date"
+                                    },
+                                    "name": {
+                                        "type": "string",
+                                        "maxLength": 80
+                                    },
+                                    "locationId": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "format": "uuid"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Added.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/CompanyDay"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Not a location of the current tenant."
+                    },
+                    "409": {
+                        "description": "`company-day-taken`."
+                    },
+                    "422": {
+                        "description": "Invalid field or `holiday-year-out-of-range`."
+                    }
+                }
+            }
+        },
+        "/api/v1/organisation/company-days/{id}": {
+            "delete": {
+                "tags": [
+                    "Organisation"
+                ],
+                "summary": "Remove a company day off",
+                "operationId": "delete_api_organisation_company_day_remove",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "[0-9a-f]{8}-[0-9a-f]{4}-[13-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Removed."
+                    },
+                    "404": {
+                        "description": "Not a company day of the current tenant."
+                    }
+                }
+            }
+        },
         "/api/v1/organisation/invitations": {
             "get": {
                 "tags": [
@@ -2413,7 +2625,7 @@
                         }
                     },
                     "422": {
-                        "description": "`kernel-module` or `unknown-module`."
+                        "description": "`kernel-module`, `unknown-module`, `module-dependency-missing` (extension `missing`) or `module-required` (extension `requiredBy`)."
                     }
                 }
             }
@@ -3295,6 +3507,81 @@
                 },
                 "type": "object"
             },
+            "HolidayEntry": {
+                "required": [
+                    "date",
+                    "key",
+                    "kind",
+                    "name",
+                    "companyDayId",
+                    "locationId"
+                ],
+                "properties": {
+                    "date": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "key": {
+                        "description": "Stable key of a statutory holiday, or `company_day`.",
+                        "type": "string"
+                    },
+                    "kind": {
+                        "type": "string",
+                        "enum": [
+                            "statutory",
+                            "company"
+                        ]
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "companyDayId": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "uuid"
+                    },
+                    "locationId": {
+                        "description": "Set for a company day of one location only.",
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "uuid"
+                    }
+                },
+                "type": "object"
+            },
+            "CompanyDay": {
+                "required": [
+                    "id",
+                    "date",
+                    "name",
+                    "locationId"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "date": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "locationId": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "uuid"
+                    }
+                },
+                "type": "object"
+            },
             "Location": {
                 "required": [
                     "id",
@@ -4026,7 +4313,8 @@
                             "required": [
                                 "module",
                                 "kernel",
-                                "enabled"
+                                "enabled",
+                                "dependencies"
                             ],
                             "properties": {
                                 "module": {
@@ -4037,6 +4325,12 @@
                                 },
                                 "enabled": {
                                     "type": "boolean"
+                                },
+                                "dependencies": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "string"
+                                    }
                                 }
                             },
                             "type": "object"
@@ -4236,6 +4530,27 @@
             "MoveDepartmentRequest": {
                 "properties": {
                     "parentId": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "default": null
+                    }
+                },
+                "type": "object"
+            },
+            "CompanyDayRequest": {
+                "properties": {
+                    "date": {
+                        "type": "string",
+                        "default": ""
+                    },
+                    "name": {
+                        "type": "string",
+                        "default": "",
+                        "maxLength": 80
+                    },
+                    "locationId": {
                         "type": [
                             "string",
                             "null"
