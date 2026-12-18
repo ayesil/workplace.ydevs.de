@@ -59,7 +59,7 @@
 - [ ] S14-B06 Token endpoint `POST /t/{tenantSlug}/oidc/token`: code single-use (reuse revokes all tokens from that code), 60 s code lifetime, client authentication (`client_secret_basic`, `private_key_jwt`; none for public clients with PKCE), ID token signed with the active tenant key.
 - [ ] S14-B07 Refresh tokens: opaque, hashed at rest, rotation on every use, reuse detection revokes the whole family, idle and absolute lifetime configurable per client.
 - [ ] S14-B08 UserInfo endpoint returns only the claims enabled for the client and the granted scopes.
-- [ ] S14-B09 MFA and step-up: the client can request `acr_values`; if the tenant enforces MFA for an app, the user completes TOTP/passkey before the code is issued; `amr` and `auth_time` are set correctly.
+- [ ] S14-B09 MFA and step-up: the client can request `acr_values`; if the tenant enforces MFA for an app, the user completes TOTP (and a passkey once Step 28 adds them) before the code is issued; `amr` and `auth_time` are set correctly.
 - [ ] S14-B10 Logout: RP-initiated logout with registered post-logout URIs; back-channel logout tokens sent through Messenger to all apps with an active session when the user logs out, is deactivated or revokes the app.
 - [ ] S14-B11 `MembershipDeactivated` and role/group changes: tokens of affected users are revoked or their next refresh fails if they no longer pass the access rule.
 - [ ] S14-B12 Signing key lifecycle: `app:idp:keys:rotate` (scheduled every 90 days) publishes the next key in JWKS before use, retires old keys after the longest token lifetime; private keys encrypted with a key-encryption key kept outside the database (environment secret).
@@ -72,7 +72,7 @@
 
 ### F — Frontend & design
 
-- [ ] S14-F01 "Mit Workplace anmelden" login page for app sign-in: shows the app name and logo, the tenant, and supports e-mail/personnel number + password, MFA and passkeys from Steps 01/03; follows the design system (Step 02).
+- [ ] S14-F01 "Mit Workplace anmelden" login page for app sign-in: shows the app name and logo, the tenant, and supports e-mail/personnel number + password and TOTP MFA from Steps 01/03 (passkeys are added to this page in Step 28); follows the design system (Step 02).
 - [ ] S14-F02 Consent screen listing the requested data in plain German ("Diese App erhält: Ihren Namen, Ihre E-Mail-Adresse, Ihre Abteilung"), with "Zulassen" and "Abbrechen".
 - [ ] S14-F03 "Access not granted" page with the reason category (not in an allowed group) and who to contact; no technical details.
 - [ ] S14-F04 Admin "Verbundene Apps": list with status, last sign-in, users with access; five states; create wizard (type, redirect URIs, scopes, claims, access rule with AudiencePicker, test login), secret shown once with copy button.
