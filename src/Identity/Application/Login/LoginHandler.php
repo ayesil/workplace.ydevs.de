@@ -82,6 +82,10 @@ final readonly class LoginHandler
             return $this->failed($attempt, 'wrong_password');
         }
 
+        if ($user->isStartPasswordExpired($this->clock->now())) {
+            return $this->failed($attempt, 'start_password_expired');
+        }
+
         $membership = $this->memberships->activeMembership($user->id(), $tenantSlug);
         if (!$membership instanceof ActiveMembership) {
             return $this->failed($attempt, 'no_active_membership');
@@ -117,7 +121,7 @@ final readonly class LoginHandler
                     AuditActor::member($user->id(), $membership->membershipId),
                 );
 
-                return new SessionPrincipal($session->id(), $user->id(), $membership->membershipId, $membership->tenantId, $mfaPending, $enrolmentRequired);
+                return new SessionPrincipal($session->id(), $user->id(), $membership->membershipId, $membership->tenantId, $mfaPending, $enrolmentRequired, $user->hasStartPassword());
             });
         });
     }

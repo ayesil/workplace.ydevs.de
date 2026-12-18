@@ -7,10 +7,12 @@ namespace App\Identity\Application\Api;
 use App\Identity\Application\Login\PasswordHasher;
 use App\Identity\Application\Password\PasswordPolicy;
 use App\Identity\Domain\EmailAddress;
+use App\Identity\Domain\Event\PasswordChanged;
 use App\Identity\Domain\User;
 use App\Identity\Domain\UserRepository;
 use App\Shared\Domain\Id\IdGenerator;
 use App\Shared\Domain\Id\UserId;
+use DateTimeImmutable;
 use InvalidArgumentException;
 use Psr\Clock\ClockInterface;
 use SensitiveParameter;
@@ -100,6 +102,34 @@ final readonly class IdentityFacade
         $this->users->add($user);
 
         return $user->id();
+    }
+
+    /**
+     * A random start password for an account without e-mail address (S03-B09):
+     * valid once, until $expiresAt, and replaced at the first sign-in. Accounts
+     * with an e-mail address reset their password themselves, so another
+     * company cannot take them over. Returns null for such accounts.
+     */
+    public function issueStartPassword(UserId $id, DateTimeImmutable $expiresAt): ?string
+    {
+        $user = $this->users->find($id);
+        if (!$user instanceof User || $user->email() instanceof EmailAddress) {
+            return null;
+        }
+
+        $alphabet = 'abcdefghjkmnpqrstuvwxyz23456789';
+        $groups = [];
+        for ($group = 0; $group < 4; ++$group) {
+            $part = '';
+            for ($i = 0; $i < 4; ++$i) {
+                $part .= $alphabet[random_int(0, \strlen($alphabet) - 1)];
+            }
+            $groups[] = $part;
+        }
+        $password = implode('-', $groups);
+        $user->setStartPassword($this->hasher->hash($password), $expiresAt, new PasswordChanged($id, PasswordChanged::VIA_START_PASSWORD, $this->clock->now()));
+
+        return $password;
     }
 
     public function hasPassword(UserId $id): bool

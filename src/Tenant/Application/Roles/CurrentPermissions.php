@@ -85,6 +85,9 @@ final class CurrentPermissions implements PermissionChecker, ResetInterface
         }
 
         $loaded = $this->cache[$principal->membershipId->toString()] ??= $this->load($principal);
+        if ($principal->passwordChangeRequired) {
+            return ['everywhere' => array_values(array_intersect($loaded['everywhere'], [IdentityPermissions::PASSWORD_CHANGE_OWN])), 'scoped' => []];
+        }
         // An admin who must enrol MFA first may only manage their own MFA (S01-B21).
         if ($principal->mfaEnrolmentRequired) {
             return ['everywhere' => array_values(array_intersect($loaded['everywhere'], [IdentityPermissions::MFA_MANAGE_OWN])), 'scoped' => []];

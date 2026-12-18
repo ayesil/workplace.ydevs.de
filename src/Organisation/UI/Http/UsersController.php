@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Organisation\UI\Http;
 
 use App\Organisation\Application\OrganisationPermissions;
+use App\Organisation\Application\People\IssueStartPassword;
 use App\Organisation\Application\People\ManageProfiles;
 use App\Organisation\Application\People\UserDirectory;
 use App\Organisation\Application\People\UserQuery;
@@ -48,6 +49,7 @@ final readonly class UsersController
         private OrganisationScopes $scopes,
         private MemberRoles $roles,
         private MemberLifecycle $lifecycle,
+        private IssueStartPassword $startPassword,
     ) {
     }
 
@@ -209,6 +211,25 @@ final readonly class UsersController
         $this->lifecycle->reactivate($membership);
 
         return new JsonResponse(self::user($this->readable($membership)));
+    }
+
+    #[Route('/api/v1/organisation/users/{id}/start-password', name: 'api_organisation_user_start_password', requirements: ['id' => Requirement::UUID], methods: ['POST'])]
+    #[IsGranted(OrganisationPermissions::USER_MANAGE)]
+    #[OA\Post(summary: 'Set a start password for a person without e-mail address; also unlocks the sign-in', tags: ['Organisation'])]
+    #[OA\Response(response: 200, description: 'Shown only in this response. Valid once until `expiresAt`; must be changed at the next sign-in.', content: new OA\JsonContent(required: ['password', 'expiresAt'], properties: [
+        new OA\Property(property: 'password', type: 'string', example: 'kx7m-2pqa-9rtz-h4wc'),
+        new OA\Property(property: 'expiresAt', type: 'string', format: 'date-time'),
+    ]))]
+    #[OA\Response(response: 403, description: '`out-of-scope`.')]
+    #[OA\Response(response: 404, description: 'Not an active member of the current tenant, or outside the own scope.')]
+    #[OA\Response(response: 422, description: '`start-password-email-account`.')]
+    public function startPassword(string $id): JsonResponse
+    {
+        $membership = MembershipId::fromString($id);
+        $this->manageable($membership, OrganisationPermissions::USER_MANAGE);
+        $issued = ($this->startPassword)($membership);
+
+        return new JsonResponse(['password' => $issued['password'], 'expiresAt' => $issued['expiresAt']->format(\DATE_ATOM)], headers: ['Cache-Control' => 'no-store']);
     }
 
     /** 404 when the person is not visible to the current member (no hint that it exists). */

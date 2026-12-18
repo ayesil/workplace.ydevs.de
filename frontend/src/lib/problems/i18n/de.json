@@ -37,6 +37,7 @@
   "reauthentication-required": "Bitte bestätigen Sie zuerst Ihr Passwort.",
   "role-name-taken": "Eine Rolle mit diesem Namen gibt es schon.",
   "service-unavailable": "Der Dienst ist gerade nicht erreichbar. Bitte versuchen Sie es in einigen Minuten erneut.",
+  "start-password-email-account": "Personen mit E-Mail-Adresse setzen ihr Passwort selbst über „Passwort vergessen?“ zurück.",
   "too-many-cards": "Es können höchstens 200 Karten auf einmal gedruckt werden.",
   "too-many-requests": "Zu viele Versuche. Bitte warten Sie {seconds} Sekunden.",
   "unauthenticated": "Bitte melden Sie sich an.",

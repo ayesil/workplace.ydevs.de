@@ -49,6 +49,11 @@ final class OrganisationProblem extends RuntimeException implements ProblemAware
         return new self(403, 'out-of-scope', 'This is outside the part of the company you manage');
     }
 
+    public static function startPasswordForEmailAccount(): self
+    {
+        return new self(422, 'start-password-email-account', 'People with an e-mail address reset their password themselves');
+    }
+
     public static function personnelNumberTaken(): self
     {
         return new self(409, 'personnel-number-taken', 'The personnel number is already used');

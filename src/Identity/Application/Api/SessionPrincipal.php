@@ -21,6 +21,8 @@ final readonly class SessionPrincipal
         public bool $mfaPending = false,
         /** The tenant requires MFA for this admin, who has none yet: the session may only enrol MFA or sign out (S01-B21). */
         public bool $mfaEnrolmentRequired = false,
+        /** Signed in with a start password: the session may only set a new password or sign out (S03-B09). */
+        public bool $passwordChangeRequired = false,
     ) {
     }
 }

@@ -1,22 +1,14 @@
-import { createInstance, type Resource } from 'i18next';
+import { createInstance, type BackendModule, type ResourceKey } from 'i18next';
 import LanguageDetector from 'i18next-browser-languagedetector';
 import ICU from 'i18next-icu';
 import { initReactI18next } from 'react-i18next';
 import shellDe from '@/app/shell/i18n/de.json';
-import shellEn from '@/app/shell/i18n/en.json';
 import homeDe from '@/features/home/i18n/de.json';
-import homeEn from '@/features/home/i18n/en.json';
 import identityDe from '@/features/identity/i18n/de.json';
-import identityEn from '@/features/identity/i18n/en.json';
 import tenantDe from '@/features/tenant/i18n/de.json';
-import tenantEn from '@/features/tenant/i18n/en.json';
 import uiDe from '@/ui/i18n/de.json';
-import uiEn from '@/ui/i18n/en.json';
 import commonDe from './de.json';
-import commonEn from './en.json';
 import problemsDe from '@/lib/problems/i18n/de.json';
-import problemsEn from '@/lib/problems/i18n/en.json';
-import { pseudoLocalise } from './pseudo';
 
 export const supportedLanguages = ['de', 'en'] as const;
 export type SupportedLanguage = (typeof supportedLanguages)[number];
@@ -24,16 +16,10 @@ export type SupportedLanguage = (typeof supportedLanguages)[number];
 /** BCP 47 tags for `Intl` and the `lang` attribute (S02-F21). */
 export const LOCALE_TAGS: Record<SupportedLanguage, string> = { de: 'de-DE', en: 'en' };
 
-const en = {
-  problems: problemsEn,
-  translation: commonEn,
-  home: homeEn,
-  identity: identityEn,
-  shell: shellEn,
-  tenant: tenantEn,
-  ui: uiEn,
-};
-
+/**
+ * German is bundled (default language). English and the pseudo-locale load on
+ * demand, so the initial bundle does not grow with every English text.
+ */
 export const resources = {
   de: {
     problems: problemsDe,
@@ -44,8 +30,28 @@ export const resources = {
     tenant: tenantDe,
     ui: uiDe,
   },
-  en,
 } as const;
+
+const lazyLanguages: BackendModule = {
+  type: 'backend',
+  init: () => undefined,
+  read: (language, namespace, callback) => {
+    if (language !== 'en' && language !== 'en-XA') {
+      callback(null, {});
+
+      return;
+    }
+    void import('./en-resources')
+      .then(({ englishResources, pseudoResources }) => {
+        const bundle: Record<string, ResourceKey> =
+          language === 'en' ? englishResources : pseudoResources();
+        callback(null, bundle[namespace] ?? {});
+      })
+      .catch((error: unknown) => {
+        callback(error instanceof Error ? error : new Error(String(error)), null);
+      });
+  },
+};
 
 /**
  * Pseudo-locale for layout tests (S02-T05): `localStorage['workplace.pseudo'] = '1'`
@@ -59,22 +65,18 @@ function pseudoEnabled(): boolean {
   }
 }
 
-function buildResources(): Resource {
-  if (!pseudoEnabled()) {
-    return resources;
-  }
-
-  return { ...resources, 'en-XA': pseudoLocalise(en) };
-}
-
 export const i18n = createInstance();
 
-void i18n
+/** Resolves when the detected language is loaded; `main.tsx` renders after it. */
+export const i18nReady = i18n
   .use(ICU)
+  .use(lazyLanguages)
   .use(LanguageDetector)
   .use(initReactI18next)
   .init({
-    resources: buildResources(),
+    resources,
+    partialBundledLanguages: true,
+    ns: Object.keys(resources.de),
     ...(pseudoEnabled() ? { lng: 'en-XA' } : {}),
     fallbackLng: 'de',
     supportedLngs: pseudoEnabled() ? [...supportedLanguages, 'en-XA'] : supportedLanguages,

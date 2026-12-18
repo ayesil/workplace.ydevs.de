@@ -47,9 +47,15 @@ final readonly class ChangePassword
      */
     public function __invoke(SessionPrincipal $principal, #[SensitiveParameter] string $newPassword): void
     {
-        $this->reauthentication->require($principal);
+        // The start password was just entered at sign-in; it counts as re-authentication.
+        if (!$principal->passwordChangeRequired) {
+            $this->reauthentication->require($principal);
+        }
         $user = $this->users->find($principal->userId) ?? throw new LogicException('The signed-in account does not exist.');
 
+        if ($user->hasStartPassword() && null !== $user->passwordHash() && $this->hasher->verify($user->passwordHash(), $newPassword)) {
+            throw new InvalidPasswordReset(['password' => 'validation.password.same_as_start']);
+        }
         $violations = $this->passwordPolicy->violations($newPassword, $this->breachCheck->isRequiredFor($user->id()));
         if ([] !== $violations) {
             throw new InvalidPasswordReset(['password' => $violations[0]->value]);

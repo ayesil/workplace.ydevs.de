@@ -52,6 +52,7 @@ enum AuditAction: string
     case InvitationCardsPrinted = 'invitation.cards_printed';
     case MembershipDeactivated = 'membership.deactivated';
     case MembershipReactivated = 'membership.reactivated';
+    case StartPasswordIssued = 'start_password.issued';
 
     /**
      * @return list<string>

@@ -49,12 +49,13 @@ final readonly class AuthController
      */
     #[Route('/api/v1/auth/session', name: 'api_auth_session', methods: ['GET'])]
     #[OA\Get(summary: 'State of the current session', tags: ['Auth'])]
-    #[OA\Response(response: 200, description: 'Always 200.', content: new OA\JsonContent(required: ['state'], properties: [new OA\Property(property: 'state', type: 'string', enum: ['anonymous', 'mfa_pending', 'mfa_enrolment_required', 'active', 'break_glass'])]))]
+    #[OA\Response(response: 200, description: 'Always 200.', content: new OA\JsonContent(required: ['state'], properties: [new OA\Property(property: 'state', type: 'string', enum: ['anonymous', 'mfa_pending', 'password_change_required', 'mfa_enrolment_required', 'active', 'break_glass'])]))]
     public function session(): JsonResponse
     {
         $user = $this->security->getUser();
         $state = match (true) {
             $user instanceof AuthenticatedMember && $user->isMfaPending() => 'mfa_pending',
+            $user instanceof AuthenticatedMember && $user->isPasswordChangeRequired() => 'password_change_required',
             $user instanceof AuthenticatedMember && $user->isMfaEnrolmentRequired() => 'mfa_enrolment_required',
             $user instanceof AuthenticatedMember => 'active',
             $user instanceof ReadOnlyOperator => 'break_glass',
@@ -72,7 +73,7 @@ final readonly class AuthController
         new OA\Property(property: 'password', type: 'string', format: 'password'),
         new OA\Property(property: 'tenant', description: 'Tenant slug from the tenant login URL.', type: 'string', nullable: true),
     ]))]
-    #[OA\Response(response: 200, description: 'Signed in. The session ID is new and CSRF tokens are rotated, so fetch a new token before the next state-changing request. `mfa_required`: send the code to `/api/v1/auth/mfa/verify`. `mfa_enrolment_required`: the tenant requires MFA for this admin; only the own MFA endpoints work until TOTP is confirmed.', content: new OA\JsonContent(required: ['status'], properties: [new OA\Property(property: 'status', type: 'string', enum: ['authenticated', 'mfa_required', 'mfa_enrolment_required'])]))]
+    #[OA\Response(response: 200, description: 'Signed in. The session ID is new and CSRF tokens are rotated, so fetch a new token before the next state-changing request. `mfa_required`: send the code to `/api/v1/auth/mfa/verify`. `password_change_required`: signed in with a start password; only `/api/v1/me/password` works until a new password is set. `mfa_enrolment_required`: the tenant requires MFA for this admin; only the own MFA endpoints work until TOTP is confirmed.', content: new OA\JsonContent(required: ['status'], properties: [new OA\Property(property: 'status', type: 'string', enum: ['authenticated', 'mfa_required', 'password_change_required', 'mfa_enrolment_required'])]))]
     #[OA\Response(response: 400, description: 'Malformed request body.')]
     #[OA\Response(response: 401, description: 'Invalid credentials. The response is the same for every reason.')]
     #[OA\Response(response: 403, description: 'Missing or invalid CSRF token.')]

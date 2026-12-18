@@ -597,6 +597,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/organisation/users/{id}/start-password": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Set a start password for a person without e-mail address; also unlocks the sign-in */
+        post: operations["post_api_organisation_user_start_password"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/break-glass": {
         parameters: {
             query?: never;
@@ -1358,7 +1375,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         /** @enum {string} */
-                        state: "anonymous" | "mfa_pending" | "mfa_enrolment_required" | "active" | "break_glass";
+                        state: "anonymous" | "mfa_pending" | "password_change_required" | "mfa_enrolment_required" | "active" | "break_glass";
                     };
                 };
             };
@@ -1384,7 +1401,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Signed in. The session ID is new and CSRF tokens are rotated, so fetch a new token before the next state-changing request. `mfa_required`: send the code to `/api/v1/auth/mfa/verify`. `mfa_enrolment_required`: the tenant requires MFA for this admin; only the own MFA endpoints work until TOTP is confirmed. */
+            /** @description Signed in. The session ID is new and CSRF tokens are rotated, so fetch a new token before the next state-changing request. `mfa_required`: send the code to `/api/v1/auth/mfa/verify`. `password_change_required`: signed in with a start password; only `/api/v1/me/password` works until a new password is set. `mfa_enrolment_required`: the tenant requires MFA for this admin; only the own MFA endpoints work until TOTP is confirmed. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -1392,7 +1409,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         /** @enum {string} */
-                        status: "authenticated" | "mfa_required" | "mfa_enrolment_required";
+                        status: "authenticated" | "mfa_required" | "password_change_required" | "mfa_enrolment_required";
                     };
                 };
             };
@@ -1727,7 +1744,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Changed. Every other session of the account is ended. */
+            /** @description Changed. Every other session of the account is ended. A session that signed in with a start password becomes a full session with a new ID. */
             204: {
                 headers: {
                     [name: string]: unknown;
@@ -3024,6 +3041,54 @@ export interface operations {
             };
             /** @description Not a member of the current tenant, or outside the own scope. */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    post_api_organisation_user_start_password: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Shown only in this response. Valid once until `expiresAt`; must be changed at the next sign-in. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example kx7m-2pqa-9rtz-h4wc */
+                        password: string;
+                        /** Format: date-time */
+                        expiresAt: string;
+                    };
+                };
+            };
+            /** @description `out-of-scope`. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not an active member of the current tenant, or outside the own scope. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `start-password-email-account`. */
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };

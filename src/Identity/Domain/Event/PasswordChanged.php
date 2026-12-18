@@ -16,6 +16,8 @@ final readonly class PasswordChanged implements DomainEvent
 
     public const string VIA_CHANGE = 'change';
 
+    public const string VIA_START_PASSWORD = 'start_password';
+
     public function __construct(
         public UserId $user,
         public string $via,

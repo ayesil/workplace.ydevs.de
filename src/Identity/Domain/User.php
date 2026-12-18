@@ -52,6 +52,13 @@ class User implements RecordsEvents
     #[ORM\Column(options: ['default' => false])]
     private bool $platformOperator = false;
 
+    /**
+     * A start password set by an admin or HR (S03-B09): it works once, until
+     * the expiry, and must be replaced at the first sign-in.
+     */
+    #[ORM\Column(nullable: true)]
+    private ?DateTimeImmutable $startPasswordExpiresAt = null;
+
     public function __construct(UserId $id, ?EmailAddress $email, string $displayName, #[ORM\Column(length: 10)]
         private string $locale, #[ORM\Column]
         private DateTimeImmutable $createdAt)
@@ -101,6 +108,23 @@ class User implements RecordsEvents
         return null !== $this->passwordHash;
     }
 
+    public function hasStartPassword(): bool
+    {
+        return $this->startPasswordExpiresAt instanceof DateTimeImmutable;
+    }
+
+    public function isStartPasswordExpired(DateTimeImmutable $now): bool
+    {
+        return $this->startPasswordExpiresAt instanceof DateTimeImmutable && $this->startPasswordExpiresAt <= $now;
+    }
+
+    public function setStartPassword(string $hash, DateTimeImmutable $expiresAt, PasswordChanged $event): void
+    {
+        $this->passwordHash = $hash;
+        $this->startPasswordExpiresAt = $expiresAt;
+        $this->recordThat($event);
+    }
+
     /** Keeps the password but stores a new hash, for example after an algorithm upgrade. */
     public function changePasswordHash(string $hash): void
     {
@@ -110,6 +134,7 @@ class User implements RecordsEvents
     public function changePassword(string $hash, PasswordChanged $event): void
     {
         $this->passwordHash = $hash;
+        $this->startPasswordExpiresAt = null;
         $this->recordThat($event);
     }
 

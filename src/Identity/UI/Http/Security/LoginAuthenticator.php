@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Identity\UI\Http\Security;
 
+use App\Identity\Application\Api\LoginThrottle;
 use App\Identity\Application\Api\SessionPrincipal;
 use App\Identity\Application\Login\LoginAttempt;
 use App\Identity\Application\Login\LoginHandler;
@@ -80,6 +81,7 @@ final class LoginAuthenticator extends AbstractAuthenticator implements Authenti
         $user = $token->getUser();
         $status = match (true) {
             $user instanceof AuthenticatedMember && $user->isMfaPending() => 'mfa_required',
+            $user instanceof AuthenticatedMember && $user->isPasswordChangeRequired() => 'password_change_required',
             $user instanceof AuthenticatedMember && $user->isMfaEnrolmentRequired() => 'mfa_enrolment_required',
             default => 'authenticated',
         };
@@ -141,7 +143,7 @@ final class LoginAuthenticator extends AbstractAuthenticator implements Authenti
     /** The identifier is hashed so the limiter storage holds no personal data. */
     private function identifierKey(string $identifier, ?string $tenant): string
     {
-        return hash('sha256', mb_strtolower(trim($identifier)).'|'.mb_strtolower(trim($tenant ?? '')));
+        return LoginThrottle::key($identifier, $tenant);
     }
 
     /**

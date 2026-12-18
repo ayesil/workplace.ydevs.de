@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { expect, userEvent, within } from 'storybook/test';
+import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { LanguageSwitch } from './LanguageSwitch';
 
 const meta = {
@@ -21,12 +21,18 @@ export const SwitchesLanguage: Story = {
       'aria-pressed',
       'true',
     );
-    await expect(canvas.getByRole('navigation', { name: 'Language' })).toBeInTheDocument();
+    // The English texts load on demand.
+    await waitFor(async () =>
+      expect(canvas.getByRole('navigation', { name: 'Language' })).toBeInTheDocument(),
+    );
 
     await userEvent.click(canvas.getByRole('button', { name: 'Deutsch' }));
     await expect(canvas.getByRole('button', { name: 'Deutsch' })).toHaveAttribute(
       'aria-pressed',
       'true',
+    );
+    await waitFor(async () =>
+      expect(canvas.getByRole('navigation', { name: 'Sprache' })).toBeInTheDocument(),
     );
   },
 };
@@ -43,5 +49,8 @@ export const KeyboardOnly: Story = {
       'true',
     );
     await userEvent.keyboard('{Shift>}{Tab}{/Shift}{Enter}');
+    await waitFor(async () =>
+      expect(canvas.getByRole('navigation', { name: 'Sprache' })).toBeInTheDocument(),
+    );
   },
 };

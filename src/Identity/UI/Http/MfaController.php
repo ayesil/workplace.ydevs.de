@@ -63,7 +63,7 @@ final readonly class MfaController
             throw $mfaProblem;
         }
 
-        $member = AuthenticatedMember::fromPrincipal(new SessionPrincipal($principal->sessionId, $principal->userId, $principal->membershipId, $principal->tenantId));
+        $member = AuthenticatedMember::fromPrincipal(new SessionPrincipal($principal->sessionId, $principal->userId, $principal->membershipId, $principal->tenantId, passwordChangeRequired: $principal->passwordChangeRequired));
 
         // A new token with ROLE_MEMBER. Symfony keeps the session ID when the
         // user identifier stays the same, so the ID is renewed here: the

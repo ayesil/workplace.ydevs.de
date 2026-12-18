@@ -33,6 +33,8 @@ security:
         - { path: ^/api/v1/auth/mfa/verify$, roles: ROLE_MFA_PENDING }
         # An admin who must enrol MFA first (S01-B21) reaches only the own MFA endpoints.
         - { path: ^/api/v1/me/mfa(/|$), roles: [ROLE_MEMBER, ROLE_MFA_ENROLMENT] }
+        # A session signed in with a start password may only set a new one (S03-B09).
+        - { path: ^/api/v1/me/password$, roles: [ROLE_MEMBER, ROLE_PASSWORD_CHANGE] }
         # A session waiting for its MFA code has ROLE_MFA_PENDING only (S01-B20).
         # Break-glass sessions are read-only (ReadOnlyOperatorListener, PermissionVoter).
         - { path: ^/api(/|$), roles: [ROLE_MEMBER, ROLE_BREAK_GLASS] }

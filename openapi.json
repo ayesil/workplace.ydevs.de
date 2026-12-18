@@ -57,6 +57,7 @@
                                             "enum": [
                                                 "anonymous",
                                                 "mfa_pending",
+                                                "password_change_required",
                                                 "mfa_enrolment_required",
                                                 "active",
                                                 "break_glass"
@@ -112,7 +113,7 @@
                 },
                 "responses": {
                     "200": {
-                        "description": "Signed in. The session ID is new and CSRF tokens are rotated, so fetch a new token before the next state-changing request. `mfa_required`: send the code to `/api/v1/auth/mfa/verify`. `mfa_enrolment_required`: the tenant requires MFA for this admin; only the own MFA endpoints work until TOTP is confirmed.",
+                        "description": "Signed in. The session ID is new and CSRF tokens are rotated, so fetch a new token before the next state-changing request. `mfa_required`: send the code to `/api/v1/auth/mfa/verify`. `password_change_required`: signed in with a start password; only `/api/v1/me/password` works until a new password is set. `mfa_enrolment_required`: the tenant requires MFA for this admin; only the own MFA endpoints work until TOTP is confirmed.",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -125,6 +126,7 @@
                                             "enum": [
                                                 "authenticated",
                                                 "mfa_required",
+                                                "password_change_required",
                                                 "mfa_enrolment_required"
                                             ]
                                         }
@@ -487,7 +489,7 @@
                 },
                 "responses": {
                     "204": {
-                        "description": "Changed. Every other session of the account is ended."
+                        "description": "Changed. Every other session of the account is ended. A session that signed in with a start password becomes a full session with a new ID."
                     },
                     "403": {
                         "description": "Re-authentication needed (`reauthentication-required`)."
@@ -2060,6 +2062,61 @@
                     },
                     "404": {
                         "description": "Not a member of the current tenant, or outside the own scope."
+                    }
+                }
+            }
+        },
+        "/api/v1/organisation/users/{id}/start-password": {
+            "post": {
+                "tags": [
+                    "Organisation"
+                ],
+                "summary": "Set a start password for a person without e-mail address; also unlocks the sign-in",
+                "operationId": "post_api_organisation_user_start_password",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "[0-9a-f]{8}-[0-9a-f]{4}-[13-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Shown only in this response. Valid once until `expiresAt`; must be changed at the next sign-in.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "required": [
+                                        "password",
+                                        "expiresAt"
+                                    ],
+                                    "properties": {
+                                        "password": {
+                                            "type": "string",
+                                            "example": "kx7m-2pqa-9rtz-h4wc"
+                                        },
+                                        "expiresAt": {
+                                            "type": "string",
+                                            "format": "date-time"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "`out-of-scope`."
+                    },
+                    "404": {
+                        "description": "Not an active member of the current tenant, or outside the own scope."
+                    },
+                    "422": {
+                        "description": "`start-password-email-account`."
                     }
                 }
             }

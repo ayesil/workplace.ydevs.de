@@ -195,7 +195,7 @@ Membership lifecycle (Tenant) extended: `invited → active → suspended (= dea
 ### 5.2 Accounts without e-mail (S03-P05, decided 2026-12-18)
 
 - Same password policy as every account (≥ 12 characters, breach check) and the same lockout: 5 attempts per account in 15 minutes, then 20 per hour (applies to every account since 2026-12-18).
-- No e-mail reset: an admin or HR resets the password (start password, single-use, 14 days, forced change at the next sign-in). Unlock and reset are audited.
+- No e-mail reset: an admin or HR issues a start password (`kx7m-2pqa-9rtz-h4wc` pattern, single-use, 14 days, forced change at the next sign-in; the session may only call `/api/v1/me/password` until then). Issuing it also resets the sign-in limit, so it is the unlock procedure. Only accounts without e-mail get start passwords: an account with e-mail may belong to other companies too and resets its own password. Audited as `start_password.issued`.
 - MFA by TOTP app on the employee's own phone is available; it is not required for employee roles.
 - Permissions marked `administrative` (for example role management, entitlements, branding, erasure) can never be held by an account without e-mail; assignment returns 422 `email-required-for-role`.
 
@@ -296,7 +296,7 @@ All events go through the transactional outbox (Step 01).
 | `invitation.resent`, `invitation.revoked`, `invitation.accepted` | `channel` |
 | `invitation.cards_printed` | `count` |
 | `role.assigned`, `role.removed` | `roleId`, `roleName`, `scopeType`, `scopeId` |
-| `membership.deactivated`, `membership.reactivated` | — |
+| `membership.deactivated`, `membership.reactivated`, `start_password.issued` | — |
 | `team.members_changed` | `added`, `removed` (counts) |
 
 Further actions (invitations, profiles, roles with scope, deactivation, privacy) are added with their endpoints.

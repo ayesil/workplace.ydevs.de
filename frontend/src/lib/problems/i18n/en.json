@@ -37,6 +37,7 @@
   "reauthentication-required": "Please confirm your password first.",
   "role-name-taken": "A role with this name already exists.",
   "service-unavailable": "The service is not available right now. Please try again in a few minutes.",
+  "start-password-email-account": "People with an e-mail address reset their password themselves with \"Forgot password?\".",
   "too-many-cards": "At most 200 cards can be printed at once.",
   "too-many-requests": "Too many attempts. Please wait {seconds} seconds.",
   "unauthenticated": "Please sign in.",
