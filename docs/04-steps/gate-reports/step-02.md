@@ -76,6 +76,7 @@ Proofs that the new checks fail when they should:
 - **The font preload was missing in the build** (Vite drops `/src/…` links). A build plugin injects the hashed file.
 - **The branding page showed English preset names in German.** Fixed; covered by the E2E test.
 - **Legacy Step 01 CSS added margins to fields** and pushed the auth card off-centre on some pages. Removed; visual baselines updated.
+- **A home screenshot was flaky on the merge commit `0bb5fa8`** (1988 pixels): the random E2E company name changed the width of the masked area. The visual test now writes a fixed synthetic name (`Muster GmbH`) before the capture instead of masking; three full runs without a diff.
 - **Gitleaks flagged test passwords** in new tests; replaced with low-entropy passphrases.
 
 ## 7. Residual risks
