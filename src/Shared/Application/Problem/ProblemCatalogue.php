@@ -26,7 +26,7 @@ final class ProblemCatalogue
         'unknown-preset', 'logo-invalid', 'logo-too-large',
         // Organisation
         'unit-name-taken', 'unit-in-use', 'department-cycle', 'department-too-deep', 'unknown-member', 'unknown-unit', 'personnel-number-taken', 'manager-cycle',
-        'invitation-email-required', 'invitation-pending', 'invitation-closed', 'too-many-cards', 'unknown-role', 'email-required-for-role', 'already-member', 'unknown-scope', 'out-of-scope', 'cannot-deactivate-self', 'membership-closed', 'start-password-email-account', 'module-dependency-missing', 'module-required', 'holiday-year-out-of-range', 'company-day-taken',
+        'invitation-email-required', 'invitation-pending', 'invitation-closed', 'too-many-cards', 'unknown-role', 'email-required-for-role', 'already-member', 'unknown-scope', 'out-of-scope', 'cannot-deactivate-self', 'membership-closed', 'start-password-email-account', 'module-dependency-missing', 'module-required', 'holiday-year-out-of-range', 'company-day-taken', 'erasure-needs-deactivation', 'erasure-confirmation-mismatch', 'cannot-erase-self', 'export-not-ready', 'export-gone',
         // Platform
         'break-glass-read-only',
     ];

@@ -85,6 +85,25 @@ final readonly class TenantDirectory
         return $found->isActive() ? $found->userId() : null;
     }
 
+    /**
+     * The account and status of a membership of the current tenant that is not removed (S03-B19).
+     *
+     * @return array{user: UserId, status: string, otherMemberships: int}|null
+     */
+    public function subjectOf(MembershipId $membership): ?array
+    {
+        try {
+            $found = $this->memberships->get($membership);
+        } catch (ResourceNotFound) {
+            return null;
+        }
+        if (MembershipStatus::Removed === $found->status()) {
+            return null;
+        }
+
+        return ['user' => $found->userId(), 'status' => $found->status()->value, 'otherMemberships' => $this->memberships->countOtherMemberships($found->userId(), $membership)];
+    }
+
     /** Whether $membership belongs to the current tenant and is not removed. */
     public function isMember(MembershipId $membership): bool
     {

@@ -25,7 +25,7 @@ final class EntitlementsTest extends WebTestCase
         self::assertResponseStatusCodeSame(404);
 
         $this->client->request('GET', '/api/v1/me');
-        self::assertSame(['audit', 'identity', 'organisation', 'tenant'], $this->field('modules'));
+        self::assertSame(['audit', 'identity', 'organisation', 'privacy', 'tenant'], $this->field('modules'));
         self::assertNotContains(ProbeModule::PERMISSION, (array) $this->field('permissions'), 'The owner role holds it, but the module is off.');
     }
 

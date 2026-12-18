@@ -22,6 +22,9 @@ interface MembershipRepository
 
     public function findForUser(UserId $user): ?Membership;
 
+    /** Memberships of $user in any tenant that are not removed, except $except. */
+    public function countOtherMemberships(UserId $user, MembershipId $except): int;
+
     /**
      * Active memberships of $user, earliest joined first. Inside a tenant this
      * returns at most one; with platform access it covers every tenant.

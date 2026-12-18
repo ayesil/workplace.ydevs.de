@@ -32,6 +32,17 @@ final readonly class DoctrineMembershipRepository implements MembershipRepositor
         return $this->ownership->require($this->entityManager->find(Membership::class, $id->uuid()), 'Membership');
     }
 
+    public function countOtherMemberships(UserId $user, MembershipId $except): int
+    {
+        // Deliberately across tenants (the ORM tenant filter does not apply to DBAL): erasure deletes an account only with its last membership.
+        $count = $this->entityManager->getConnection()->fetchOne(
+            'SELECT COUNT(*) FROM tenant_membership WHERE user_id = ? AND id <> ? AND status <> ?',
+            [$user->uuid()->toBinary(), $except->uuid()->toBinary(), MembershipStatus::Removed->value],
+        );
+
+        return is_numeric($count) ? (int) $count : 0;
+    }
+
     public function findForUser(UserId $user): ?Membership
     {
         $membership = $this->entityManager->getRepository(Membership::class)->findOneBy(['userId' => $user->uuid()]);

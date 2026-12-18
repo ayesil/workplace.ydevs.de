@@ -6,6 +6,7 @@ namespace App\Audit\Domain;
 
 use App\Shared\Domain\Privacy\PersonalData;
 use App\Shared\Domain\Privacy\PersonalDataCategory;
+use App\Shared\Domain\Privacy\PrivacyExemption;
 use App\Shared\Domain\Tenancy\PlatformScoped;
 use DateTimeImmutable;
 use DateTimeZone;
@@ -18,6 +19,7 @@ use Symfony\Component\Uid\Uuid;
  * Tenant chains and the platform chain share the table, so it is platform
  * scoped: every read names its chain explicitly.
  */
+#[PrivacyExemption(erasure: 'kept 2 years as proof of administrative actions (Art. 5(2) GDPR); holds IDs and allow-listed metadata only')]
 #[ORM\Entity(readOnly: true)]
 #[ORM\Table(name: 'audit_event')]
 #[ORM\UniqueConstraint(name: 'uniq_audit_event_sequence', columns: ['chain', 'sequence'])]

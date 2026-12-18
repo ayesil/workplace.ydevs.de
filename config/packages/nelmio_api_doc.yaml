@@ -67,6 +67,28 @@ nelmio_api_doc:
                         appliedAt: { type: string, format: date-time, nullable: true }
                         departmentTemplates: { type: object, additionalProperties: { type: array, items: { type: string } } }
                         sizes: { type: array, items: { type: string } }
+                PersonalDataField:
+                    type: object
+                    required: [module, entity, field, category, retention, exportExemption, erasureExemption]
+                    properties:
+                        module: { type: string }
+                        entity: { type: string }
+                        field: { type: string }
+                        category: { type: string, enum: [identity, contact, credentials, usage, employment, security_log] }
+                        retention: { type: string }
+                        exportExemption: { type: string, nullable: true, description: 'Why the subject export leaves the entity out.' }
+                        erasureExemption: { type: string, nullable: true, description: 'Why erasure keeps the entity.' }
+                ErasureReport:
+                    type: object
+                    required: [id, membershipId, requestedBy, trigger, reason, counts, executedAt]
+                    properties:
+                        id: { type: string, format: uuid }
+                        membershipId: { type: string, format: uuid }
+                        requestedBy: { type: string, format: uuid, nullable: true }
+                        trigger: { type: string, enum: [request, retention] }
+                        reason: { type: string }
+                        counts: { type: object, additionalProperties: { type: integer }, description: 'Rows erased or anonymised per section.' }
+                        executedAt: { type: string, format: date-time }
                 HolidayEntry:
                     type: object
                     required: [date, key, kind, name, companyDayId, locationId]

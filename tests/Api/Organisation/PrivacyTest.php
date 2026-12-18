@@ -1,0 +1,158 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Tests\Api\Organisation;
+
+use App\Organisation\Domain\Privacy\ErasureReport;
+use App\Tenant\Domain\Event\MembershipAnonymised;
+use App\Tests\Api\Identity\SignsInThroughTheApi;
+use App\Tests\Integration\Tenancy\CoversTenantIsolation;
+use PHPUnit\Framework\Attributes\Group;
+use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+
+/** Registry and erasure of one person's data (S03-B17, B19, S03-S07). */
+#[Group('api')]
+#[Group('regression')]
+#[Group('step-03')]
+#[CoversTenantIsolation(ErasureReport::class)]
+final class PrivacyTest extends WebTestCase
+{
+    use SignsInThroughTheApi;
+    use UsesOrganisationApi;
+
+    /** Transport tables: relayed outbox rows and PHP sessions expire on their own schedule (spec §9). */
+    private const array NOT_SEARCHED = ['outbox_message', 'messenger_messages', 'http_session', 'audit_event', 'doctrine_migration_versions'];
+
+    public function testTheRegistryListsFieldsWithTheirExemptions(): void
+    {
+        [$email] = $this->account();
+        $this->login($email, self::PASSWORD);
+
+        $this->client->request('GET', '/api/v1/privacy/registry');
+        self::assertResponseIsSuccessful();
+        $rows = $this->rows('items');
+        self::assertContains(['module' => 'organisation', 'entity' => 'OrgProfile', 'field' => 'jobTitle', 'category' => 'employment', 'retention' => 'until the membership is anonymised', 'exportExemption' => null, 'erasureExemption' => null], $rows);
+        $audit = array_values(array_filter($rows, static fn (array $row): bool => 'AuditEvent' === $row['entity']));
+        self::assertNotEmpty($audit);
+        self::assertIsString($audit[0]['erasureExemption']);
+    }
+
+    public function testErasureRemovesEveryTraceOfTheAccountButKeepsTheMembershipRow(): void
+    {
+        [$ownerEmail, $tenant] = $this->account();
+        [$workerEmail, $worker] = $this->addMember($tenant, 'employee');
+        [, $colleague] = $this->addMember($tenant, 'employee');
+        $marker = 'MRK'.strtoupper(bin2hex(random_bytes(4)));
+
+        $this->login($workerEmail, self::PASSWORD);
+        $this->client->request('GET', '/api/v1/me');
+        $userId = $this->text('user.id');
+
+        $this->login($ownerEmail, self::PASSWORD);
+        $team = $this->create('teams', ['name' => 'Montage']);
+        $this->send('PATCH', '/api/v1/organisation/users/'.$worker, ['jobTitle' => 'Job '.$marker, 'personnelNumber' => $marker]);
+        self::assertResponseIsSuccessful();
+        $this->send('PATCH', '/api/v1/organisation/users/'.$colleague, ['managerMembershipId' => $worker]);
+        $this->send('PUT', '/api/v1/organisation/teams/'.$team.'/members', ['membershipIds' => [$worker, $colleague]]);
+
+        $erase = fn (string $confirmation) => $this->send('POST', '/api/v1/privacy/subjects/'.$worker.'/erasure', ['confirmation' => $confirmation, 'reason' => 'Art. 17 request of 2026-12-18']);
+        $erase('Test employee');
+        self::assertResponseStatusCodeSame(403);
+        self::assertSame('https://workplace.ydevs.de/problems/reauthentication-required', $this->field('type'));
+
+        $this->send('POST', '/api/v1/auth/reauthenticate', ['password' => self::PASSWORD]);
+        self::assertResponseIsSuccessful();
+        $erase('Test employee');
+        self::assertResponseStatusCodeSame(409, 'Only deactivated people can be erased.');
+
+        $this->send('POST', '/api/v1/organisation/users/'.$worker.'/deactivate', []);
+        self::assertResponseIsSuccessful();
+        $erase('Test employe');
+        self::assertResponseStatusCodeSame(422);
+        self::assertSame('https://workplace.ydevs.de/problems/erasure-confirmation-mismatch', $this->field('type'));
+
+        $erase('Test employee');
+        self::assertResponseStatusCodeSame(201);
+        self::assertSame('request', $this->field('trigger'));
+        self::assertGreaterThan(0, $this->field('counts.organisation'));
+        self::assertEquals(['trigger' => 'request', 'rows' => array_sum((array) $this->field('counts'))], $this->lastAudit($tenant->tenantId->toString(), 'privacy.erasure_executed'));
+
+        self::assertSame([], $this->tablesContaining($marker), 'Profile and personnel number are gone.');
+        self::assertSame([], $this->tablesContaining($workerEmail));
+        self::assertSame([], $this->tablesContainingId($userId), 'No table links to the account any more.');
+        self::assertSame('removed', $this->connection()->fetchOne('SELECT status FROM tenant_membership WHERE id = UNHEX(?)', [str_replace('-', '', $worker)]));
+        self::assertEquals(1, $this->connection()->fetchOne('SELECT COUNT(*) FROM outbox_message WHERE type = ? AND tenant_id = UNHEX(?)', [MembershipAnonymised::class, str_replace('-', '', $tenant->tenantId->toString())]));
+
+        $this->client->request('GET', '/api/v1/organisation/users/'.$colleague);
+        self::assertNull($this->field('managerMembershipId'));
+        $this->client->request('GET', '/api/v1/privacy/erasures');
+        self::assertSame([$worker], array_column($this->rows('items'), 'membershipId'));
+
+        $this->client->jsonRequest('POST', '/api/v1/auth/login', ['identifier' => $workerEmail, 'password' => self::PASSWORD], ['HTTP_X_CSRF_TOKEN' => $this->csrf()]);
+        self::assertResponseStatusCodeSame(401);
+    }
+
+    /**
+     * @return list<string> table.column with a text value containing $needle
+     */
+    private function tablesContaining(string $needle): array
+    {
+        $hits = [];
+        foreach ($this->columns("'varchar','text','longtext','json','char'") as [$table, $column]) {
+            if ($this->rowCount(\sprintf('SELECT COUNT(*) FROM `%s` WHERE `%s` LIKE ?', $table, $column), ['%'.$needle.'%']) > 0) {
+                $hits[] = $table.'.'.$column;
+            }
+        }
+
+        return $hits;
+    }
+
+    /**
+     * @return list<string> table.column with the binary or text form of the UUID
+     */
+    private function tablesContainingId(string $uuid): array
+    {
+        $hits = $this->tablesContaining($uuid);
+        foreach ($this->columns("'binary'") as [$table, $column]) {
+            if ($this->rowCount(\sprintf('SELECT COUNT(*) FROM `%s` WHERE `%s` = UNHEX(?)', $table, $column), [str_replace('-', '', $uuid)]) > 0) {
+                $hits[] = $table.'.'.$column;
+            }
+        }
+
+        return $hits;
+    }
+
+    /**
+     * @return list<array{string, string}>
+     */
+    private function columns(string $types): array
+    {
+        $rows = $this->connection()->fetchAllAssociative(
+            'SELECT TABLE_NAME AS t, COLUMN_NAME AS c FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND DATA_TYPE IN ('.$types.') ORDER BY t, c',
+        );
+        $result = [];
+        foreach ($rows as $row) {
+            $table = $row['t'];
+            $column = $row['c'];
+            self::assertIsString($table);
+            self::assertIsString($column);
+            if (!\in_array($table, self::NOT_SEARCHED, true)) {
+                $result[] = [$table, $column];
+            }
+        }
+
+        return $result;
+    }
+
+    /**
+     * @param list<string> $params
+     */
+    private function rowCount(string $sql, array $params): int
+    {
+        $count = $this->connection()->fetchOne($sql, $params);
+        self::assertIsNumeric($count);
+
+        return (int) $count;
+    }
+}

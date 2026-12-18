@@ -7,6 +7,7 @@ namespace App\Platform\Domain;
 use App\Shared\Domain\Id\UserId;
 use App\Shared\Domain\Privacy\PersonalData;
 use App\Shared\Domain\Privacy\PersonalDataCategory;
+use App\Shared\Domain\Privacy\PrivacyExemption;
 use App\Shared\Domain\Tenancy\PlatformScoped;
 use App\Shared\Domain\Tenancy\TenantId;
 use DateTimeImmutable;
@@ -19,6 +20,7 @@ use Symfony\Component\Uid\Uuid;
  * Time-limited, read-only access of the platform operator to one tenant
  * (S01-B34). The entry token is stored as a hash and works once.
  */
+#[PrivacyExemption(export: 'platform operator record, not data of a tenant member', erasure: 'kept 2 years as proof of support access')]
 #[ORM\Entity]
 #[ORM\Table(name: 'platform_break_glass_grant')]
 #[ORM\UniqueConstraint(name: 'uniq_break_glass_entry_token', columns: ['entry_token_hash'])]

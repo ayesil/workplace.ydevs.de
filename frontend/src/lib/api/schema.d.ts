@@ -514,6 +514,60 @@ export interface paths {
         patch: operations["patch_api_organisation_location_update"];
         trace?: never;
     };
+    "/api/v1/privacy/subjects/{membershipId}/erasure": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Erase the data of a deactivated person
+         * @description Needs re-authentication within 10 minutes and the display name typed as confirmation. Content stays and shows "Ehemalige:r Mitarbeiter:in".
+         */
+        post: operations["post_api_privacy_subject_erasure"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/privacy/erasures": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The latest 100 erasure reports */
+        get: operations["get_api_privacy_erasures"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/privacy/registry": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Personal data stored by the enabled modules */
+        get: operations["get_api_privacy_registry"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/organisation/setup": {
         parameters: {
             query?: never;
@@ -1054,6 +1108,35 @@ export interface components {
             };
             sizes: string[];
         };
+        PersonalDataField: {
+            module: string;
+            entity: string;
+            field: string;
+            /** @enum {string} */
+            category: "identity" | "contact" | "credentials" | "usage" | "employment" | "security_log";
+            retention: string;
+            /** @description Why the subject export leaves the entity out. */
+            exportExemption: string | null;
+            /** @description Why erasure keeps the entity. */
+            erasureExemption: string | null;
+        };
+        ErasureReport: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            membershipId: string;
+            /** Format: uuid */
+            requestedBy: string | null;
+            /** @enum {string} */
+            trigger: "request" | "retention";
+            reason: string;
+            /** @description Rows erased or anonymised per section. */
+            counts: {
+                [key: string]: number;
+            };
+            /** Format: date-time */
+            executedAt: string;
+        };
         HolidayEntry: {
             /** Format: date */
             date: string;
@@ -1383,6 +1466,12 @@ export interface components {
              * @enum {string|null}
              */
             status: "active" | "archived" | null;
+        };
+        ErasureRequest: {
+            /** @default  */
+            confirmation: string;
+            /** @default  */
+            reason: string;
         };
         SetupRequest: {
             /** @default 1 */
@@ -2881,6 +2970,108 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    post_api_privacy_subject_erasure: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                membershipId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    confirmation: string;
+                    /** @description Legal basis and reason, without names. */
+                    reason: string;
+                };
+            };
+        };
+        responses: {
+            /** @description The erasure report. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErasureReport"];
+                };
+            };
+            /** @description `reauthentication-required`. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a member of the current tenant. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `erasure-needs-deactivation`. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `erasure-confirmation-mismatch`, `cannot-erase-self` or an invalid field. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    get_api_privacy_erasures: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Newest first. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: components["schemas"]["ErasureReport"][];
+                    };
+                };
+            };
+        };
+    };
+    get_api_privacy_registry: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Fields sorted by module, entity and field. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: components["schemas"]["PersonalDataField"][];
+                    };
+                };
             };
         };
     };

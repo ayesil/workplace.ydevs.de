@@ -1616,6 +1616,140 @@
                 }
             }
         },
+        "/api/v1/privacy/subjects/{membershipId}/erasure": {
+            "post": {
+                "tags": [
+                    "Privacy"
+                ],
+                "summary": "Erase the data of a deactivated person",
+                "description": "Needs re-authentication within 10 minutes and the display name typed as confirmation. Content stays and shows \"Ehemalige:r Mitarbeiter:in\".",
+                "operationId": "post_api_privacy_subject_erasure",
+                "parameters": [
+                    {
+                        "name": "membershipId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "[0-9a-f]{8}-[0-9a-f]{4}-[13-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "confirmation",
+                                    "reason"
+                                ],
+                                "properties": {
+                                    "confirmation": {
+                                        "type": "string",
+                                        "maxLength": 120
+                                    },
+                                    "reason": {
+                                        "description": "Legal basis and reason, without names.",
+                                        "type": "string",
+                                        "maxLength": 500
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "The erasure report.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErasureReport"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "`reauthentication-required`."
+                    },
+                    "404": {
+                        "description": "Not a member of the current tenant."
+                    },
+                    "409": {
+                        "description": "`erasure-needs-deactivation`."
+                    },
+                    "422": {
+                        "description": "`erasure-confirmation-mismatch`, `cannot-erase-self` or an invalid field."
+                    }
+                }
+            }
+        },
+        "/api/v1/privacy/erasures": {
+            "get": {
+                "tags": [
+                    "Privacy"
+                ],
+                "summary": "The latest 100 erasure reports",
+                "operationId": "get_api_privacy_erasures",
+                "responses": {
+                    "200": {
+                        "description": "Newest first.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "required": [
+                                        "items"
+                                    ],
+                                    "properties": {
+                                        "items": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/ErasureReport"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/privacy/registry": {
+            "get": {
+                "tags": [
+                    "Privacy"
+                ],
+                "summary": "Personal data stored by the enabled modules",
+                "operationId": "get_api_privacy_registry",
+                "responses": {
+                    "200": {
+                        "description": "Fields sorted by module, entity and field.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "required": [
+                                        "items"
+                                    ],
+                                    "properties": {
+                                        "items": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/PersonalDataField"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/api/v1/organisation/setup": {
             "get": {
                 "tags": [
@@ -3774,6 +3908,107 @@
                 },
                 "type": "object"
             },
+            "PersonalDataField": {
+                "required": [
+                    "module",
+                    "entity",
+                    "field",
+                    "category",
+                    "retention",
+                    "exportExemption",
+                    "erasureExemption"
+                ],
+                "properties": {
+                    "module": {
+                        "type": "string"
+                    },
+                    "entity": {
+                        "type": "string"
+                    },
+                    "field": {
+                        "type": "string"
+                    },
+                    "category": {
+                        "type": "string",
+                        "enum": [
+                            "identity",
+                            "contact",
+                            "credentials",
+                            "usage",
+                            "employment",
+                            "security_log"
+                        ]
+                    },
+                    "retention": {
+                        "type": "string"
+                    },
+                    "exportExemption": {
+                        "description": "Why the subject export leaves the entity out.",
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "erasureExemption": {
+                        "description": "Why erasure keeps the entity.",
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                },
+                "type": "object"
+            },
+            "ErasureReport": {
+                "required": [
+                    "id",
+                    "membershipId",
+                    "requestedBy",
+                    "trigger",
+                    "reason",
+                    "counts",
+                    "executedAt"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "membershipId": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "requestedBy": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "uuid"
+                    },
+                    "trigger": {
+                        "type": "string",
+                        "enum": [
+                            "request",
+                            "retention"
+                        ]
+                    },
+                    "reason": {
+                        "type": "string"
+                    },
+                    "counts": {
+                        "description": "Rows erased or anonymised per section.",
+                        "type": "object",
+                        "additionalProperties": {
+                            "type": "integer"
+                        }
+                    },
+                    "executedAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    }
+                },
+                "type": "object"
+            },
             "HolidayEntry": {
                 "required": [
                     "date",
@@ -4976,6 +5211,21 @@
                 },
                 "type": "object"
             },
+            "ErasureRequest": {
+                "properties": {
+                    "confirmation": {
+                        "type": "string",
+                        "default": "",
+                        "maxLength": 120
+                    },
+                    "reason": {
+                        "type": "string",
+                        "default": "",
+                        "maxLength": 500
+                    }
+                },
+                "type": "object"
+            },
             "SetupRequest": {
                 "properties": {
                     "step": {
@@ -5309,6 +5559,10 @@
         {
             "name": "Organisation",
             "description": "Organisation"
+        },
+        {
+            "name": "Privacy",
+            "description": "Privacy"
         },
         {
             "name": "Health",

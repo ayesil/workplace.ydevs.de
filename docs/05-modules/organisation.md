@@ -266,9 +266,10 @@ Automatic anonymisation 6 months after deactivation (tenant setting, 1–36 mont
 | GET | `/api/v1/organisation/holiday-calendars/{locationId}?year=` | session | statutory and company days; years 2024–2035 |
 | GET / POST | `/api/v1/organisation/company-days?year=` | `organisation.holiday_calendar.manage` | 409 `company-day-taken` |
 | DELETE | `/api/v1/organisation/company-days/{id}` | as above | |
-| GET | `/api/v1/privacy/registry` | `privacy.registry.read` | |
+| GET | `/api/v1/privacy/registry` | `privacy.registry.read` | fields of enabled modules with export/erasure exemptions |
+| GET | `/api/v1/privacy/erasures` | `privacy.registry.read` | latest 100 erasure reports |
 | POST | `/api/v1/privacy/subjects/{membershipId}/exports` | `privacy.subject.export` | async |
-| POST | `/api/v1/privacy/subjects/{membershipId}/erasure` | `privacy.subject.erase` + re-auth | typed confirmation |
+| POST | `/api/v1/privacy/subjects/{membershipId}/erasure` | `privacy.subject.erase` + re-auth | `{confirmation, reason}`; the person must be deactivated (409 `erasure-needs-deactivation`); confirmation = display name (422 `erasure-confirmation-mismatch`) |
 | GET | `/api/v1/organisation/works-council-sheets/{moduleKey}.{pdf,md}` | `organisation.works_council_sheet.generate` | |
 | GET | `/api/v1/audit/events`, `/api/v1/audit/events/{id}` | `audit.event.view` | cursor pagination |
 | POST | `/api/v1/audit/exports` | `audit.event.export` | async CSV |
@@ -282,7 +283,7 @@ Automatic anonymisation 6 months after deactivation (tenant setting, 1–36 mont
 | `DepartmentChanged` | created, renamed, moved, archived | audience caches (Step 05) |
 | `TeamMembershipChanged` | members of a team changed | audience caches |
 | `InvitationCreated`, `InvitationAccepted` | invitation lifecycle | Notification (Step 04) |
-| `MembershipSuspended` (deactivated), `MembershipActivated` (reactivated), `MembershipAnonymised` | lifecycle; the first two keep their Step 01 names in Tenant | every module with personal data |
+| `MembershipSuspended` (deactivated), `MembershipActivated` (reactivated), `MembershipAnonymised` (erased) | lifecycle; Tenant events, the first two with their Step 01 names | every module with personal data |
 | `HolidayCalendarChanged` | company day added or removed | Absence (Step 19), Calendar (Step 18) |
 | `TenantSetupCompleted` | wizard applied | Dashboard (Step 04) onboarding card |
 
@@ -305,6 +306,7 @@ All events go through the transactional outbox (Step 01).
 | `membership.deactivated`, `membership.reactivated`, `start_password.issued` | — |
 | `team.members_changed` | `added`, `removed` (counts) |
 | `setup.applied` | `locations`, `departments`, `modules`, `invitations` (counts created now) |
+| `privacy.erasure_executed` | `trigger` (`request`, `retention`), `rows`; subject = membership |
 | `company_day.added`, `company_day.removed` | `day`, `name`, `locationId` |
 
 Further actions (invitations, profiles, roles with scope, deactivation, privacy) are added with their endpoints.
@@ -320,6 +322,14 @@ Further actions (invitations, profiles, roles with scope, deactivation, privacy)
 | Subject export file | all categories of the person | Answer Art. 15/20 requests | Art. 6(1)(c) GDPR | 7 days, encrypted | Requester |
 | Erasure report | Identity (membership ID only) | Prove erasure | Art. 6(1)(c) GDPR | 3 years | Owner, Auditor |
 | CSV import file | Identity / Contact | Bulk invitations | Art. 6(1)(b) GDPR | Deleted after processing, ≤ 24 h | Uploader |
+
+### 9.2 Export and erasure contracts (S03-B19, S03-T03)
+
+- Every module implements `PersonalDataExporter` and `PersonalDataEraser` (`Shared\Application\Privacy`) for its entities with `#[PersonalData]` fields. `PrivacyContractTest` fails when an entity is not covered and has no `#[PrivacyExemption]` with a reason.
+- Exemptions: `AuditEvent` (erasure: proof of administrative actions, 2 years), `BreakGlassGrant` (platform operator record), `ErasureReport` (proof of erasure, 3 years).
+- Erasure runs every eraser in one transaction: Organisation (profile, team memberships, invitations to the address, links as manager, lead or head), Tenant (roles removed; the membership row stays with status `removed` and a random user ID, event `MembershipAnonymised`), Identity (sessions in the tenant; the account with MFA and tokens only when it was the last membership and is no platform operator).
+- Not touched by erasure: relayed outbox rows and PHP session rows. Both expire on their own schedule (outbox purge after relay, session lifetime).
+- The privacy permissions belong to the kernel module key `privacy`, which is code of this module.
 
 Works-council relevance: **yes**. The Organisation sheet states that the module stores organisational data and does not monitor behaviour or performance; the audit log records administrative actions only.
 

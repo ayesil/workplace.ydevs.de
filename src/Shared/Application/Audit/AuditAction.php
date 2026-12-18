@@ -56,6 +56,9 @@ enum AuditAction: string
     case CompanyDayAdded = 'company_day.added';
     case CompanyDayRemoved = 'company_day.removed';
     case SetupApplied = 'setup.applied';
+    case ErasureExecuted = 'privacy.erasure_executed';
+    case ExportRequested = 'privacy.export_requested';
+    case ExportDownloaded = 'privacy.export_downloaded';
 
     /**
      * @return list<string>
@@ -88,6 +91,8 @@ enum AuditAction: string
             self::InvitationCardsPrinted => ['count'],
             self::CompanyDayAdded, self::CompanyDayRemoved => ['day', 'name', 'locationId'],
             self::SetupApplied => ['locations', 'departments', 'modules', 'invitations'],
+            self::ErasureExecuted => ['trigger', 'rows'],
+            self::ExportRequested, self::ExportDownloaded => ['exportId'],
             default => [],
         };
     }

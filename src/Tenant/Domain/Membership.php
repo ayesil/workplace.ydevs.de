@@ -13,6 +13,7 @@ use App\Shared\Domain\Privacy\PersonalDataCategory;
 use App\Shared\Domain\Tenancy\TenantId;
 use App\Shared\Domain\Tenancy\TenantOwned;
 use App\Tenant\Domain\Event\MembershipActivated;
+use App\Tenant\Domain\Event\MembershipAnonymised;
 use App\Tenant\Domain\Event\MembershipSuspended;
 use DateTimeImmutable;
 use Doctrine\ORM\Mapping as ORM;
@@ -48,6 +49,10 @@ class Membership implements TenantOwned, RecordsEvents
     #[ORM\Column(nullable: true)]
     #[PersonalData(category: PersonalDataCategory::Employment, retention: 'until the membership is removed')]
     private ?DateTimeImmutable $joinedAt = null;
+
+    /** Start of the retention period before anonymisation (S03-B16). */
+    #[ORM\Column(nullable: true)]
+    private ?DateTimeImmutable $suspendedAt = null;
 
     public function __construct(MembershipId $id, TenantId $tenant, UserId $user, #[ORM\Column]
         private DateTimeImmutable $createdAt)
@@ -91,18 +96,39 @@ class Membership implements TenantOwned, RecordsEvents
     {
         $this->transitionTo(MembershipStatus::Active);
         $this->joinedAt ??= $now;
+        $this->suspendedAt = null;
         $this->recordThat(new MembershipActivated($this->tenantId(), $this->id(), $this->userId(), $now));
     }
 
     public function suspend(DateTimeImmutable $now): void
     {
         $this->transitionTo(MembershipStatus::Suspended);
+        $this->suspendedAt = $now;
         $this->recordThat(new MembershipSuspended($this->tenantId(), $this->id(), $this->userId(), $now));
     }
 
     public function remove(): void
     {
         $this->transitionTo(MembershipStatus::Removed);
+    }
+
+    public function suspendedAt(): ?DateTimeImmutable
+    {
+        return $this->suspendedAt;
+    }
+
+    /**
+     * Cuts the link to the account (S03-B16, B19). The row stays so that
+     * content keeps an author ("Ehemalige:r Mitarbeiter:in"); the user ID
+     * becomes a random ID that belongs to no account.
+     */
+    public function anonymise(UserId $placeholder, DateTimeImmutable $now): void
+    {
+        $this->transitionTo(MembershipStatus::Removed);
+        $this->userId = $placeholder->uuid();
+        $this->joinedAt = null;
+        $this->suspendedAt = null;
+        $this->recordThat(new MembershipAnonymised($this->tenantId(), $this->id(), $now));
     }
 
     private function transitionTo(MembershipStatus $next): void

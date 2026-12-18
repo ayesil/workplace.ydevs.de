@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace App\Identity\Application\Api;
 
 use App\Identity\Application\Login\PasswordHasher;
+use App\Identity\Application\Mfa\MfaProblem;
 use App\Identity\Application\Password\PasswordPolicy;
+use App\Identity\Application\Session\Reauthentication;
 use App\Identity\Domain\EmailAddress;
 use App\Identity\Domain\Event\PasswordChanged;
 use App\Identity\Domain\User;
@@ -29,6 +31,7 @@ final readonly class IdentityFacade
         private ClockInterface $clock,
         private PasswordHasher $hasher,
         private PasswordPolicy $passwordPolicy,
+        private Reauthentication $reauthentication,
     ) {
     }
 
@@ -160,6 +163,16 @@ final readonly class IdentityFacade
         }
 
         return $result;
+    }
+
+    /**
+     * Sensitive actions of other modules need the password again within 10 minutes (S03-B19).
+     *
+     * @throws MfaProblem 403 `reauthentication-required`
+     */
+    public function requireReauthentication(SessionPrincipal $principal): void
+    {
+        $this->reauthentication->require($principal);
     }
 
     public function accountSummary(UserId $id): ?AccountSummary
