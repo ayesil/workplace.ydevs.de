@@ -2,6 +2,7 @@
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { basename, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { parse, TYPE, type MessageFormatElement } from '@formatjs/icu-messageformat-parser';
 
 const root = fileURLToPath(new URL('../src', import.meta.url));
 
@@ -34,7 +35,10 @@ function namespaceForResource(path: string): string {
   if (first === undefined || second === undefined) {
     throw new Error(`Invalid translation path: ${relative(root, path)}`);
   }
-  return first === 'lib' ? 'translation' : second === 'i18n' ? basename(first) : basename(second);
+  if (first === 'lib') {
+    return second === 'i18n' ? 'translation' : basename(second);
+  }
+  return second === 'i18n' ? basename(first) : basename(second);
 }
 
 const resources = new Map<string, Set<string>>();
@@ -52,12 +56,95 @@ for (const file of findFiles(root, (path) => /\/i18n\/(de|en)\.json$/.test(path)
   }
 }
 
+// ICU syntax and argument parity (S02-T05): every message parses, and de and en
+// use the same arguments, so a translation cannot drop or invent a value.
+const messages = new Map<string, string>();
+
+function collect(value: unknown, file: string, prefix = ''): void {
+  if (typeof value === 'string') {
+    messages.set(`${file}#${prefix.slice(0, -1)}`, value);
+  } else if (typeof value === 'object' && value !== null) {
+    for (const [key, child] of Object.entries(value)) {
+      collect(child, file, `${prefix}${key}.`);
+    }
+  }
+}
+
+function argumentsOf(elements: MessageFormatElement[], found = new Set<string>()): Set<string> {
+  for (const element of elements) {
+    if (
+      element.type === TYPE.argument ||
+      element.type === TYPE.number ||
+      element.type === TYPE.date ||
+      element.type === TYPE.time
+    ) {
+      found.add(element.value);
+    } else if (element.type === TYPE.plural || element.type === TYPE.select) {
+      found.add(element.value);
+      for (const option of Object.values(element.options)) {
+        argumentsOf(option.value, found);
+      }
+    } else if (element.type === TYPE.tag) {
+      argumentsOf(element.children, found);
+    }
+  }
+
+  return found;
+}
+
+const icuErrors: string[] = [];
+const argumentSets = new Map<string, string>();
+for (const file of findFiles(root, (path) => /\/i18n\/(de|en)\.json$/.test(path))) {
+  const parsed: unknown = JSON.parse(readFileSync(file, 'utf8'));
+  collect(parsed, relative(root, file));
+}
+for (const [id, message] of messages) {
+  try {
+    const args = [...argumentsOf(parse(message))].toSorted().join(',');
+    const shared = id.replace(/\/(de|en)\.json#/, '/*.json#');
+    const other = argumentSets.get(shared);
+    if (other !== undefined && other !== args) {
+      icuErrors.push(`${shared}: de and en use different arguments (${other} vs ${args}).`);
+    }
+    argumentSets.set(shared, args);
+  } catch (error) {
+    icuErrors.push(
+      `${id}: invalid ICU message (${error instanceof Error ? error.message : 'parse error'}).`,
+    );
+  }
+}
+
+// Every server problem slug has a text, and no text exists without a slug (S02-B05).
+const slugList: unknown = JSON.parse(readFileSync(join(root, 'lib/api/problems.json'), 'utf8'));
+const slugs = new Set(
+  Array.isArray(slugList)
+    ? slugList.filter((slug): slug is string => typeof slug === 'string')
+    : [],
+);
+const problemErrors: string[] = [];
+for (const locale of ['de', 'en']) {
+  const texts = resources.get(`problems:${locale}`) ?? new Set<string>();
+  for (const slug of slugs) {
+    if (!texts.has(slug)) {
+      problemErrors.push(`problems: missing ${locale} text for server problem ${slug}.`);
+    }
+  }
+  for (const key of texts) {
+    if (!slugs.has(key)) {
+      problemErrors.push(`problems: ${locale} text ${key} has no server problem (problems.json).`);
+    }
+  }
+}
+
 const namespaces = new Set<string>();
 for (const resource of resources.keys()) {
   namespaces.add(resource.slice(0, resource.indexOf(':')));
 }
 
-let errors = 0;
+let errors = icuErrors.length + problemErrors.length;
+for (const message of [...icuErrors, ...problemErrors]) {
+  process.stderr.write(`${message}\n`);
+}
 for (const namespace of namespaces) {
   const de = resources.get(`${namespace}:de`) ?? new Set<string>();
   const en = resources.get(`${namespace}:en`) ?? new Set<string>();
@@ -180,4 +267,6 @@ if (errors > 0) {
   process.stderr.write(`i18n check failed: ${String(errors)} problem(s).\n`);
   process.exit(1);
 }
-process.stdout.write('i18n check passed: locales match and all translation keys are used.\n');
+process.stdout.write(
+  'i18n check passed: locales match, ICU messages are valid and all translation keys are used.\n',
+);

@@ -2,9 +2,10 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { Link, useRouterState } from '@tanstack/react-router';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { z } from 'zod';
-import { Alert } from '@/ui/Alert';
-import { Field } from '@/ui/Field';
+import { Button } from '@/ui/Button';
+import { z } from '@/lib/validation';
+import { Alert } from '@/ui/Feedback';
+import { PasswordField } from '@/ui/Field';
 import { useResetPassword } from '../api/identity';
 import { useProblemText, useViolationText } from '../components/problemText';
 
@@ -36,21 +37,25 @@ export function ResetPage() {
 
   if (reset.isSuccess) {
     return (
-      <main className="auth-page">
-        <h1>{t('reset.title')}</h1>
+      <div className="ui-stack" data-gap="5">
+        <h1 className="ui-heading" data-size="2xl">
+          {t('reset.title')}
+        </h1>
         <Alert tone="success">{t('reset.done')}</Alert>
         <p>
           <Link to="/login" search={{ returnTo: undefined }}>
             {t('forgot.back')}
           </Link>
         </p>
-      </main>
+      </div>
     );
   }
 
   return (
-    <main className="auth-page">
-      <h1>{t('reset.title')}</h1>
+    <div className="ui-stack" data-gap="5">
+      <h1 className="ui-heading" data-size="2xl">
+        {t('reset.title')}
+      </h1>
       {tokenError === undefined ? null : (
         <Alert tone="error">
           {tokenError} <Link to="/password/forgot">{t('reset.requestNew')}</Link>
@@ -60,27 +65,25 @@ export function ResetPage() {
         <Alert tone="error">{problemText(reset.error)}</Alert>
       ) : null}
       <form noValidate onSubmit={(event) => void submit(event)}>
-        <Field
+        <PasswordField
           label={t('reset.password')}
           hint={t('reset.hint')}
-          type="password"
           autoComplete="new-password"
           required
           error={errors.password === undefined ? passwordError : t('validation.password.too_short')}
           {...form.register('password')}
         />
-        <Field
+        <PasswordField
           label={t('reset.confirm')}
-          type="password"
           autoComplete="new-password"
           required
           error={errors.confirm === undefined ? undefined : t('reset.mismatch')}
           {...form.register('confirm')}
         />
-        <button type="submit" disabled={reset.isPending}>
+        <Button type="submit" variant="primary" disabled={reset.isPending}>
           {t('reset.submit')}
-        </button>
+        </Button>
       </form>
-    </main>
+    </div>
   );
 }

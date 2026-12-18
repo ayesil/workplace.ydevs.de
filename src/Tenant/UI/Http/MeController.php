@@ -11,10 +11,12 @@ use App\Shared\Application\Module\Entitlements;
 use App\Shared\Application\Permission\PermissionChecker;
 use App\Shared\Domain\Tenancy\TenantId;
 use App\Tenant\Application\Api\TenantDirectory;
+use App\Tenant\Application\Branding\TenantBranding;
 use App\Tenant\Domain\Tenant;
 use App\Tenant\Domain\TenantRepository;
 use OpenApi\Attributes as OA;
 use Symfony\Component\HttpFoundation\JsonResponse;
+use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 use Symfony\Component\Routing\Attribute\Route;
@@ -32,15 +34,19 @@ final readonly class MeController
         private PermissionChecker $permissions,
         private Entitlements $entitlements,
         private TenantDirectory $directory,
+        private TenantBranding $branding,
     ) {
     }
 
     /** Shows the company name on the tenant login URL `/{slug}/login`. Tenant login URLs are public. */
     #[Route('/api/v1/auth/tenants/{slug}', name: 'api_auth_tenant', requirements: ['slug' => '[a-z0-9-]{3,40}'], methods: ['GET'])]
     #[OA\Get(summary: 'Public name of a tenant for its login page', tags: ['Auth'])]
-    #[OA\Response(response: 200, description: 'The tenant exists and is active.', content: new OA\JsonContent(required: ['slug', 'name'], properties: [
+    #[OA\Response(response: 200, description: 'The tenant exists and is active.', content: new OA\JsonContent(required: ['slug', 'name', 'preset', 'accentColour', 'logoUrl'], properties: [
         new OA\Property(property: 'slug', type: 'string'),
         new OA\Property(property: 'name', type: 'string'),
+        new OA\Property(property: 'preset', type: 'string'),
+        new OA\Property(property: 'accentColour', type: ['string', 'null']),
+        new OA\Property(property: 'logoUrl', type: ['string', 'null']),
     ]))]
     #[OA\Response(response: 404, description: 'Unknown or suspended tenant.')]
     public function tenantLogin(string $slug): JsonResponse
@@ -51,7 +57,22 @@ final readonly class MeController
             throw new NotFoundHttpException();
         }
 
-        return new JsonResponse(['slug' => $slug, 'name' => $name]);
+        return new JsonResponse(['slug' => $slug, 'name' => $name] + $this->branding->ofTenant($tenant)->toArray('/api/v1/auth/tenants/'.$slug.'/logo'));
+    }
+
+    /** The logo on the public tenant login page and the invitation page (S02-F18, S02-F19). */
+    #[Route('/api/v1/auth/tenants/{slug}/logo', name: 'api_auth_tenant_logo', requirements: ['slug' => '[a-z0-9-]{3,40}'], methods: ['GET'])]
+    #[OA\Get(summary: 'Public logo of an active tenant', tags: ['Auth'])]
+    #[OA\Response(response: 200, description: 'PNG or sanitised SVG.')]
+    #[OA\Response(response: 404, description: 'Unknown or suspended tenant, or no logo.')]
+    public function tenantLogo(string $slug): Response
+    {
+        $tenant = $this->directory->activeTenantId($slug);
+        if (!$tenant instanceof TenantId) {
+            throw new NotFoundHttpException();
+        }
+
+        return BrandingController::logoResponse($this->branding->logo($tenant));
     }
 
     #[Route('/api/v1/me/memberships', name: 'api_me_memberships', methods: ['GET'])]

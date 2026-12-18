@@ -25,6 +25,8 @@ final readonly class ProblemDetails
         public ?string $instance = null,
         public ?string $requestId = null,
         public array $violations = [],
+        /** @var array<string, scalar> RFC 9457 extension members */
+        public array $extensions = [],
     ) {
     }
 
@@ -33,7 +35,7 @@ final readonly class ProblemDetails
      */
     public function toArray(): array
     {
-        return array_filter([
+        return array_filter($this->extensions + [
             'type' => self::TYPE_BASE.$this->slug,
             'title' => $this->title,
             'status' => $this->status,

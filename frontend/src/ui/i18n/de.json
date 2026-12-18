@@ -1,0 +1,57 @@
+{
+  "busy": "Bitte warten …",
+  "externalLink": "(öffnet in neuem Tab)",
+  "password": {
+    "show": "Passwort anzeigen",
+    "hide": "Passwort verbergen"
+  },
+  "otp": {
+    "digit": "Ziffer {index} von {count}"
+  },
+  "close": "Schließen",
+  "dismiss": "Ausblenden",
+  "retry": "Erneut versuchen",
+  "moreActions": "Weitere Aktionen",
+  "select": {
+    "placeholder": "Bitte auswählen"
+  },
+  "combobox": {
+    "empty": "Keine Treffer",
+    "remove": "{label} entfernen",
+    "selected": "{count, plural, one {# ausgewählt} other {# ausgewählt}}"
+  },
+  "confirm": {
+    "typeToConfirm": "Geben Sie zur Bestätigung „{text}“ ein"
+  },
+  "toast": {
+    "region": "Benachrichtigungen ({hotkey})"
+  },
+  "breadcrumbs": "Brotkrümelnavigation",
+  "pagination": {
+    "label": "Seitennavigation",
+    "previous": "Vorherige Seite",
+    "next": "Nächste Seite",
+    "page": "Seite {page}"
+  },
+  "stepper": {
+    "label": "Fortschritt",
+    "step": "Schritt {index} von {count}: {label}",
+    "done": "erledigt",
+    "current": "aktuell"
+  },
+  "permission": {
+    "title": "Keine Berechtigung",
+    "text": "Für diesen Bereich fehlt Ihnen eine Berechtigung. Wenden Sie sich bei Bedarf an Ihre Administration."
+  },
+  "error": {
+    "title": "Das hat nicht geklappt",
+    "text": "Die Daten konnten nicht geladen werden. Bitte versuchen Sie es erneut.",
+    "requestId": "Vorgangsnummer für den Support: {id}"
+  },
+  "loading": "Lädt …",
+  "skipLink": "Zum Inhalt springen",
+  "file": {
+    "choose": "Datei auswählen",
+    "none": "Keine Datei ausgewählt"
+  }
+}

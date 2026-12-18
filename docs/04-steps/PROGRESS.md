@@ -6,15 +6,15 @@
 
 ## Current step
 
-**Step 01 — Platform kernel: tenancy, identity, permissions, audit** · Status: 🔍 In gate review (96 / 97 items; open: S01-O04 reset e-mail on staging; [gate report](./gate-reports/step-01.md)) · Step 00 ✅ passed on 2026-12-15 ([gate report](./gate-reports/step-00.md))
+**Step 02 — Design system & app shell** · Status: 🟡 Gate pending (all build items done and `bin/check` green; open: staging deploy with Storybook and cache check, manual screen-reader pass, gate report) · Step 01 ✅ passed on 2026-12-17 ([gate report](./gate-reports/step-01.md))
 
 ## Steps
 
 | Step | Title | Status | Kickoff | Gate passed | Tag | Gate report |
 | --- | --- | --- | --- | --- | --- | --- |
 | 00 | Project bootstrap & quality toolchain | ✅ | 2026-12-11 | 2026-12-15 | `step-00-done` | [report](./gate-reports/step-00.md) |
-| 01 | Platform kernel | 🔍 | 2026-12-15 | | | [draft](./gate-reports/step-01.md) |
-| 02 | Design system & app shell | ⬜ | | | | |
+| 01 | Platform kernel | ✅ | 2026-12-15 | 2026-12-17 | `step-01-done` | [report](./gate-reports/step-01.md) |
+| 02 | Design system & app shell | 🟡 | 2026-12-18 | | | |
 | 03 | Organisation administration | ⬜ | | | | |
 | 04 | Workspace essentials | ⬜ | | | | |
 | 05 | Announcements | ⬜ | | | | |
@@ -70,6 +70,10 @@
 | 2026-12-17 | Database sessions with a session record; audit log with one hash chain per tenant | Product owner (confirmed 2026-12-17) | [ADR-0010](../02-architecture/adr/0010-database-sessions.md), [ADR-0011](../02-architecture/adr/0011-audit-hash-chain.md) |
 | 2026-12-17 | Password reset link carries the token in the URL fragment (not in server logs or Referer headers) | Product owner (confirmed 2026-12-17) | [platform-kernel spec §4](../05-modules/platform-kernel.md#4-screens--ux) |
 | 2026-12-17 | S01-O05 (All-Inkl SMTP hourly limit) moved to S04-O07, where the SMTP budget is built | Product owner | [Step 04](step-04-workspace-essentials.md) |
+| 2026-12-17 | Login p95 on staging (994 ms, budget 500 ms) accepted as S3 for Step 01 and moved to S10-O09 | Product owner | [Step 01 gate report](gate-reports/step-01.md) |
+| 2026-12-17 | Manual VoiceOver pass moves to Step 02 with the styled screens, as in Step 00 | Engineering (Step 00 precedent; product owner may object) | [Step 01 gate report](gate-reports/step-01.md) |
+| 2026-12-18 | Step 02 kickoff: no display face; three theme presets (`calm-teal` default, `graphite-indigo`, `warm-sage`), tenant default + user choice, tenant accent replaces the preset accent; subtle module colours on sidebar icon and page-header rule only; in-house illustrations; self-hosted Playwright visual regression; placeholder terms checkbox on invite accept | Product owner | [Step 02](step-02-design-system-app-shell.md), [design system §2.1](../03-design/design-system.md#21-colour) |
+| 2026-12-18 | Passkeys stay in Step 28; Step 14 references corrected | Product owner | [Step 28](step-28-integrations-api-sso.md) |
 | 2026-12-13 | Initial product focus is a frontline-first German SME workplace. The candidate pilot focuses on employee communication, knowledge and learning; service desk and customer portal remain later, separately validated expansions. This hypothesis does not change the step order. | Product owner | [Product Strategy](../00-product/product-strategy.md) |
 | 2026-12-13 | Ticketing terminology distinguishes organisational teams, service queues and external customer organisations. Internal memberships and customer portal identities have separate access boundaries. Final contracts belong to the Step 16/17 kickoffs. | Product owner | [Product spec §3.9](../00-product/WORKPLACE_PRODUCT_SPEC.md#39-service-desk-and-customer-ticket-portal-jira-like) |
 | 2026-12-13 | Quality decisions use risk classes, exact-commit evidence, explicit residual risk and a defect policy. No gate may claim bug-free software. | Product owner | [ADR-0008](../02-architecture/adr/0008-evidence-driven-quality-and-product-governance.md) |

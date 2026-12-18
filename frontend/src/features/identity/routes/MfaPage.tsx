@@ -11,8 +11,10 @@ export function MfaPage() {
   const navigate = useNavigate();
 
   return (
-    <main className="auth-page">
-      <h1>{t('mfa.title')}</h1>
+    <div className="ui-stack" data-gap="5">
+      <h1 className="ui-heading" data-size="2xl">
+        {t('mfa.title')}
+      </h1>
       <MfaChallengeForm
         onVerified={() => {
           router.history.push(returnTo ?? '/');
@@ -21,6 +23,6 @@ export function MfaPage() {
           void navigate({ to: '/login', search: { returnTo } });
         }}
       />
-    </main>
+    </div>
   );
 }

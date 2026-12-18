@@ -184,9 +184,26 @@ final class PlatformEndpointsTest extends WebTestCase
      */
     public static function headerPaths(): iterable
     {
-        yield 'html' => ['/', SecurityHeadersSubscriber::CSP_HTML];
+        yield 'html' => ['/', "default-src 'self'; script-src 'self'; style-src 'self' 'nonce-"];
         yield 'api' => ['/health', SecurityHeadersSubscriber::CSP_API];
         yield 'problem' => ['/api/v1/nope', SecurityHeadersSubscriber::CSP_API];
+    }
+
+    public function testHtmlStylesNeedTheNonceOfTheResponse(): void
+    {
+        $nonces = [];
+        foreach ([1, 2] as $ignored) {
+            $this->client->request('GET', '/login', server: ['HTTPS' => 'on']);
+            $csp = (string) $this->client->getResponse()->headers->get('Content-Security-Policy');
+            self::assertSame(1, preg_match("/style-src 'self' 'nonce-([A-Za-z0-9+\/=]{22,})'/", $csp, $header));
+            self::assertStringContainsString("script-src 'self';", $csp, 'Scripts never get a nonce.');
+            self::assertStringNotContainsString('unsafe-inline', $csp);
+            $html = (string) $this->client->getResponse()->getContent();
+            self::assertStringContainsString('<meta name="csp-nonce" content="'.$header[1].'">', $html);
+            $nonces[] = $header[1];
+        }
+
+        self::assertNotSame($nonces[0], $nonces[1], 'Every response gets a new nonce.');
     }
 
     public function testRequestIdIsGeneratedOrSafelyReused(): void

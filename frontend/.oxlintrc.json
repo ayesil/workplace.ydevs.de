@@ -20,7 +20,8 @@
     "dist/**",
     "playwright-report/**",
     "test-results/**",
-    "storybook-static/**"
+    "storybook-static/**",
+    "public/theme-boot.js"
   ],
   "rules": {
     "react/rules-of-hooks": "error",
@@ -96,7 +97,7 @@
       }
     },
     {
-      "files": ["**/*.test.ts", "**/*.test.tsx", "e2e/**"],
+      "files": ["**/*.test.ts", "**/*.test.tsx", "e2e/**", "visual/**"],
       "rules": {
         "typescript/no-non-null-assertion": "off",
         "typescript/no-unsafe-type-assertion": "off"

@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert } from '@/ui/Alert';
+import { Button } from '@/ui/Button';
+import { Alert } from '@/ui/Feedback';
 import { Dialog } from '@/ui/Dialog';
 import { Field } from '@/ui/Field';
 import { useReauthenticate } from '../api/identity';
@@ -45,12 +46,10 @@ export function ReauthDialog({ open, onConfirmed, onCancel }: ReauthDialogProps)
           }}
           required
         />
-        <button type="submit" disabled={reauth.isPending || password === ''}>
+        <Button type="submit" variant="primary" disabled={reauth.isPending || password === ''}>
           {t('security.reauth.submit')}
-        </button>
-        <button type="button" onClick={onCancel}>
-          {t('security.cancel')}
-        </button>
+        </Button>
+        <Button onClick={onCancel}>{t('security.cancel')}</Button>
       </form>
     </Dialog>
   );

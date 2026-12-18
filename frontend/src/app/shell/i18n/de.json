@@ -1,0 +1,79 @@
+{
+  "routeLoaded": "{title} geladen",
+  "nav": {
+    "label": "Hauptnavigation",
+    "home": "Start",
+    "branding": "Erscheinungsbild",
+    "collapse": "Seitenleiste einklappen",
+    "expand": "Seitenleiste ausklappen",
+    "menu": "Menü",
+    "groups": {
+      "work": "Arbeiten",
+      "knowledge": "Wissen",
+      "organisation": "Organisation",
+      "admin": "Verwaltung"
+    }
+  },
+  "top": {
+    "userMenu": "Benutzermenü von {name}",
+    "appearance": "Darstellung",
+    "security": "Sicherheit",
+    "shortcuts": "Tastenkürzel",
+    "theme": "Farbschema",
+    "language": "Sprache",
+    "logout": "Abmelden",
+    "breakGlass": "Support-Zugriff aktiv: nur lesen."
+  },
+  "theme": {
+    "system": "Wie System",
+    "light": "Hell",
+    "dark": "Dunkel",
+    "high-contrast": "Hoher Kontrast"
+  },
+  "preset": {
+    "label": "Design",
+    "tenant": "Wie Unternehmen ({name})",
+    "calm-teal": "Ruhiges Petrol",
+    "graphite-indigo": "Graphit Indigo",
+    "warm-sage": "Warmes Salbei"
+  },
+  "density": {
+    "label": "Dichte",
+    "comfortable": "Komfortabel",
+    "compact": "Kompakt"
+  },
+  "panel": {
+    "close": "Seitenbereich schließen",
+    "resize": "Breite des Seitenbereichs",
+    "shortcuts": {
+      "title": "Tastenkürzel",
+      "skip": "Zum Inhalt springen: Tab auf einer neuen Seite",
+      "sidebar": "Seitenleiste ein- oder ausklappen: [",
+      "toasts": "Zu den Benachrichtigungen: F6",
+      "close": "Dialog oder Seitenbereich schließen: Escape"
+    }
+  },
+  "appearance": {
+    "title": "Darstellung",
+    "intro": "Ihre Wahl gilt auf diesem Gerät. Ab einem späteren Schritt wird sie in Ihrem Profil gespeichert."
+  },
+  "errors": {
+    "notFound": {
+      "title": "Seite nicht gefunden",
+      "text": "Die Seite gibt es nicht oder nicht mehr. Prüfen Sie die Adresse oder beginnen Sie auf der Startseite."
+    },
+    "forbidden": {
+      "title": "Kein Zugriff",
+      "text": "Für diese Seite fehlt Ihnen eine Berechtigung. Wenden Sie sich bei Bedarf an Ihre Administration."
+    },
+    "server": {
+      "title": "Ein Fehler ist aufgetreten",
+      "text": "Das lag nicht an Ihnen. Bitte versuchen Sie es in einem Moment erneut."
+    },
+    "offline": {
+      "title": "Keine Verbindung",
+      "text": "Sie sind offline. Sobald die Verbindung wieder steht, lädt die Seite von selbst neu."
+    },
+    "home": "Zur Startseite"
+  }
+}

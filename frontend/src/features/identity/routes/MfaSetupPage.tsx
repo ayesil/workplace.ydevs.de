@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { reloadTo } from '@/lib/navigation';
-import { Alert } from '@/ui/Alert';
+import { Alert } from '@/ui/Feedback';
 import { MfaEnrolment } from '../components/MfaEnrolment';
 import { RecoveryCodes } from '../components/RecoveryCodes';
 
@@ -11,8 +11,10 @@ export function MfaSetupPage() {
   const [codes, setCodes] = useState<readonly string[] | null>(null);
 
   return (
-    <main className="auth-page">
-      <h1>{t('security.mfa.title')}</h1>
+    <div className="ui-stack" data-gap="5">
+      <h1 className="ui-heading" data-size="2xl">
+        {t('security.mfa.title')}
+      </h1>
       {codes === null ? (
         <>
           <Alert tone="info">{t('security.mfa.required')}</Alert>
@@ -26,6 +28,6 @@ export function MfaSetupPage() {
           }}
         />
       )}
-    </main>
+    </div>
   );
 }

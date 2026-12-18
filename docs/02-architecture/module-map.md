@@ -84,3 +84,4 @@ flowchart TB
 4. **Feature entitlements:** each module registers itself with `FeatureEntitlements`. Disabled modules return 404 on their API, hide their navigation, and their widgets disappear.
 5. **AI skills per module:** a module registers its AI skills in `<Module>/Infrastructure/Ai/`. The AI module provides the gateway only.
 6. **Search providers per module:** a module contributes indexable items through `SearchProvider` and is responsible for the permission filter for its items.
+7. **Frontend layers (Step 02):** `frontend/src/ui` is the design-system package: tokens, components, i18n namespace `ui`. It imports nothing from `app/` or `features/`. `frontend/src/app` (router, shell, error pages) composes the features; a feature exposes routes and components through its `index.ts` only. Theme and accent logic lives in `frontend/src/lib/theme`; server problem texts live in `frontend/src/lib/problems`.

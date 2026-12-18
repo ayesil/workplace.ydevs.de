@@ -1,10 +1,9 @@
 {
   "common": {
-    "language": { "label": "Language", "de": "Deutsch", "en": "English" },
-    "notFound": {
-      "title": "Page not found",
-      "text": "The page you are looking for does not exist or no longer exists.",
-      "back": "Go to the start page"
+    "language": {
+      "label": "Language",
+      "de": "Deutsch",
+      "en": "English"
     }
   }
 }

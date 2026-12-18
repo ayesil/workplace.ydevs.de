@@ -1,0 +1,30 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Shared\Application\Problem;
+
+/**
+ * Every Problem Details slug the API can return (S02-B05). The SPA gets the
+ * list through `app:problems:dump` (frontend/src/lib/api/problems.json) and
+ * must have German and English text for each. ProblemCatalogueTest finds
+ * slugs in the code that are missing here.
+ */
+final class ProblemCatalogue
+{
+    public const array SLUGS = [
+        // HTTP status defaults (ProblemDetailsListener)
+        'bad-request', 'unauthenticated', 'forbidden', 'not-found', 'method-not-allowed', 'conflict',
+        'payload-too-large', 'unsupported-media-type', 'validation-failed', 'too-many-requests',
+        'service-unavailable', 'internal-error', 'error', 'csrf-token-invalid',
+        // Identity
+        'invalid-credentials', 'mfa-already-enabled', 'mfa-attempts-exceeded', 'mfa-invalid-code',
+        'mfa-no-pending-enrolment', 'mfa-not-enabled', 'reauthentication-required',
+        // Tenant
+        'last-role-manager', 'owner-role-locked', 'permission-delegation-denied', 'role-name-taken',
+        'unknown-permission', 'kernel-module', 'unknown-module', 'accent-contrast-insufficient',
+        'unknown-preset', 'logo-invalid', 'logo-too-large',
+        // Platform
+        'break-glass-read-only',
+    ];
+}

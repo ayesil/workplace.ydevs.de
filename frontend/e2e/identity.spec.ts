@@ -1,7 +1,7 @@
 import { execSync } from 'node:child_process';
 import { createHmac, randomBytes } from 'node:crypto';
 import { AxeBuilder } from '@axe-core/playwright';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './fixtures.ts';
 
 interface Account {
   email: string;
@@ -117,9 +117,18 @@ test.describe('@step-01 identity', () => {
       session: Object.keys(sessionStorage),
       cookies: document.cookie,
     }));
-    expect(
-      storage.local.filter((key) => !['i18nextLng', 'workplace.tenant'].includes(key)),
-    ).toEqual([]);
+    // Only preferences may be stored: language, company slug and appearance.
+    const preferences = new Set([
+      'i18nextLng',
+      'workplace.tenant',
+      'workplace.tenantPreset',
+      'workplace.preset',
+      'workplace.theme',
+      'workplace.density',
+      'workplace.sidebar',
+      'workplace.panelWidth',
+    ]);
+    expect(storage.local.filter((key) => !preferences.has(key))).toEqual([]);
     expect(storage.session).toEqual([]);
     expect(storage.cookies).not.toContain('wp_session');
     await expectNoAxeViolations(page);
@@ -131,7 +140,8 @@ test.describe('@step-01 identity', () => {
     await expect(page.getByText(`Sie arbeiten in ${user.tenantName}`)).toBeVisible();
     await expectNoAxeViolations(page);
 
-    await page.getByRole('banner').getByRole('button', { name: 'Abmelden' }).click();
+    await page.getByRole('button', { name: 'Benutzermenü von E2E Nutzer' }).click();
+    await page.getByRole('menuitem', { name: 'Abmelden' }).click();
     await expect(page.getByRole('heading', { level: 1, name: 'Anmelden' })).toBeVisible();
     await page.goto('/');
     await expect(page).toHaveURL(/\/login/);
@@ -146,7 +156,7 @@ test.describe('@step-01 identity', () => {
     ).toBeVisible();
     await expectNoAxeViolations(page);
 
-    await page.getByLabel('Code').fill(totp(user.totpSecret ?? ''));
+    await page.getByLabel('Ziffer 1 von 6').fill(totp(user.totpSecret ?? ''));
     await page.getByRole('button', { name: 'Bestätigen' }).click();
     await expect(
       page.getByRole('heading', { level: 1, name: 'Willkommen, E2E Nutzer' }),
@@ -167,7 +177,10 @@ test.describe('@step-01 identity', () => {
     const resetPage = await other.newPage();
     await resetPage.goto('/login');
     await resetPage.getByRole('link', { name: 'Passwort vergessen?' }).click();
-    await resetPage.getByLabel('E-Mail-Adresse').fill(user.email);
+    await expect(
+      resetPage.getByRole('heading', { level: 1, name: 'Passwort vergessen' }),
+    ).toBeVisible();
+    await resetPage.getByLabel('E-Mail-Adresse', { exact: true }).fill(user.email);
     await expectNoAxeViolations(resetPage);
     await resetPage.getByRole('button', { name: 'Link senden' }).click();
     await expect(resetPage.getByRole('status')).toContainText(
@@ -203,7 +216,7 @@ test.describe('@step-01 identity', () => {
     await signIn(page, user.email, user.password, '/login?returnTo=%2Fme%2Fsecurity');
     const sessions = page.getByRole('list');
     await sessions.getByRole('button', { name: 'Abmelden' }).click();
-    const dialog = page.getByRole('dialog');
+    const dialog = page.getByRole('alertdialog');
     await expect(dialog).toBeVisible();
     await expectNoAxeViolations(page);
     await dialog.getByRole('button', { name: 'Abmelden' }).click();

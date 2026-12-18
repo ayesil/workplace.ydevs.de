@@ -48,19 +48,23 @@ describe('security page', () => {
     renderApp('/me/security');
 
     expect(await screen.findByText('Firefox auf Linux')).toBeInTheDocument();
-    expect(screen.getByText('(Dieses Gerät)')).toBeInTheDocument();
+    expect(screen.getByText('Dieses Gerät')).toBeInTheDocument();
     expect(screen.getByText('Netzwerk: 192.0.2.0/24')).toBeInTheDocument();
 
-    const list = screen.getByRole('list');
+    const list = within(screen.getByRole('region', { name: 'Angemeldete Geräte' })).getByRole(
+      'list',
+    );
     await userEvent.click(within(list).getByRole('button', { name: 'Abmelden' }));
-    const dialog = await screen.findByRole('dialog', { name: 'Safari auf iOS wirklich abmelden?' });
+    const dialog = await screen.findByRole('alertdialog', {
+      name: 'Safari auf iOS wirklich abmelden?',
+    });
     await userEvent.click(within(dialog).getByRole('button', { name: 'Abbrechen' }));
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
 
     await userEvent.click(within(list).getByRole('button', { name: 'Abmelden' }));
     await userEvent.click(
       within(
-        await screen.findByRole('dialog', { name: 'Safari auf iOS wirklich abmelden?' }),
+        await screen.findByRole('alertdialog', { name: 'Safari auf iOS wirklich abmelden?' }),
       ).getByRole('button', {
         name: 'Abmelden',
       }),
@@ -82,7 +86,7 @@ describe('security page', () => {
     await userEvent.click(
       await screen.findByRole('button', { name: 'Alle anderen Geräte abmelden' }),
     );
-    const dialog = await screen.findByRole('dialog', {
+    const dialog = await screen.findByRole('alertdialog', {
       name: 'Alle anderen Geräte wirklich abmelden?',
     });
     await userEvent.click(

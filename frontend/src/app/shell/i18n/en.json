@@ -1,0 +1,79 @@
+{
+  "routeLoaded": "{title} loaded",
+  "nav": {
+    "label": "Main navigation",
+    "home": "Home",
+    "branding": "Branding",
+    "collapse": "Collapse sidebar",
+    "expand": "Expand sidebar",
+    "menu": "Menu",
+    "groups": {
+      "work": "Work",
+      "knowledge": "Knowledge",
+      "organisation": "Organisation",
+      "admin": "Administration"
+    }
+  },
+  "top": {
+    "userMenu": "User menu of {name}",
+    "appearance": "Appearance",
+    "security": "Security",
+    "shortcuts": "Keyboard shortcuts",
+    "theme": "Colour scheme",
+    "language": "Language",
+    "logout": "Sign out",
+    "breakGlass": "Support access active: read only."
+  },
+  "theme": {
+    "system": "Same as system",
+    "light": "Light",
+    "dark": "Dark",
+    "high-contrast": "High contrast"
+  },
+  "preset": {
+    "label": "Design",
+    "tenant": "Company default ({name})",
+    "calm-teal": "Calm teal",
+    "graphite-indigo": "Graphite indigo",
+    "warm-sage": "Warm sage"
+  },
+  "density": {
+    "label": "Density",
+    "comfortable": "Comfortable",
+    "compact": "Compact"
+  },
+  "panel": {
+    "close": "Close side panel",
+    "resize": "Side panel width",
+    "shortcuts": {
+      "title": "Keyboard shortcuts",
+      "skip": "Skip to content: Tab on a new page",
+      "sidebar": "Collapse or expand the sidebar: [",
+      "toasts": "Go to notifications: F6",
+      "close": "Close a dialog or side panel: Escape"
+    }
+  },
+  "appearance": {
+    "title": "Appearance",
+    "intro": "Your choice applies on this device. A later step saves it in your profile."
+  },
+  "errors": {
+    "notFound": {
+      "title": "Page not found",
+      "text": "The page does not exist or no longer exists. Check the address or start on the home page."
+    },
+    "forbidden": {
+      "title": "No access",
+      "text": "You do not have permission for this page. Ask your administrators if you need it."
+    },
+    "server": {
+      "title": "Something went wrong",
+      "text": "This was not your fault. Please try again in a moment."
+    },
+    "offline": {
+      "title": "No connection",
+      "text": "You are offline. The page reloads by itself when the connection is back."
+    },
+    "home": "Go to the start page"
+  }
+}

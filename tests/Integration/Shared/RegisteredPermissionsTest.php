@@ -20,11 +20,16 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 #[Group('step-01')]
 final class RegisteredPermissionsTest extends KernelTestCase
 {
-    /** Routes that need a session but no permission: the own profile and logout. */
+    /** Routes that need a session but no permission: the own profile, logout and the tenant branding every member sees. */
     private const array WITHOUT_PERMISSION = [
         'api_auth_break_glass',
         'api_auth_session',
         'api_auth_tenant',
+        'api_auth_tenant_logo',
+        'api_auth_invitation',
+        'api_auth_invitation_accept',
+        'api_tenant_branding',
+        'api_tenant_branding_logo',
         'api_auth_csrf',
         'api_auth_login',
         'api_auth_logout',

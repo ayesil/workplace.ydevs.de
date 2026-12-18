@@ -54,6 +54,8 @@ frontend/
 - Lists can be filtered, sorted and searched, and they persist that state in the URL so it can be shared.
 - Use keyboard shortcuts through a central registry and show them in the command palette (`⌘K` / `Ctrl+K`).
 
+How to add a shared component, step by step: [guide](../06-guides/how-to-add-a-component.md).
+
 ## 4. Accessibility
 
 - Use semantic HTML first. Use ARIA only when semantics cannot express the meaning.

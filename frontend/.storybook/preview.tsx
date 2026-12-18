@@ -1,5 +1,7 @@
 import type { Decorator, Preview } from '@storybook/react-vite';
 import '../src/styles/globals.css';
+import { PRESETS } from '../src/styles/tokens/presets';
+import { AppearanceRoot } from './AppearanceRoot';
 import { LocaleRoot } from './LocaleRoot';
 
 const withI18n: Decorator = (Story, context) => (
@@ -8,9 +10,42 @@ const withI18n: Decorator = (Story, context) => (
   </LocaleRoot>
 );
 
+const withAppearance: Decorator = (Story, context) => {
+  const preset: unknown = context.globals['preset'];
+  const theme: unknown = context.globals['theme'];
+
+  return (
+    <AppearanceRoot preset={preset} theme={theme}>
+      <Story />
+    </AppearanceRoot>
+  );
+};
+
 const preview: Preview = {
-  decorators: [withI18n],
+  decorators: [withI18n, withAppearance],
   globalTypes: {
+    preset: {
+      description: 'Theme preset',
+      toolbar: {
+        title: 'Preset',
+        icon: 'paintbrush',
+        items: PRESETS.map((preset) => ({ value: preset, title: preset })),
+        dynamicTitle: true,
+      },
+    },
+    theme: {
+      description: 'Theme',
+      toolbar: {
+        title: 'Theme',
+        icon: 'contrast',
+        items: [
+          { value: 'light', title: 'Light' },
+          { value: 'dark', title: 'Dark' },
+          { value: 'high-contrast', title: 'High contrast' },
+        ],
+        dynamicTitle: true,
+      },
+    },
     locale: {
       description: 'UI language',
       toolbar: {
@@ -24,7 +59,7 @@ const preview: Preview = {
       },
     },
   },
-  initialGlobals: { locale: 'de' },
+  initialGlobals: { locale: 'de', preset: 'calm-teal', theme: 'light' },
   parameters: {
     layout: 'fullscreen',
     controls: { expanded: true },

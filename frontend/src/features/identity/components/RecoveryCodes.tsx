@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert } from '@/ui/Alert';
+import { Button } from '@/ui/Button';
+import { InlineAlert } from '@/ui/Feedback';
+import { Heading, Text } from '@/ui/Typography';
 
 interface RecoveryCodesProps {
   codes: readonly string[];
@@ -25,33 +27,43 @@ export function RecoveryCodes({ codes, onDone }: RecoveryCodesProps) {
   );
 
   return (
-    <section aria-labelledby="recovery-codes-title">
-      <h3 id="recovery-codes-title">{t('security.recovery.title')}</h3>
-      <p>{t('security.recovery.intro')}</p>
-      <ol className="recovery-codes">
+    <section aria-labelledby="recovery-codes-title" className="ui-stack" data-gap="4">
+      <Heading level={3} size="lg" id="recovery-codes-title">
+        {t('security.recovery.title')}
+      </Heading>
+      <Text>{t('security.recovery.intro')}</Text>
+      <ol className="recovery-codes" translate="no">
         {codes.map((code) => (
           <li key={code}>
             <code>{code}</code>
           </li>
         ))}
       </ol>
-      <button
-        type="button"
-        onClick={() => {
-          void navigator.clipboard.writeText(text).then(() => {
-            setCopied(true);
-          });
-        }}
-      >
-        {t('security.recovery.copy')}
-      </button>
-      <a href={url} download="workplace-recovery-codes.txt">
-        {t('security.recovery.download')}
-      </a>
-      {copied ? <Alert tone="success">{t('security.recovery.copied')}</Alert> : null}
-      <button type="button" onClick={onDone}>
-        {t('security.recovery.done')}
-      </button>
+      <div className="ui-stack" data-direction="row" data-gap="2" data-align="center">
+        <Button
+          onClick={() => {
+            void navigator.clipboard.writeText(text).then(() => {
+              setCopied(true);
+            });
+          }}
+        >
+          {t('security.recovery.copy')}
+        </Button>
+        <a
+          className="ui-button"
+          data-variant="secondary"
+          href={url}
+          download="workplace-recovery-codes.txt"
+        >
+          {t('security.recovery.download')}
+        </a>
+      </div>
+      {copied ? <InlineAlert tone="success">{t('security.recovery.copied')}</InlineAlert> : null}
+      <div>
+        <Button variant="primary" onClick={onDone}>
+          {t('security.recovery.done')}
+        </Button>
+      </div>
     </section>
   );
 }

@@ -31,6 +31,7 @@ enum AuditAction: string
     case BreakGlassStarted = 'break_glass.started';
     case BreakGlassEnded = 'break_glass.ended';
     case PlatformAccess = 'platform.access';
+    case BrandingUpdated = 'branding.updated';
 
     /**
      * @return list<string>
@@ -51,6 +52,7 @@ enum AuditAction: string
             self::BreakGlassStarted => ['grantId', 'reason', 'ticket', 'minutes'],
             self::BreakGlassEnded => ['grantId', 'endReason'],
             self::PlatformAccess => ['reason', 'tenantId'],
+            self::BrandingUpdated => ['oldPreset', 'newPreset', 'oldAccentColour', 'newAccentColour', 'logoChanged'],
             default => [],
         };
     }

@@ -1,13 +1,14 @@
 {
   "login": {
     "title": "Sign in",
-    "tenantTitle": "Sign in to {{tenant}}",
+    "tenantTitle": "Sign in to {tenant}",
     "identifier": "E-mail address or personnel number",
     "password": "Password",
     "submit": "Sign in",
     "submitting": "Signing in …",
     "forgot": "Forgot your password?",
-    "required": "Please fill in this field."
+    "required": "Please fill in this field.",
+    "logoAlt": "Logo of {tenant}"
   },
   "mfa": {
     "title": "Confirm sign-in",
@@ -25,7 +26,8 @@
     "email": "E-mail address",
     "submit": "Send link",
     "sent": "If an account exists for this address, an e-mail is on its way. The link works for 30 minutes.",
-    "back": "Back to sign-in"
+    "back": "Back to sign-in",
+    "invalidEmail": "Please enter a valid e-mail address."
   },
   "reset": {
     "title": "Set a new password",
@@ -39,22 +41,21 @@
   },
   "security": {
     "title": "Security",
-    "loading": "Loading …",
     "loadError": "The data could not be loaded.",
-    "retry": "Try again",
     "cancel": "Cancel",
     "sessions": {
       "title": "Signed-in devices",
       "current": "This device",
-      "lastSeen": "Last active: {{time}}",
-      "network": "Network: {{network}}",
+      "lastSeen": "Last active: {time}",
+      "network": "Network: {network}",
       "revoke": "Sign out",
-      "revokeConfirm": "Sign out {{device}}?",
+      "revokeConfirm": "Sign out {device}?",
       "revokeOthers": "Sign out all other devices",
       "revokeOthersConfirm": "Sign out all other devices?",
-      "revokedOthers": "Sessions ended: {{count}}",
+      "revokedOthers": "Sessions ended: {count}",
       "revoked": "The device is signed out.",
-      "empty": "You are signed in on this device only."
+      "empty": "You are signed in on this device only.",
+      "revokeHint": "The device has to sign in again. Unsaved input on it is lost."
     },
     "password": {
       "title": "Change password",
@@ -67,7 +68,7 @@
       "title": "Two-factor sign-in",
       "on": "On: every sign-in asks for a code from your authenticator app.",
       "off": "Off. A second factor protects your account much better.",
-      "codesLeft": "Recovery codes left: {{count}}",
+      "codesLeft": "Recovery codes left: {count}",
       "enable": "Set up two-factor sign-in",
       "disable": "Turn off two-factor sign-in",
       "disabled": "Two-factor sign-in is off.",
@@ -95,30 +96,13 @@
     }
   },
   "shell": {
-    "nav": "Main navigation",
-    "home": "Home",
-    "security": "Security",
-    "logout": "Sign out",
     "tenant": "Company",
-    "switch": "Switch company",
-    "breakGlass": "Support access (read only)"
+    "switch": "Switch company"
   },
   "expired": {
     "title": "Session expired",
     "intro": "Your session has expired. Please sign in again. Your input on this page stays.",
     "toLogin": "Go to the sign-in page"
-  },
-  "problem": {
-    "invalid-credentials": "The sign-in details are not correct.",
-    "too-many-requests": "Too many attempts. Please wait {{seconds}} seconds.",
-    "mfa-invalid-code": "The code is not valid.",
-    "mfa-attempts-exceeded": "Too many wrong codes. Please sign in again.",
-    "mfa-already-enabled": "Two-factor sign-in is already on.",
-    "reauthentication-required": "Please confirm your password first.",
-    "forbidden": "You do not have permission for this.",
-    "not-found": "Not found.",
-    "validation-failed": "Please check your input.",
-    "error": "Something went wrong. Please try again."
   },
   "validation": {
     "password": {
@@ -129,5 +113,19 @@
     "reset_token": {
       "invalid": "The link is not valid or has expired."
     }
+  },
+  "invite": {
+    "title": "Accept invitation",
+    "intro": "{inviter} invites you to {tenant}. Choose your name and a password.",
+    "displayName": "Your name",
+    "password": "Password",
+    "terms": "I accept the terms of use and have read the privacy notice.",
+    "termsDetails": "Read the terms of use and the privacy notice",
+    "termsPlaceholder": "The final texts are published before the pilot. Until then the agreement with your company applies.",
+    "termsRequired": "Please accept the terms of use.",
+    "submit": "Create account",
+    "invalid": "This invitation is not valid or has expired. Ask the person who invited you for a new invitation.",
+    "done": "Your account is ready. Sign in now.",
+    "toLogin": "Go to sign-in"
   }
 }

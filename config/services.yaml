@@ -49,3 +49,6 @@ when@test:
             resource: '../tests/Fixtures/OpenApi/'
         App\Tests\Fixtures\Messenger\:
             resource: '../tests/Fixtures/Messenger/'
+        App\Tests\Fixtures\Invitation\FixtureInvitations:
+            public: true
+        App\Tenant\Application\Invitation\Invitations: '@App\Tests\Fixtures\Invitation\FixtureInvitations'

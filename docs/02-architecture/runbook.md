@@ -45,6 +45,8 @@
 
 ## 3. Deploy and roll back
 
+- Staging also gets Storybook at `https://staging.workplace.ydevs.de/storybook/` (`deploy:storybook`, S02-O02). It uses the staging Verzeichnisschutz; it is never deployed to live.
+
 | Action | Command |
 | --- | --- |
 | Deploy staging from your machine | `vendor/bin/dep deploy staging` (needs `.env.deploy.local`) |

@@ -1,5 +1,5 @@
 import { AxeBuilder } from '@axe-core/playwright';
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures.ts';
 
 test.describe('@step-00 smoke', () => {
   test('the start page asks for a sign-in, in German or English', async ({ page }) => {

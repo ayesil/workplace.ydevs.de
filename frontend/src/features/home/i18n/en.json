@@ -1,5 +1,4 @@
 {
-  "eyebrow": "Workplace",
-  "title": "Welcome, {{name}}",
-  "text": "You are working in {{tenant}}. The modules follow in the next steps."
+  "title": "Welcome, {name}",
+  "text": "You are working in {tenant}. The modules follow in the next steps."
 }

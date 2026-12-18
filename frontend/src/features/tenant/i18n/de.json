@@ -1,0 +1,39 @@
+{
+  "branding": {
+    "title": "Erscheinungsbild",
+    "description": "Standard-Design, Akzentfarbe und Logo für alle Mitglieder. Jede Person kann unter „Darstellung“ ein anderes Design wählen.",
+    "preset": "Standard-Design",
+    "accent": {
+      "label": "Akzentfarbe",
+      "hint": "Für Schaltflächen, Links und Markierungen. Die Farbe muss mit weißer Schrift gut lesbar sein.",
+      "custom": "Eigene Akzentfarbe verwenden",
+      "picker": "Farbe auswählen",
+      "ok": "Gut lesbar: Kontrast {ratio} : 1.",
+      "low": "Zu hell: Kontrast nur {ratio} : 1, benötigt sind mindestens 4,5 : 1.",
+      "suggestion": "Vorschlag: {colour}",
+      "useSuggestion": "Vorschlag übernehmen"
+    },
+    "preview": {
+      "title": "Vorschau",
+      "button": "Hauptaktion",
+      "link": "Ein Link"
+    },
+    "save": "Erscheinungsbild speichern",
+    "saved": "Erscheinungsbild gespeichert.",
+    "logo": {
+      "title": "Logo",
+      "hint": "PNG oder SVG, höchstens 200 KB und 1024 × 1024 Pixel. SVG-Dateien werden von Skripten und externen Verweisen bereinigt.",
+      "file": "Logo-Datei",
+      "upload": "Logo hochladen",
+      "remove": "Logo entfernen",
+      "alt": "Logo von {name}",
+      "uploaded": "Logo gespeichert.",
+      "removed": "Logo entfernt."
+    },
+    "presets": {
+      "calm-teal": "Ruhiges Petrol",
+      "graphite-indigo": "Graphit Indigo",
+      "warm-sage": "Warmes Salbei"
+    }
+  }
+}

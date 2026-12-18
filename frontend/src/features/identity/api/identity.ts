@@ -232,6 +232,40 @@ export function useRegenerateRecoveryCodes() {
   });
 }
 
-export async function fetchTenantName(slug: string): Promise<string> {
-  return data(await api.GET('/api/v1/auth/tenants/{slug}', { params: { path: { slug } } })).name;
+export type TenantInfo = Json<'/api/v1/auth/tenants/{slug}', 'get', 200>;
+
+/** Name and branding of a tenant for its public login page. */
+export async function fetchTenant(slug: string): Promise<TenantInfo> {
+  return data(await api.GET('/api/v1/auth/tenants/{slug}', { params: { path: { slug } } }));
+}
+
+/** The session state, for the shell (break-glass label) and guards. */
+export function useSessionState() {
+  return useQuery(sessionStateQuery);
+}
+
+export type InvitationPreview = Json<'/api/v1/auth/invitations/{token}', 'get', 200>;
+
+export async function fetchInvitation(token: string): Promise<InvitationPreview> {
+  return data(await api.GET('/api/v1/auth/invitations/{token}', { params: { path: { token } } }));
+}
+
+export function useAcceptInvitation() {
+  return useMutation({
+    mutationFn: async (input: {
+      token: string;
+      displayName: string;
+      password: string;
+      acceptTerms: boolean;
+    }) => {
+      await api.POST('/api/v1/auth/invitations/{token}/accept', {
+        params: { path: { token: input.token } },
+        body: {
+          displayName: input.displayName,
+          password: input.password,
+          acceptTerms: input.acceptTerms,
+        },
+      });
+    },
+  });
 }

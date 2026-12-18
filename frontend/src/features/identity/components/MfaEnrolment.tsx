@@ -1,7 +1,9 @@
 import { useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert } from '@/ui/Alert';
-import { Field } from '@/ui/Field';
+import { Button } from '@/ui/Button';
+import { InlineAlert } from '@/ui/Feedback';
+import { OtpField } from '@/ui/Field';
+import { Text } from '@/ui/Typography';
 import { useConfirmTotp, useStartTotp } from '../api/identity';
 import { useProblemText } from './problemText';
 
@@ -20,17 +22,18 @@ export function MfaEnrolment({ onConfirmed }: MfaEnrolmentProps) {
 
   if (start.data === undefined) {
     return (
-      <div>
-        {start.error === null ? null : <Alert tone="error">{problemText(start.error)}</Alert>}
-        <button
-          type="button"
-          disabled={start.isPending}
+      <div className="ui-stack" data-gap="3" data-align="start">
+        {start.error === null ? null : (
+          <InlineAlert tone="danger">{problemText(start.error)}</InlineAlert>
+        )}
+        <Button
+          loading={start.isPending}
           onClick={() => {
             start.mutate();
           }}
         >
           {t('security.mfa.enable')}
-        </button>
+        </Button>
       </div>
     );
   }
@@ -46,28 +49,32 @@ export function MfaEnrolment({ onConfirmed }: MfaEnrolmentProps) {
   };
 
   return (
-    <form noValidate onSubmit={submit}>
-      <p>{t('security.mfa.scan')}</p>
-      <img src={start.data.qrCode} alt={t('security.mfa.qrAlt')} width={240} height={240} />
-      <p>
-        {t('security.mfa.manualKey')}: <code>{start.data.manualKey}</code>
-      </p>
-      {confirm.error === null ? null : <Alert tone="error">{problemText(confirm.error)}</Alert>}
-      <Field
-        label={t('security.mfa.code')}
-        value={code}
-        onChange={(event) => {
-          setCode(event.target.value);
-        }}
-        autoComplete="one-time-code"
-        inputMode="numeric"
-        pattern="[0-9]*"
-        maxLength={6}
-        required
+    <form className="ui-stack" data-gap="4" noValidate onSubmit={submit}>
+      <Text>{t('security.mfa.scan')}</Text>
+      <img
+        className="mfa-qr"
+        src={start.data.qrCode}
+        alt={t('security.mfa.qrAlt')}
+        width={200}
+        height={200}
       />
-      <button type="submit" disabled={confirm.isPending || code.trim().length !== 6}>
-        {t('security.mfa.confirm')}
-      </button>
+      <Text tone="muted" size="sm">
+        {t('security.mfa.manualKey')}: <code translate="no">{start.data.manualKey}</code>
+      </Text>
+      {confirm.error === null ? null : (
+        <InlineAlert tone="danger">{problemText(confirm.error)}</InlineAlert>
+      )}
+      <OtpField label={t('security.mfa.code')} value={code} onChange={setCode} />
+      <div>
+        <Button
+          type="submit"
+          variant="primary"
+          loading={confirm.isPending}
+          disabled={code.length !== 6}
+        >
+          {t('security.mfa.confirm')}
+        </Button>
+      </div>
     </form>
   );
 }

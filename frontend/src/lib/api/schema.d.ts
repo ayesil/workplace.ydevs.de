@@ -312,6 +312,43 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/tenant/branding": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Branding of the active tenant */
+        get: operations["get_api_tenant_branding"];
+        /** Change default preset and accent colour */
+        put: operations["put_api_tenant_branding_change"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tenant/branding/logo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Logo of the active tenant */
+        get: operations["get_api_tenant_branding_logo"];
+        put?: never;
+        /** Upload a new logo (multipart field `logo`) */
+        post: operations["post_api_tenant_branding_logo_change"];
+        /** Remove the logo */
+        delete: operations["delete_api_tenant_branding_logo_remove"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/tenant/entitlements": {
         parameters: {
             query?: never;
@@ -330,6 +367,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/auth/invitations/{token}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Who invites to which company */
+        get: operations["get_api_auth_invitation"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/invitations/{token}/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Accept an invitation: display name, password, terms */
+        post: operations["post_api_auth_invitation_accept"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/tenants/{slug}": {
         parameters: {
             query?: never;
@@ -339,6 +410,23 @@ export interface paths {
         };
         /** Public name of a tenant for its login page */
         get: operations["get_api_auth_tenant"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/tenants/{slug}/logo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Public logo of an active tenant */
+        get: operations["get_api_auth_tenant_logo"];
         put?: never;
         post?: never;
         delete?: never;
@@ -464,6 +552,13 @@ export interface components {
             permissions: string[];
             memberCount: number;
         };
+        Branding: {
+            /** @enum {string} */
+            preset: "calm-teal" | "graphite-indigo" | "warm-sage";
+            /** @example #0F6E8C */
+            accentColour: string | null;
+            logoUrl: string | null;
+        };
         Entitlements: {
             items: {
                 module: string;
@@ -493,11 +588,25 @@ export interface components {
             /** @default  */
             tenantId: string;
         };
+        BrandingRequest: {
+            /** @default  */
+            preset: string;
+            /** @default null */
+            accentColour: string | null;
+        };
         EntitlementsRequest: {
             /** @default [] */
             modules: {
                 [key: string]: boolean;
             };
+        };
+        AcceptInvitationRequest: {
+            /** @default  */
+            displayName: string;
+            /** @default  */
+            password: string;
+            /** @default false */
+            acceptTerms: boolean;
         };
         RoleRequest: {
             /** @default null */
@@ -1208,6 +1317,141 @@ export interface operations {
             };
         };
     };
+    get_api_tenant_branding: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Default preset, accent colour and logo URL. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Branding"];
+                };
+            };
+        };
+    };
+    put_api_tenant_branding_change: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    preset: "calm-teal" | "graphite-indigo" | "warm-sage";
+                    /** @example #0F6E8C */
+                    accentColour?: string | null;
+                };
+            };
+        };
+        responses: {
+            /** @description The new branding. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Branding"];
+                };
+            };
+            /** @description `unknown-preset`, or `accent-contrast-insufficient` with `suggestion`. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    get_api_tenant_branding_logo: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description PNG or sanitised SVG. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No logo. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    post_api_tenant_branding_logo_change: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    logo: string;
+                };
+            };
+        };
+        responses: {
+            /** @description The new branding. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Branding"];
+                };
+            };
+            /** @description `logo-invalid` or `logo-too-large`. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    delete_api_tenant_branding_logo_remove: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The new branding. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Branding"];
+                };
+            };
+        };
+    };
     get_api_tenant_entitlements: {
         parameters: {
             query?: never;
@@ -1268,6 +1512,90 @@ export interface operations {
             };
         };
     };
+    get_api_auth_invitation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description A valid invitation. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        tenantSlug: string;
+                        tenantName: string;
+                        inviterName: string;
+                        email: string | null;
+                    };
+                };
+            };
+            /** @description Unknown, used or expired invitation (one answer for all). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Too many lookups from this address. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    post_api_auth_invitation_accept: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    displayName: string;
+                    /** Format: password */
+                    password: string;
+                    acceptTerms: boolean;
+                };
+            };
+        };
+        responses: {
+            /** @description Account created; sign in next. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown, used or expired invitation. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation failed (password policy, terms). */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     get_api_auth_tenant: {
         parameters: {
             query?: never;
@@ -1288,10 +1616,40 @@ export interface operations {
                     "application/json": {
                         slug: string;
                         name: string;
+                        preset: string;
+                        accentColour: string | null;
+                        logoUrl: string | null;
                     };
                 };
             };
             /** @description Unknown or suspended tenant. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    get_api_auth_tenant_logo: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description PNG or sanitised SVG. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown or suspended tenant, or no logo. */
             404: {
                 headers: {
                     [name: string]: unknown;

@@ -28,6 +28,7 @@ final class RolesTest extends WebTestCase
             'identity.mfa.manage_own',
             'identity.password.change_own',
             'identity.session.manage_own',
+            'tenant.branding.manage',
             'tenant.entitlement.manage',
             'tenant.role.manage',
             'tenant.role.view',

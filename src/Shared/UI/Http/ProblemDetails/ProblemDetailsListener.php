@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Shared\UI\Http\ProblemDetails;
 
 use App\Shared\Application\Problem\ProblemAware;
+use App\Shared\Application\Problem\ProblemExtensions;
 use App\Shared\Application\Problem\RetryAfter;
 use App\Shared\Domain\Exception\InvalidIdentifier;
 use App\Shared\Domain\Exception\ResourceNotFound;
@@ -107,6 +108,7 @@ final readonly class ProblemDetailsListener
             instance: $request->getPathInfo(),
             requestId: RequestId::of($request),
             violations: $violations,
+            extensions: $throwable instanceof ProblemExtensions ? $throwable->problemExtensions() : [],
         );
 
         $headers = ['Content-Type' => ProblemDetails::CONTENT_TYPE];

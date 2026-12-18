@@ -1,14 +1,17 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useRouterState } from '@tanstack/react-router';
-import { useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { reloadTo } from '@/lib/navigation';
 import { onSessionExpired } from '@/lib/session/sessionEvents';
 import { Dialog } from '@/ui/Dialog';
+import { Skeleton, SkeletonGroup } from '@/ui/Feedback';
 import { keys, meQuery, type Me } from '../api/identity';
-import { rememberedTenant } from '../rememberedTenant';
-import { LoginForm } from './LoginForm';
-import { MfaChallengeForm } from './MfaChallengeForm';
+
+// The sign-in forms (and their validation libraries) load on the first 401 only.
+const ExpiredSignIn = lazy(async () =>
+  import('./ExpiredSignIn').then((module) => ({ default: module.ExpiredSignIn })),
+);
 
 /**
  * A 401 during use opens this dialog over the page. The page stays mounted,
@@ -56,9 +59,16 @@ export function SessionExpiredDialog() {
   return (
     <Dialog open={open} title={t('expired.title')} onClose={close}>
       <p>{t('expired.intro')}</p>
-      {step === 'login' ? (
-        <LoginForm
-          fallbackTenant={rememberedTenant()}
+      <Suspense
+        fallback={
+          <SkeletonGroup>
+            <Skeleton />
+            <Skeleton />
+          </SkeletonGroup>
+        }
+      >
+        <ExpiredSignIn
+          step={step}
           onSignedIn={(status) => {
             if (status === 'mfa_required') {
               setStep('mfa');
@@ -68,15 +78,12 @@ export function SessionExpiredDialog() {
               void finish();
             }
           }}
-        />
-      ) : (
-        <MfaChallengeForm
           onVerified={() => void finish()}
           onRestart={() => {
             setStep('login');
           }}
         />
-      )}
+      </Suspense>
       <p>
         <a href={`/login?returnTo=${encodeURIComponent(href)}`}>{t('expired.toLogin')}</a>
       </p>

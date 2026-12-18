@@ -8,6 +8,11 @@ All notable changes are listed here. Entries follow [Conventional Commits](https
 
 - Platform kernel (Step 01): tenants and memberships with enforced tenant isolation, sign-in with e-mail or personnel number (tenant login URL), database sessions with a session list, password reset and change, TOTP MFA with recovery codes and re-authentication, roles and permissions with templates, module entitlements, tenant security policy, transactional outbox, append-only audit log with hash chains (ADR-0010, ADR-0011), read-only break-glass access.
 - Frontend: sign-in, MFA, password reset, security page, tenant switcher and session-expired dialog (German and English).
+- Design system and app shell (Step 02): W3C design tokens with three theme presets (`calm-teal`, `graphite-indigo`, `warm-sage`) in light, dark and high contrast, density and module colours (ADR-0012); self-hosted Inter; UI component library with Storybook docs; app shell with collapsible sidebar, user menu, context panel, mobile bottom bar, skip link and route announcements; appearance page; error pages for 403, 404, 500 and offline.
+- Tenant branding: default preset, accent colour with contrast check and suggestion, logo upload with SVG sanitising (`/api/v1/tenant/branding`, permission `tenant.branding.manage`, audit `branding.updated`).
+- Invitation lookup and accept endpoints with the Step 03 contract stubbed; invite-accept page.
+- German and English text for every server problem (`app:problems:dump`, `problems` namespace).
+- Quality gate: visual regression of all stories and the shell, Lighthouse budgets, string lint, ICU validation, CSP-violation check in every E2E test.
 
 ### Changed
 
@@ -15,6 +20,7 @@ All notable changes are listed here. Entries follow [Conventional Commits](https
 
 ### Security
 
+- Styles injected at runtime need a per-response CSP nonce; zod runs without `eval` (`jitless`).
 - Symfony 8.2.1 → 8.2.2: fixes the advisories published on 2026-12-16 (among them CVE-2026-151738 in `symfony/validator` and CVE-2026-151742 in `symfony/workflow`).
 
 ## step-00-done — 2026-12-15

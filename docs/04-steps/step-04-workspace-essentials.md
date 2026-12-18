@@ -93,7 +93,7 @@
 - [ ] S04-F04 Universal create button `+` in top bar and mobile floating button: menu of permitted create actions grouped by module; empty when none (button hidden).
 - [ ] S04-F05 `CommandPalette` component (Storybook per Step 02 standard): opens with `⌘K`/`Ctrl+K` and `/`, sections Navigation, Aktionen, Ergebnisse, recent items, full keyboard control, screen-reader announcements of result counts.
 - [ ] S04-F06 Search results page with type tabs, highlighted matches (safe, server-provided offsets), filters, pagination, and a "no results" state with spelling hint and directory suggestion.
-- [ ] S04-F07 Profile page and preferences: language, theme, density, reduced motion, start page, notification matrix per type × channel, quiet hours, digest frequency; changes apply instantly and persist.
+- [ ] S04-F07 Profile page and preferences: language, theme, theme preset (Step 02), density, reduced motion, start page, notification matrix per type × channel, quiet hours, digest frequency; changes apply instantly and persist.
 - [ ] S04-F08 People directory: cards and list views, filters, skill/language chips, contact actions (mailto/tel only if visible), "Wer spricht Polnisch?" style skill search works through global search.
 - [ ] S04-F09 Interactive org chart: lazy-expanding tree, zoom/pan with keyboard alternatives, accessible list view fallback (tree with `aria-expanded`), focus on "Ich" by default.
 - [ ] S04-F10 `FileDrop` component (drag & drop + button, progress, cancel, validation messages before upload) and `FileList` with download through signed URLs; Storybook docs.

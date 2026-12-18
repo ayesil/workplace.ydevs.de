@@ -20,6 +20,8 @@ final readonly class TenantPermissions implements PermissionProvider
 
     public const string ENTITLEMENT_MANAGE = 'tenant.entitlement.manage';
 
+    public const string BRANDING_MANAGE = 'tenant.branding.manage';
+
     public function permissions(): array
     {
         return [
@@ -28,6 +30,7 @@ final readonly class TenantPermissions implements PermissionProvider
             new PermissionDefinition(self::ROLE_VIEW, 'View roles and their permissions', [RoleTemplate::Owner, RoleTemplate::Admin], true),
             new PermissionDefinition(self::ROLE_MANAGE, 'Create, change and assign roles', [RoleTemplate::Owner, RoleTemplate::Admin], true),
             new PermissionDefinition(self::ENTITLEMENT_MANAGE, 'Enable or disable modules', [RoleTemplate::Owner], true),
+            new PermissionDefinition(self::BRANDING_MANAGE, 'Change the default theme preset, accent colour and logo', [RoleTemplate::Owner, RoleTemplate::Admin], true),
         ];
     }
 }
