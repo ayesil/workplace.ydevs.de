@@ -36,10 +36,18 @@ for (const width of WIDTHS) {
       await page.getByRole('button', { name: 'Anmelden' }).click();
       await expect(page.getByRole('heading', { level: 1, name: /Willkommen/ })).toBeVisible();
       await settle(page);
-      // The E2E company name has a random suffix.
-      await expect(page).toHaveScreenshot(`home--${String(width)}--${theme}.png`, {
-        mask: [page.getByText(/E2E Firma/), page.locator('.shell__brand .ui-avatar')],
+      // The E2E company name has a random suffix that changes its width; a fixed
+      // synthetic name keeps the screenshot stable.
+      await page.evaluate(() => {
+        const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+        for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) {
+          node.textContent = (node.textContent ?? '').replace(/E2E Firma \w+/g, 'Muster GmbH');
+        }
+        for (const avatar of document.querySelectorAll('.shell__brand .ui-avatar')) {
+          avatar.textContent = 'MG';
+        }
       });
+      await expect(page).toHaveScreenshot(`home--${String(width)}--${theme}.png`);
     });
   }
 }
