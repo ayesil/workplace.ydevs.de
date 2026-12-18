@@ -6,9 +6,12 @@ namespace App\Tenant\Application\Api;
 
 use App\Shared\Application\Permission\RoleTemplate;
 use App\Shared\Application\Tenancy\TenantContext;
+use App\Shared\Domain\Exception\ResourceNotFound;
+use App\Shared\Domain\Id\MembershipId;
 use App\Shared\Domain\Id\UserId;
 use App\Shared\Domain\Tenancy\TenantId;
 use App\Tenant\Domain\MembershipRepository;
+use App\Tenant\Domain\MembershipStatus;
 use App\Tenant\Domain\Role\Role;
 use App\Tenant\Domain\Role\RoleRepository;
 use App\Tenant\Domain\Tenant;
@@ -39,6 +42,16 @@ final readonly class TenantDirectory
         }
 
         return $tenant instanceof Tenant && $tenant->isActive() ? $tenant->id() : null;
+    }
+
+    /** Whether $membership belongs to the current tenant and is not removed. */
+    public function isMember(MembershipId $membership): bool
+    {
+        try {
+            return MembershipStatus::Removed !== $this->memberships->get($membership)->status();
+        } catch (ResourceNotFound) {
+            return false;
+        }
     }
 
     public function name(TenantId $tenant): ?string

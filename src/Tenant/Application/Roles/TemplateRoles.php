@@ -27,6 +27,7 @@ final readonly class TemplateRoles
         'admin' => 'Administrator/in',
         'employee' => 'Mitarbeiter/in',
         'auditor' => 'Prüfer/in',
+        'hr' => 'Personal',
     ];
 
     public function __construct(

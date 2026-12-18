@@ -743,6 +743,717 @@
                 }
             }
         },
+        "/api/v1/organisation/company": {
+            "get": {
+                "tags": [
+                    "Organisation"
+                ],
+                "summary": "Company data of the current tenant",
+                "operationId": "get_api_organisation_company",
+                "responses": {
+                    "200": {
+                        "description": "Company data.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Company"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "patch": {
+                "tags": [
+                    "Organisation"
+                ],
+                "summary": "Change company data",
+                "operationId": "patch_api_organisation_company_update",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CompanyInput"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Updated.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Company"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Invalid field."
+                    }
+                }
+            }
+        },
+        "/api/v1/organisation/departments": {
+            "get": {
+                "tags": [
+                    "Organisation"
+                ],
+                "summary": "List departments as a flat tree",
+                "operationId": "get_api_organisation_departments",
+                "responses": {
+                    "200": {
+                        "description": "Departments in tree order: every parent before its children.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "required": [
+                                        "items"
+                                    ],
+                                    "properties": {
+                                        "items": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/Department"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "post": {
+                "tags": [
+                    "Organisation"
+                ],
+                "summary": "Create a department",
+                "operationId": "post_api_organisation_departments_create",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/DepartmentInput"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Created.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Department"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "`unit-name-taken` (same name below the same parent)."
+                    },
+                    "422": {
+                        "description": "Invalid field, `unknown-unit`, `unknown-member` or `department-too-deep`."
+                    }
+                }
+            }
+        },
+        "/api/v1/organisation/departments/{id}": {
+            "get": {
+                "tags": [
+                    "Organisation"
+                ],
+                "summary": "Get a department",
+                "operationId": "get_api_organisation_department",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "[0-9a-f]{8}-[0-9a-f]{4}-[13-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The department.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Department"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Not a department of the current tenant."
+                    }
+                }
+            },
+            "delete": {
+                "tags": [
+                    "Organisation"
+                ],
+                "summary": "Delete an unused department without sub-departments",
+                "operationId": "delete_api_organisation_department_delete",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "[0-9a-f]{8}-[0-9a-f]{4}-[13-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Deleted."
+                    },
+                    "404": {
+                        "description": "Not a department of the current tenant."
+                    },
+                    "409": {
+                        "description": "`unit-in-use`: it has sub-departments or teams; archive it instead."
+                    }
+                }
+            },
+            "patch": {
+                "tags": [
+                    "Organisation"
+                ],
+                "summary": "Rename, change the head or archive a department",
+                "operationId": "patch_api_organisation_department_update",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "[0-9a-f]{8}-[0-9a-f]{4}-[13-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/DepartmentInput"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Updated.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Department"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Not a department of the current tenant."
+                    },
+                    "409": {
+                        "description": "`unit-name-taken`."
+                    }
+                }
+            }
+        },
+        "/api/v1/organisation/departments/{id}/move": {
+            "post": {
+                "tags": [
+                    "Organisation"
+                ],
+                "summary": "Move a department below another one (or to the top level)",
+                "operationId": "post_api_organisation_department_move",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "[0-9a-f]{8}-[0-9a-f]{4}-[13-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "parentId": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "format": "uuid"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Moved.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Department"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "`unit-name-taken` below the new parent."
+                    },
+                    "422": {
+                        "description": "`department-cycle`, `department-too-deep` or `unknown-unit`."
+                    }
+                }
+            }
+        },
+        "/api/v1/organisation/locations": {
+            "get": {
+                "tags": [
+                    "Organisation"
+                ],
+                "summary": "List locations",
+                "operationId": "get_api_organisation_locations",
+                "responses": {
+                    "200": {
+                        "description": "Locations sorted by name.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "required": [
+                                        "items"
+                                    ],
+                                    "properties": {
+                                        "items": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/Location"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "post": {
+                "tags": [
+                    "Organisation"
+                ],
+                "summary": "Create a location",
+                "operationId": "post_api_organisation_locations_create",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/LocationInput"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Created.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Location"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "`unit-name-taken`."
+                    },
+                    "422": {
+                        "description": "Invalid field."
+                    }
+                }
+            }
+        },
+        "/api/v1/organisation/locations/{id}": {
+            "get": {
+                "tags": [
+                    "Organisation"
+                ],
+                "summary": "Get a location",
+                "operationId": "get_api_organisation_location",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "[0-9a-f]{8}-[0-9a-f]{4}-[13-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The location.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Location"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Not a location of the current tenant."
+                    }
+                }
+            },
+            "delete": {
+                "tags": [
+                    "Organisation"
+                ],
+                "summary": "Delete an unused location",
+                "operationId": "delete_api_organisation_location_delete",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "[0-9a-f]{8}-[0-9a-f]{4}-[13-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Deleted."
+                    },
+                    "404": {
+                        "description": "Not a location of the current tenant."
+                    },
+                    "409": {
+                        "description": "`unit-in-use`: archive it instead."
+                    }
+                }
+            },
+            "patch": {
+                "tags": [
+                    "Organisation"
+                ],
+                "summary": "Change or archive a location",
+                "operationId": "patch_api_organisation_location_update",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "[0-9a-f]{8}-[0-9a-f]{4}-[13-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/LocationInput"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Updated.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Location"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Not a location of the current tenant."
+                    },
+                    "409": {
+                        "description": "`unit-name-taken`."
+                    }
+                }
+            }
+        },
+        "/api/v1/organisation/teams": {
+            "get": {
+                "tags": [
+                    "Organisation"
+                ],
+                "summary": "List teams",
+                "operationId": "get_api_organisation_teams",
+                "responses": {
+                    "200": {
+                        "description": "Teams sorted by name.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "required": [
+                                        "items"
+                                    ],
+                                    "properties": {
+                                        "items": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/Team"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "post": {
+                "tags": [
+                    "Organisation"
+                ],
+                "summary": "Create a team",
+                "operationId": "post_api_organisation_teams_create",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/TeamInput"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Created.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Team"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "`unit-name-taken`."
+                    },
+                    "422": {
+                        "description": "Invalid field, `unknown-unit` or `unknown-member`."
+                    }
+                }
+            }
+        },
+        "/api/v1/organisation/teams/{id}": {
+            "get": {
+                "tags": [
+                    "Organisation"
+                ],
+                "summary": "Get a team with its members",
+                "operationId": "get_api_organisation_team",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "[0-9a-f]{8}-[0-9a-f]{4}-[13-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The team.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Team"
+                                        },
+                                        {
+                                            "required": [
+                                                "memberIds"
+                                            ],
+                                            "properties": {
+                                                "memberIds": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "string",
+                                                        "format": "uuid"
+                                                    }
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Not a team of the current tenant."
+                    }
+                }
+            },
+            "delete": {
+                "tags": [
+                    "Organisation"
+                ],
+                "summary": "Delete a team",
+                "operationId": "delete_api_organisation_team_delete",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "[0-9a-f]{8}-[0-9a-f]{4}-[13-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Deleted."
+                    },
+                    "404": {
+                        "description": "Not a team of the current tenant."
+                    }
+                }
+            },
+            "patch": {
+                "tags": [
+                    "Organisation"
+                ],
+                "summary": "Change or archive a team",
+                "operationId": "patch_api_organisation_team_update",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "[0-9a-f]{8}-[0-9a-f]{4}-[13-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/TeamInput"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Updated.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Team"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Not a team of the current tenant."
+                    },
+                    "409": {
+                        "description": "`unit-name-taken`."
+                    }
+                }
+            }
+        },
+        "/api/v1/organisation/teams/{id}/members": {
+            "put": {
+                "tags": [
+                    "Organisation"
+                ],
+                "summary": "Replace the members of a team",
+                "operationId": "put_api_organisation_team_members",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "[0-9a-f]{8}-[0-9a-f]{4}-[13-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "membershipIds"
+                                ],
+                                "properties": {
+                                    "membershipIds": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "string",
+                                            "format": "uuid"
+                                        },
+                                        "maxItems": 500
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "204": {
+                        "description": "Members replaced."
+                    },
+                    "404": {
+                        "description": "Not a team of the current tenant."
+                    },
+                    "422": {
+                        "description": "`unknown-member` or too many members."
+                    }
+                }
+            }
+        },
         "/api/v1/auth/break-glass": {
             "post": {
                 "tags": [
@@ -1747,6 +2458,385 @@
                 },
                 "type": "object"
             },
+            "Address": {
+                "required": [
+                    "street",
+                    "postalCode",
+                    "city",
+                    "country"
+                ],
+                "properties": {
+                    "street": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 120
+                    },
+                    "postalCode": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 10
+                    },
+                    "city": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 80
+                    },
+                    "country": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "example": "DE"
+                    }
+                },
+                "type": "object"
+            },
+            "Company": {
+                "required": [
+                    "legalName",
+                    "address",
+                    "vatId",
+                    "defaultLocale",
+                    "timezone"
+                ],
+                "properties": {
+                    "legalName": {
+                        "type": "string"
+                    },
+                    "address": {
+                        "$ref": "#/components/schemas/Address"
+                    },
+                    "vatId": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "defaultLocale": {
+                        "type": "string",
+                        "enum": [
+                            "de",
+                            "en"
+                        ]
+                    },
+                    "timezone": {
+                        "type": "string",
+                        "example": "Europe/Berlin"
+                    }
+                },
+                "type": "object"
+            },
+            "CompanyInput": {
+                "properties": {
+                    "legalName": {
+                        "type": "string",
+                        "maxLength": 160
+                    },
+                    "address": {
+                        "$ref": "#/components/schemas/Address"
+                    },
+                    "vatId": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "example": "DE123456789"
+                    },
+                    "defaultLocale": {
+                        "type": "string",
+                        "enum": [
+                            "de",
+                            "en"
+                        ]
+                    },
+                    "timezone": {
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
+            "Location": {
+                "required": [
+                    "id",
+                    "name",
+                    "bundesland",
+                    "timezone",
+                    "address",
+                    "status"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "bundesland": {
+                        "type": "string",
+                        "enum": [
+                            "DE-BW",
+                            "DE-BY",
+                            "DE-BE",
+                            "DE-BB",
+                            "DE-HB",
+                            "DE-HH",
+                            "DE-HE",
+                            "DE-MV",
+                            "DE-NI",
+                            "DE-NW",
+                            "DE-RP",
+                            "DE-SL",
+                            "DE-SN",
+                            "DE-ST",
+                            "DE-SH",
+                            "DE-TH"
+                        ]
+                    },
+                    "timezone": {
+                        "type": "string"
+                    },
+                    "address": {
+                        "$ref": "#/components/schemas/Address"
+                    },
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "active",
+                            "archived"
+                        ]
+                    }
+                },
+                "type": "object"
+            },
+            "LocationInput": {
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "maxLength": 80
+                    },
+                    "bundesland": {
+                        "type": "string",
+                        "enum": [
+                            "DE-BW",
+                            "DE-BY",
+                            "DE-BE",
+                            "DE-BB",
+                            "DE-HB",
+                            "DE-HH",
+                            "DE-HE",
+                            "DE-MV",
+                            "DE-NI",
+                            "DE-NW",
+                            "DE-RP",
+                            "DE-SL",
+                            "DE-SN",
+                            "DE-ST",
+                            "DE-SH",
+                            "DE-TH"
+                        ]
+                    },
+                    "timezone": {
+                        "type": "string"
+                    },
+                    "address": {
+                        "$ref": "#/components/schemas/Address"
+                    },
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "active",
+                            "archived"
+                        ]
+                    }
+                },
+                "type": "object"
+            },
+            "Department": {
+                "required": [
+                    "id",
+                    "name",
+                    "code",
+                    "parentId",
+                    "depth",
+                    "headMembershipId",
+                    "status"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "code": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "parentId": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "uuid"
+                    },
+                    "depth": {
+                        "type": "integer",
+                        "maximum": 7,
+                        "minimum": 0
+                    },
+                    "headMembershipId": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "uuid"
+                    },
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "active",
+                            "archived"
+                        ]
+                    }
+                },
+                "type": "object"
+            },
+            "DepartmentInput": {
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "maxLength": 80
+                    },
+                    "parentId": {
+                        "description": "Create only; use the move endpoint to change it.",
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "uuid"
+                    },
+                    "code": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 20
+                    },
+                    "headMembershipId": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "uuid"
+                    },
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "active",
+                            "archived"
+                        ]
+                    }
+                },
+                "type": "object"
+            },
+            "Team": {
+                "required": [
+                    "id",
+                    "name",
+                    "description",
+                    "homeDepartmentId",
+                    "leadMembershipId",
+                    "status",
+                    "memberCount"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "description": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "homeDepartmentId": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "uuid"
+                    },
+                    "leadMembershipId": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "uuid"
+                    },
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "active",
+                            "archived"
+                        ]
+                    },
+                    "memberCount": {
+                        "type": "integer"
+                    }
+                },
+                "type": "object"
+            },
+            "TeamInput": {
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "maxLength": 80
+                    },
+                    "description": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 500
+                    },
+                    "homeDepartmentId": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "uuid"
+                    },
+                    "leadMembershipId": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "uuid"
+                    },
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "active",
+                            "archived"
+                        ]
+                    }
+                },
+                "type": "object"
+            },
             "Branding": {
                 "required": [
                     "preset",
@@ -1862,6 +2952,280 @@
                 },
                 "type": "object"
             },
+            "AddressInput": {
+                "properties": {
+                    "street": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "default": null,
+                        "maxLength": 120
+                    },
+                    "postalCode": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "default": null,
+                        "maxLength": 10
+                    },
+                    "city": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "default": null,
+                        "maxLength": 80
+                    },
+                    "country": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "default": "DE"
+                    }
+                },
+                "type": "object"
+            },
+            "CompanyRequest": {
+                "properties": {
+                    "legalName": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "default": null,
+                        "maxLength": 160,
+                        "minLength": 1
+                    },
+                    "address": {
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/AddressInput"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "default": null
+                    },
+                    "vatId": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "pattern": "[A-Z]{2}[A-Z0-9]{2,13}",
+                        "default": null
+                    },
+                    "defaultLocale": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "default": null,
+                        "enum": [
+                            "de",
+                            "en"
+                        ]
+                    },
+                    "timezone": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "default": null
+                    }
+                },
+                "type": "object"
+            },
+            "DepartmentRequest": {
+                "properties": {
+                    "name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "default": null,
+                        "maxLength": 80,
+                        "minLength": 1
+                    },
+                    "parentId": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "default": null
+                    },
+                    "code": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "default": null,
+                        "maxLength": 20
+                    },
+                    "headMembershipId": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "default": null
+                    },
+                    "status": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "default": null,
+                        "enum": [
+                            "active",
+                            "archived"
+                        ]
+                    }
+                },
+                "type": "object"
+            },
+            "MoveDepartmentRequest": {
+                "properties": {
+                    "parentId": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "default": null
+                    }
+                },
+                "type": "object"
+            },
+            "LocationRequest": {
+                "properties": {
+                    "name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "default": null,
+                        "maxLength": 80,
+                        "minLength": 1
+                    },
+                    "bundesland": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "default": null,
+                        "enum": [
+                            "DE-BW",
+                            "DE-BY",
+                            "DE-BE",
+                            "DE-BB",
+                            "DE-HB",
+                            "DE-HH",
+                            "DE-HE",
+                            "DE-MV",
+                            "DE-NI",
+                            "DE-NW",
+                            "DE-RP",
+                            "DE-SL",
+                            "DE-SN",
+                            "DE-ST",
+                            "DE-SH",
+                            "DE-TH"
+                        ]
+                    },
+                    "timezone": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "default": null
+                    },
+                    "address": {
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/AddressInput"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "default": null
+                    },
+                    "status": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "default": null,
+                        "enum": [
+                            "active",
+                            "archived"
+                        ]
+                    }
+                },
+                "type": "object"
+            },
+            "TeamRequest": {
+                "properties": {
+                    "name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "default": null,
+                        "maxLength": 80,
+                        "minLength": 1
+                    },
+                    "description": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "default": null,
+                        "maxLength": 500
+                    },
+                    "homeDepartmentId": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "default": null
+                    },
+                    "leadMembershipId": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "default": null
+                    },
+                    "status": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "default": null,
+                        "enum": [
+                            "active",
+                            "archived"
+                        ]
+                    }
+                },
+                "type": "object"
+            },
+            "TeamMembersRequest": {
+                "properties": {
+                    "membershipIds": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        },
+                        "default": [],
+                        "maxItems": 500
+                    }
+                },
+                "type": "object"
+            },
             "BrandingRequest": {
                 "properties": {
                     "preset": {
@@ -1958,6 +3322,10 @@
         {
             "name": "Me",
             "description": "Me"
+        },
+        {
+            "name": "Organisation",
+            "description": "Organisation"
         },
         {
             "name": "Health",

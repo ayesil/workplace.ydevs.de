@@ -37,6 +37,11 @@ doctrine:
                 is_bundle: false
                 dir: '%kernel.project_dir%/src/Audit/Domain'
                 prefix: 'App\Audit\Domain'
+            Organisation:
+                type: attribute
+                is_bundle: false
+                dir: '%kernel.project_dir%/src/Organisation/Domain'
+                prefix: 'App\Organisation\Domain'
             Platform:
                 type: attribute
                 is_bundle: false

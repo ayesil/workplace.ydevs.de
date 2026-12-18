@@ -87,7 +87,7 @@ final class BreakGlassTest extends WebTestCase
 
         $this->client->request('GET', '/api/v1/roles');
         self::assertResponseIsSuccessful();
-        self::assertCount(4, (array) $this->field('items'), 'The roles of the granted tenant.');
+        self::assertCount(5, (array) $this->field('items'), 'The roles of the granted tenant.');
 
         $this->client->jsonRequest('POST', '/api/v1/roles', ['name' => 'Hintertür', 'permissions' => []], ['HTTP_X_CSRF_TOKEN' => $this->csrf()]);
         self::assertResponseStatusCodeSame(403);

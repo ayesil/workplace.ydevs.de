@@ -32,6 +32,18 @@ enum AuditAction: string
     case BreakGlassEnded = 'break_glass.ended';
     case PlatformAccess = 'platform.access';
     case BrandingUpdated = 'branding.updated';
+    case CompanyUpdated = 'company.updated';
+    case LocationCreated = 'location.created';
+    case LocationChanged = 'location.changed';
+    case LocationDeleted = 'location.deleted';
+    case DepartmentCreated = 'department.created';
+    case DepartmentChanged = 'department.changed';
+    case DepartmentMoved = 'department.moved';
+    case DepartmentDeleted = 'department.deleted';
+    case TeamCreated = 'team.created';
+    case TeamChanged = 'team.changed';
+    case TeamMembersChanged = 'team.members_changed';
+    case TeamDeleted = 'team.deleted';
 
     /**
      * @return list<string>
@@ -53,6 +65,12 @@ enum AuditAction: string
             self::BreakGlassEnded => ['grantId', 'endReason'],
             self::PlatformAccess => ['reason', 'tenantId'],
             self::BrandingUpdated => ['oldPreset', 'newPreset', 'oldAccentColour', 'newAccentColour', 'logoChanged'],
+            self::CompanyUpdated, self::LocationChanged, self::DepartmentChanged, self::TeamChanged => ['changed'],
+            self::LocationCreated => ['name', 'bundesland'],
+            self::LocationDeleted, self::TeamCreated, self::TeamDeleted, self::DepartmentDeleted => ['name'],
+            self::DepartmentCreated => ['name', 'parentId'],
+            self::DepartmentMoved => ['fromParentId', 'toParentId'],
+            self::TeamMembersChanged => ['added', 'removed'],
             default => [],
         };
     }

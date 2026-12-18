@@ -28,6 +28,10 @@ final class RolesTest extends WebTestCase
             'identity.mfa.manage_own',
             'identity.password.change_own',
             'identity.session.manage_own',
+            'organisation.company.update',
+            'organisation.department.manage',
+            'organisation.location.manage',
+            'organisation.team.manage',
             'tenant.branding.manage',
             'tenant.entitlement.manage',
             'tenant.role.manage',
@@ -70,7 +74,7 @@ final class RolesTest extends WebTestCase
         self::assertIsArray($items);
         $templates = array_map(static fn (mixed $role): mixed => \is_array($role) ? $role['template'] : null, $items);
         sort($templates);
-        self::assertSame(['admin', 'auditor', 'employee', 'owner'], $templates);
+        self::assertSame(['admin', 'auditor', 'employee', 'hr', 'owner'], $templates);
     }
 
     public function testCreatesACustomRoleWithHeldPermissionsOnly(): void
@@ -185,7 +189,7 @@ final class RolesTest extends WebTestCase
         $this->client->request('GET', '/api/v1/roles?tenantId='.$other->tenantId->toString(), server: ['HTTP_X_TENANT_ID' => $other->tenantId->toString()]);
         $ownRoles = $this->field('items');
         self::assertIsArray($ownRoles);
-        self::assertCount(4, $ownRoles, "Only the own tenant's template roles.");
+        self::assertCount(5, $ownRoles, "Only the own tenant's template roles.");
     }
 
     private function switchTo(string $email): void

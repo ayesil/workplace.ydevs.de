@@ -37,4 +37,17 @@ final class Payload
 
         return $value;
     }
+
+    /**
+     * @param array<string, mixed> $payload
+     */
+    public static function int(array $payload, string $key): int
+    {
+        $value = $payload[$key] ?? null;
+        if (!\is_int($value)) {
+            throw new UnexpectedValueException(\sprintf('Event payload field "%s" must be an integer.', $key));
+        }
+
+        return $value;
+    }
 }

@@ -1,0 +1,61 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Organisation\Application\Structure;
+
+use App\Shared\Application\Problem\ProblemAware;
+use RuntimeException;
+
+final class OrganisationProblem extends RuntimeException implements ProblemAware
+{
+    private function __construct(private readonly int $status, private readonly string $slug, string $title)
+    {
+        parent::__construct($title);
+    }
+
+    public static function nameTaken(): self
+    {
+        return new self(409, 'unit-name-taken', 'The name is already used');
+    }
+
+    public static function inUse(): self
+    {
+        return new self(409, 'unit-in-use', 'Still used; archive it instead');
+    }
+
+    public static function cycle(): self
+    {
+        return new self(422, 'department-cycle', 'A department cannot be moved below itself or one of its sub-departments');
+    }
+
+    public static function tooDeep(): self
+    {
+        return new self(422, 'department-too-deep', 'The department tree may have at most 8 levels');
+    }
+
+    public static function unknownMember(): self
+    {
+        return new self(422, 'unknown-member', 'A person is not a member of this company');
+    }
+
+    public static function unknownUnit(): self
+    {
+        return new self(422, 'unknown-unit', 'A location, department or team does not exist');
+    }
+
+    public function problemStatus(): int
+    {
+        return $this->status;
+    }
+
+    public function problemSlug(): string
+    {
+        return $this->slug;
+    }
+
+    public function problemTitle(): string
+    {
+        return $this->getMessage();
+    }
+}

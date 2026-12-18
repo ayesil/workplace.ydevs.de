@@ -11,6 +11,7 @@ enum RoleTemplate: string
     case Admin = 'admin';
     case Employee = 'employee';
     case Auditor = 'auditor';
+    case Hr = 'hr';
 
-    public const array ALL_MEMBERS = [self::Owner, self::Admin, self::Employee, self::Auditor];
+    public const array ALL_MEMBERS = [self::Owner, self::Admin, self::Employee, self::Auditor, self::Hr];
 }

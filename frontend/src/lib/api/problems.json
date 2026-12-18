@@ -4,6 +4,8 @@
     "break-glass-read-only",
     "conflict",
     "csrf-token-invalid",
+    "department-cycle",
+    "department-too-deep",
     "error",
     "forbidden",
     "internal-error",
@@ -27,9 +29,13 @@
     "service-unavailable",
     "too-many-requests",
     "unauthenticated",
+    "unit-in-use",
+    "unit-name-taken",
+    "unknown-member",
     "unknown-module",
     "unknown-permission",
     "unknown-preset",
+    "unknown-unit",
     "unsupported-media-type",
     "validation-failed"
 ]

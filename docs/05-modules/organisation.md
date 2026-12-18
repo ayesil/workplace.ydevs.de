@@ -280,6 +280,19 @@ Automatic anonymisation 6 months after deactivation (tenant setting, 1–36 mont
 
 All events go through the transactional outbox (Step 01).
 
+### Audit catalogue (Step 03)
+
+| Action | Metadata (allow-list) |
+| --- | --- |
+| `company.updated`, `location.changed`, `department.changed`, `team.changed` | `changed` (field names only) |
+| `location.created` | `name`, `bundesland` |
+| `department.created` | `name`, `parentId` |
+| `department.moved` | `fromParentId`, `toParentId` |
+| `location.deleted`, `department.deleted`, `team.created`, `team.deleted` | `name` |
+| `team.members_changed` | `added`, `removed` (counts) |
+
+Further actions (invitations, profiles, roles with scope, deactivation, privacy) are added with their endpoints.
+
 ## 9. Personal data & retention
 
 | Field / entity | Category | Purpose | Legal basis (to review) | Retention | Visible to |

@@ -16,6 +16,87 @@ nelmio_api_doc:
                         template: { type: [string, 'null'], enum: [owner, admin, employee, auditor, null] }
                         permissions: { type: array, items: { type: string } }
                         memberCount: { type: integer }
+                Address:
+                    type: object
+                    required: [street, postalCode, city, country]
+                    properties:
+                        street: { type: [string, 'null'], maxLength: 120 }
+                        postalCode: { type: [string, 'null'], maxLength: 10 }
+                        city: { type: [string, 'null'], maxLength: 80 }
+                        country: { type: [string, 'null'], example: DE }
+                Company:
+                    type: object
+                    required: [legalName, address, vatId, defaultLocale, timezone]
+                    properties:
+                        legalName: { type: string }
+                        address: { $ref: '#/components/schemas/Address' }
+                        vatId: { type: [string, 'null'] }
+                        defaultLocale: { type: string, enum: [de, en] }
+                        timezone: { type: string, example: Europe/Berlin }
+                CompanyInput:
+                    type: object
+                    properties:
+                        legalName: { type: string, maxLength: 160 }
+                        address: { $ref: '#/components/schemas/Address' }
+                        vatId: { type: [string, 'null'], example: DE123456789 }
+                        defaultLocale: { type: string, enum: [de, en] }
+                        timezone: { type: string }
+                Location:
+                    type: object
+                    required: [id, name, bundesland, timezone, address, status]
+                    properties:
+                        id: { type: string, format: uuid }
+                        name: { type: string }
+                        bundesland: { type: string, enum: [DE-BW, DE-BY, DE-BE, DE-BB, DE-HB, DE-HH, DE-HE, DE-MV, DE-NI, DE-NW, DE-RP, DE-SL, DE-SN, DE-ST, DE-SH, DE-TH] }
+                        timezone: { type: string }
+                        address: { $ref: '#/components/schemas/Address' }
+                        status: { type: string, enum: [active, archived] }
+                LocationInput:
+                    type: object
+                    properties:
+                        name: { type: string, maxLength: 80 }
+                        bundesland: { type: string, enum: [DE-BW, DE-BY, DE-BE, DE-BB, DE-HB, DE-HH, DE-HE, DE-MV, DE-NI, DE-NW, DE-RP, DE-SL, DE-SN, DE-ST, DE-SH, DE-TH] }
+                        timezone: { type: string }
+                        address: { $ref: '#/components/schemas/Address' }
+                        status: { type: string, enum: [active, archived] }
+                Department:
+                    type: object
+                    required: [id, name, code, parentId, depth, headMembershipId, status]
+                    properties:
+                        id: { type: string, format: uuid }
+                        name: { type: string }
+                        code: { type: [string, 'null'] }
+                        parentId: { type: [string, 'null'], format: uuid }
+                        depth: { type: integer, minimum: 0, maximum: 7 }
+                        headMembershipId: { type: [string, 'null'], format: uuid }
+                        status: { type: string, enum: [active, archived] }
+                DepartmentInput:
+                    type: object
+                    properties:
+                        name: { type: string, maxLength: 80 }
+                        parentId: { type: [string, 'null'], format: uuid, description: 'Create only; use the move endpoint to change it.' }
+                        code: { type: [string, 'null'], maxLength: 20 }
+                        headMembershipId: { type: [string, 'null'], format: uuid }
+                        status: { type: string, enum: [active, archived] }
+                Team:
+                    type: object
+                    required: [id, name, description, homeDepartmentId, leadMembershipId, status, memberCount]
+                    properties:
+                        id: { type: string, format: uuid }
+                        name: { type: string }
+                        description: { type: [string, 'null'] }
+                        homeDepartmentId: { type: [string, 'null'], format: uuid }
+                        leadMembershipId: { type: [string, 'null'], format: uuid }
+                        status: { type: string, enum: [active, archived] }
+                        memberCount: { type: integer }
+                TeamInput:
+                    type: object
+                    properties:
+                        name: { type: string, maxLength: 80 }
+                        description: { type: [string, 'null'], maxLength: 500 }
+                        homeDepartmentId: { type: [string, 'null'], format: uuid }
+                        leadMembershipId: { type: [string, 'null'], format: uuid }
+                        status: { type: string, enum: [active, archived] }
                 Branding:
                     type: object
                     required: [preset, accentColour, logoUrl]

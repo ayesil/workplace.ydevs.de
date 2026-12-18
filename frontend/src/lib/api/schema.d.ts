@@ -278,6 +278,169 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/organisation/company": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Company data of the current tenant */
+        get: operations["get_api_organisation_company"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Change company data */
+        patch: operations["patch_api_organisation_company_update"];
+        trace?: never;
+    };
+    "/api/v1/organisation/departments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List departments as a flat tree */
+        get: operations["get_api_organisation_departments"];
+        put?: never;
+        /** Create a department */
+        post: operations["post_api_organisation_departments_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organisation/departments/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get a department */
+        get: operations["get_api_organisation_department"];
+        put?: never;
+        post?: never;
+        /** Delete an unused department without sub-departments */
+        delete: operations["delete_api_organisation_department_delete"];
+        options?: never;
+        head?: never;
+        /** Rename, change the head or archive a department */
+        patch: operations["patch_api_organisation_department_update"];
+        trace?: never;
+    };
+    "/api/v1/organisation/departments/{id}/move": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Move a department below another one (or to the top level) */
+        post: operations["post_api_organisation_department_move"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organisation/locations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List locations */
+        get: operations["get_api_organisation_locations"];
+        put?: never;
+        /** Create a location */
+        post: operations["post_api_organisation_locations_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organisation/locations/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get a location */
+        get: operations["get_api_organisation_location"];
+        put?: never;
+        post?: never;
+        /** Delete an unused location */
+        delete: operations["delete_api_organisation_location_delete"];
+        options?: never;
+        head?: never;
+        /** Change or archive a location */
+        patch: operations["patch_api_organisation_location_update"];
+        trace?: never;
+    };
+    "/api/v1/organisation/teams": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List teams */
+        get: operations["get_api_organisation_teams"];
+        put?: never;
+        /** Create a team */
+        post: operations["post_api_organisation_teams_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organisation/teams/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get a team with its members */
+        get: operations["get_api_organisation_team"];
+        put?: never;
+        post?: never;
+        /** Delete a team */
+        delete: operations["delete_api_organisation_team_delete"];
+        options?: never;
+        head?: never;
+        /** Change or archive a team */
+        patch: operations["patch_api_organisation_team_update"];
+        trace?: never;
+    };
+    "/api/v1/organisation/teams/{id}/members": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Replace the members of a team */
+        put: operations["put_api_organisation_team_members"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/break-glass": {
         parameters: {
             query?: never;
@@ -552,6 +715,100 @@ export interface components {
             permissions: string[];
             memberCount: number;
         };
+        Address: {
+            street: string | null;
+            postalCode: string | null;
+            city: string | null;
+            /** @example DE */
+            country: string | null;
+        };
+        Company: {
+            legalName: string;
+            address: components["schemas"]["Address"];
+            vatId: string | null;
+            /** @enum {string} */
+            defaultLocale: "de" | "en";
+            /** @example Europe/Berlin */
+            timezone: string;
+        };
+        CompanyInput: {
+            legalName?: string;
+            address?: components["schemas"]["Address"];
+            /** @example DE123456789 */
+            vatId?: string | null;
+            /** @enum {string} */
+            defaultLocale?: "de" | "en";
+            timezone?: string;
+        };
+        Location: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            /** @enum {string} */
+            bundesland: "DE-BW" | "DE-BY" | "DE-BE" | "DE-BB" | "DE-HB" | "DE-HH" | "DE-HE" | "DE-MV" | "DE-NI" | "DE-NW" | "DE-RP" | "DE-SL" | "DE-SN" | "DE-ST" | "DE-SH" | "DE-TH";
+            timezone: string;
+            address: components["schemas"]["Address"];
+            /** @enum {string} */
+            status: "active" | "archived";
+        };
+        LocationInput: {
+            name?: string;
+            /** @enum {string} */
+            bundesland?: "DE-BW" | "DE-BY" | "DE-BE" | "DE-BB" | "DE-HB" | "DE-HH" | "DE-HE" | "DE-MV" | "DE-NI" | "DE-NW" | "DE-RP" | "DE-SL" | "DE-SN" | "DE-ST" | "DE-SH" | "DE-TH";
+            timezone?: string;
+            address?: components["schemas"]["Address"];
+            /** @enum {string} */
+            status?: "active" | "archived";
+        };
+        Department: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            code: string | null;
+            /** Format: uuid */
+            parentId: string | null;
+            depth: number;
+            /** Format: uuid */
+            headMembershipId: string | null;
+            /** @enum {string} */
+            status: "active" | "archived";
+        };
+        DepartmentInput: {
+            name?: string;
+            /**
+             * Format: uuid
+             * @description Create only; use the move endpoint to change it.
+             */
+            parentId?: string | null;
+            code?: string | null;
+            /** Format: uuid */
+            headMembershipId?: string | null;
+            /** @enum {string} */
+            status?: "active" | "archived";
+        };
+        Team: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            description: string | null;
+            /** Format: uuid */
+            homeDepartmentId: string | null;
+            /** Format: uuid */
+            leadMembershipId: string | null;
+            /** @enum {string} */
+            status: "active" | "archived";
+            memberCount: number;
+        };
+        TeamInput: {
+            name?: string;
+            description?: string | null;
+            /** Format: uuid */
+            homeDepartmentId?: string | null;
+            /** Format: uuid */
+            leadMembershipId?: string | null;
+            /** @enum {string} */
+            status?: "active" | "archived";
+        };
         Branding: {
             /** @enum {string} */
             preset: "calm-teal" | "graphite-indigo" | "warm-sage";
@@ -587,6 +844,87 @@ export interface components {
         SwitchTenantRequest: {
             /** @default  */
             tenantId: string;
+        };
+        AddressInput: {
+            /** @default null */
+            street: string | null;
+            /** @default null */
+            postalCode: string | null;
+            /** @default null */
+            city: string | null;
+            /** @default DE */
+            country: string | null;
+        };
+        CompanyRequest: {
+            /** @default null */
+            legalName: string | null;
+            /** @default null */
+            address: components["schemas"]["AddressInput"] | null;
+            /** @default null */
+            vatId: string | null;
+            /**
+             * @default null
+             * @enum {string|null}
+             */
+            defaultLocale: "de" | "en" | null;
+            /** @default null */
+            timezone: string | null;
+        };
+        DepartmentRequest: {
+            /** @default null */
+            name: string | null;
+            /** @default null */
+            parentId: string | null;
+            /** @default null */
+            code: string | null;
+            /** @default null */
+            headMembershipId: string | null;
+            /**
+             * @default null
+             * @enum {string|null}
+             */
+            status: "active" | "archived" | null;
+        };
+        MoveDepartmentRequest: {
+            /** @default null */
+            parentId: string | null;
+        };
+        LocationRequest: {
+            /** @default null */
+            name: string | null;
+            /**
+             * @default null
+             * @enum {string|null}
+             */
+            bundesland: "DE-BW" | "DE-BY" | "DE-BE" | "DE-BB" | "DE-HB" | "DE-HH" | "DE-HE" | "DE-MV" | "DE-NI" | "DE-NW" | "DE-RP" | "DE-SL" | "DE-SN" | "DE-ST" | "DE-SH" | "DE-TH" | null;
+            /** @default null */
+            timezone: string | null;
+            /** @default null */
+            address: components["schemas"]["AddressInput"] | null;
+            /**
+             * @default null
+             * @enum {string|null}
+             */
+            status: "active" | "archived" | null;
+        };
+        TeamRequest: {
+            /** @default null */
+            name: string | null;
+            /** @default null */
+            description: string | null;
+            /** @default null */
+            homeDepartmentId: string | null;
+            /** @default null */
+            leadMembershipId: string | null;
+            /**
+             * @default null
+             * @enum {string|null}
+             */
+            status: "active" | "archived" | null;
+        };
+        TeamMembersRequest: {
+            /** @default [] */
+            membershipIds: string[];
         };
         BrandingRequest: {
             /** @default  */
@@ -1251,6 +1589,624 @@ export interface operations {
             };
             /** @description No active membership in that tenant. */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    get_api_organisation_company: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Company data. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Company"];
+                };
+            };
+        };
+    };
+    patch_api_organisation_company_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CompanyInput"];
+            };
+        };
+        responses: {
+            /** @description Updated. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Company"];
+                };
+            };
+            /** @description Invalid field. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    get_api_organisation_departments: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Departments in tree order: every parent before its children. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: components["schemas"]["Department"][];
+                    };
+                };
+            };
+        };
+    };
+    post_api_organisation_departments_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DepartmentInput"];
+            };
+        };
+        responses: {
+            /** @description Created. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Department"];
+                };
+            };
+            /** @description `unit-name-taken` (same name below the same parent). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid field, `unknown-unit`, `unknown-member` or `department-too-deep`. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    get_api_organisation_department: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The department. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Department"];
+                };
+            };
+            /** @description Not a department of the current tenant. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    delete_api_organisation_department_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a department of the current tenant. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `unit-in-use`: it has sub-departments or teams; archive it instead. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    patch_api_organisation_department_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DepartmentInput"];
+            };
+        };
+        responses: {
+            /** @description Updated. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Department"];
+                };
+            };
+            /** @description Not a department of the current tenant. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `unit-name-taken`. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    post_api_organisation_department_move: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    parentId?: string | null;
+                };
+            };
+        };
+        responses: {
+            /** @description Moved. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Department"];
+                };
+            };
+            /** @description `unit-name-taken` below the new parent. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `department-cycle`, `department-too-deep` or `unknown-unit`. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    get_api_organisation_locations: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Locations sorted by name. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: components["schemas"]["Location"][];
+                    };
+                };
+            };
+        };
+    };
+    post_api_organisation_locations_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LocationInput"];
+            };
+        };
+        responses: {
+            /** @description Created. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Location"];
+                };
+            };
+            /** @description `unit-name-taken`. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid field. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    get_api_organisation_location: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The location. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Location"];
+                };
+            };
+            /** @description Not a location of the current tenant. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    delete_api_organisation_location_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a location of the current tenant. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `unit-in-use`: archive it instead. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    patch_api_organisation_location_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LocationInput"];
+            };
+        };
+        responses: {
+            /** @description Updated. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Location"];
+                };
+            };
+            /** @description Not a location of the current tenant. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `unit-name-taken`. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    get_api_organisation_teams: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Teams sorted by name. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: components["schemas"]["Team"][];
+                    };
+                };
+            };
+        };
+    };
+    post_api_organisation_teams_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TeamInput"];
+            };
+        };
+        responses: {
+            /** @description Created. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Team"];
+                };
+            };
+            /** @description `unit-name-taken`. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid field, `unknown-unit` or `unknown-member`. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    get_api_organisation_team: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The team. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Team"] & {
+                        memberIds: string[];
+                    };
+                };
+            };
+            /** @description Not a team of the current tenant. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    delete_api_organisation_team_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a team of the current tenant. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    patch_api_organisation_team_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TeamInput"];
+            };
+        };
+        responses: {
+            /** @description Updated. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Team"];
+                };
+            };
+            /** @description Not a team of the current tenant. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `unit-name-taken`. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    put_api_organisation_team_members: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    membershipIds: string[];
+                };
+            };
+        };
+        responses: {
+            /** @description Members replaced. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a team of the current tenant. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `unknown-member` or too many members. */
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };

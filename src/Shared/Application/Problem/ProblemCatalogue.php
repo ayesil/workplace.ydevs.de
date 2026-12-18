@@ -24,6 +24,8 @@ final class ProblemCatalogue
         'last-role-manager', 'owner-role-locked', 'permission-delegation-denied', 'role-name-taken',
         'unknown-permission', 'kernel-module', 'unknown-module', 'accent-contrast-insufficient',
         'unknown-preset', 'logo-invalid', 'logo-too-large',
+        // Organisation
+        'unit-name-taken', 'unit-in-use', 'department-cycle', 'department-too-deep', 'unknown-member', 'unknown-unit',
         // Platform
         'break-glass-read-only',
     ];

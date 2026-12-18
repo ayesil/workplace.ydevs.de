@@ -4,6 +4,8 @@
   "break-glass-read-only": "Support access can read but not change.",
   "conflict": "The data has changed in the meantime. Please reload the page.",
   "csrf-token-invalid": "The page is out of date. Please reload it and try again.",
+  "department-cycle": "A department cannot be moved below itself or one of its sub-departments.",
+  "department-too-deep": "The department structure may have at most 8 levels.",
   "error": "Something went wrong. Please try again.",
   "forbidden": "You do not have permission for this.",
   "internal-error": "Something went wrong. This was not your fault. Please try again in a moment.",
@@ -27,9 +29,13 @@
   "service-unavailable": "The service is not available right now. Please try again in a few minutes.",
   "too-many-requests": "Too many attempts. Please wait {seconds} seconds.",
   "unauthenticated": "Please sign in.",
+  "unit-in-use": "This is still in use. Archive it instead.",
+  "unit-name-taken": "This name is already used.",
+  "unknown-member": "A selected person does not belong to this company.",
   "unknown-module": "This module does not exist.",
   "unknown-permission": "This permission does not exist.",
   "unknown-preset": "This design does not exist.",
+  "unknown-unit": "A selected location, department or team no longer exists.",
   "unsupported-media-type": "This file format is not supported.",
   "validation-failed": "Please check your input."
 }

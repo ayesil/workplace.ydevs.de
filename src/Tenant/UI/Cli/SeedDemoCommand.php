@@ -6,12 +6,14 @@ namespace App\Tenant\UI\Cli;
 
 use App\Identity\Application\Api\IdentityFacade;
 use App\Shared\Application\Permission\RoleTemplate;
+use App\Shared\Application\Tenancy\TenantContext;
 use App\Shared\Application\Transaction\TransactionRunner;
 use App\Shared\Domain\Tenancy\TenantId;
 use App\Tenant\Application\Api\TenantDirectory;
 use App\Tenant\Application\CreateTenant\CreateTenant;
 use App\Tenant\Application\CreateTenant\CreateTenantHandler;
 use App\Tenant\Application\Members\AddMember;
+use App\Tenant\Application\Roles\TemplateRoles;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Attribute\Option;
 use Symfony\Component\Console\Command\Command;
@@ -35,6 +37,7 @@ final readonly class SeedDemoCommand
         'admin' => ['Max Mustermann', 'admin@example.test'],
         'employee' => ['Mehmet Beispiel', 'mitarbeiter@example.test'],
         'auditor' => ['Petra Prüferin', 'pruefung@example.test'],
+        'hr' => ['Hanna Personal', 'personal@example.test'],
     ];
 
     public function __construct(
@@ -43,6 +46,8 @@ final readonly class SeedDemoCommand
         private AddMember $addMember,
         private IdentityFacade $identity,
         private TransactionRunner $transactions,
+        private TemplateRoles $templateRoles,
+        private TenantContext $tenantContext,
     ) {
     }
 
@@ -52,6 +57,8 @@ final readonly class SeedDemoCommand
         string $password = 'Demo-Passwort-2026',
     ): int {
         $tenant = $this->tenants->activeTenantId(self::SLUG) ?? $this->create();
+        // A demo tenant from an earlier step gets the template roles added since then.
+        $this->tenantContext->runAsTenant($tenant, fn (): array => $this->transactions->run(fn (): array => $this->templateRoles->ensure($tenant)));
         $rows = [];
         foreach (RoleTemplate::cases() as $template) {
             [$name, $email] = self::USERS[$template->value];
