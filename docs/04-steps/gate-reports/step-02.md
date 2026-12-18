@@ -1,10 +1,9 @@
 # Gate Report — Step 02: Design system & app shell
 
-- **Date:** 2026-12-18 (draft; gate pending)
-- **Candidate:** `step02` at the commit of this report (PR into `main`, merged with a merge commit)
-- **Gate commit:** _after the merge: merge commit on `main`, full `bin/check` on it_
-- **Tag:** _`step-02-done` on the gate commit_
-- **Result:** ☐ PASSED ☐ FAILED — gate pending: merge, staging deploy (S02-O02, S02-O03), manual screen-reader pass (S02-T08), result items S02-R01 … R10 on the gate commit.
+- **Date:** 2026-12-18 (gate passed)
+- **Gate commit:** `ec38aa0` on `main` (merge commit of PR #11; PR #10 `0bb5fa8` brought Step 02). Full `bin/check` passed on it with a clean tree, 2026-12-18T17:12Z.
+- **Tag:** `step-02-done` on `ec38aa0`
+- **Result:** ☒ PASSED ☐ FAILED — 77 / 77 items done (S02-T08 moved to S03-T08 by product-owner decision).
 
 ## 1. Summary
 
@@ -21,15 +20,14 @@ Step 02 delivers the design system and the app shell:
 
 ## 2. Step checklist
 
-- Items total: 77 · checked: 64 · open: 13.
-- Open until the merge and the staging deploy: S02-O02 (Storybook on staging), S02-O03 (cache headers on staging), S02-R01 … R10 (result checks on the gate commit).
-- Open for the product owner: S02-T08 (manual VoiceOver pass; NVDA needs a Windows machine).
+- Items total: 77 · checked: 77 · open: 0.
+- **S02-T08:** moved to S03-T08 by product-owner decision on 2026-12-18. The manual VoiceOver pass covers the Step 02 and Step 03 screens together; NVDA before the pilot (Step 10).
 
 ## 3. Evidence (local, DDEV, 2026-12-18)
 
 | Gate | Command | Result |
 | --- | --- | --- |
-| Full gate | `bin/check` on `b9a1f6e` + this report | ✅ 16 checks: composer validate + audit, backend QA, migrations, PHPUnit, npm audit, API types drift, frontend QA, Vitest + coverage, build + size, Infection, Storybook build, Playwright + axe, visual regression, Lighthouse, gitleaks (history and staged) |
+| Full gate | `bin/check` on `ec38aa0` (`main`, clean tree) | ✅ 16 checks: composer validate + audit, backend QA, migrations, PHPUnit, npm audit, API types drift, frontend QA, Vitest + coverage, build + size, Infection, Storybook build, Playwright + axe, visual regression, Lighthouse, gitleaks (history and staged) |
 | Backend tests | `php bin/phpunit` | ✅ 333 tests, 3006 assertions |
 | Mutation | `infection` | ✅ covered-code MSI 89 % (minimum 80 %) |
 | Frontend tests | `npm run test:coverage` | ✅ 802 tests (incl. every story with axe and its play function); lines 94.8 %, branches 85.3 % |
@@ -49,25 +47,37 @@ Proofs that the new checks fail when they should:
 - Lighthouse: performance budget raised to 0.99 → `categories.performance failure, found 0.97`.
 - Visual regression: the field-spacing fix changed 39 screenshots; the baselines were reviewed and updated on purpose.
 
+### Staging (2026-12-18)
+
+| Check | Result |
+| --- | --- |
+| `vendor/bin/dep deploy staging` | ✅ release 12 runs `ec38aa0`; deploy smoke test passed; migrations up to date |
+| HTTP (with the staging Basic Auth, from the server) | ✅ `/health` 200, `/login` 200, `/storybook/` 200, `/api/v1/tenant/branding` 401 without session; `/health/ready` ok (database, storage, heartbeat 50 s, outbox 0) |
+| Storybook (S02-O02) | ✅ `/storybook/` behind the staging Verzeichnisschutz, `X-Robots-Tag: noindex, nofollow` |
+| Cache headers (S02-O03) | ✅ hashed JS and Inter WOFF2 `public, max-age=31536000, immutable`; `theme-boot.js` and favicon `public, no-cache` |
+| CSP | ✅ `style-src 'self' 'nonce-…'`, `script-src 'self'` |
+| Failed transport | ✅ empty |
+| `app:audit:verify` | ✅ 2 chains verified |
+| Log sample | ✅ last 200 lines of each recent log (408 lines): 0 e-mail addresses, 0 IPv4 addresses, 0 errors |
+
 ## 4. Master check (Part A) status
 
 | Area | Status |
 | --- | --- |
-| A1 Build & static | ✅ on the candidate; ⏳ repeat on the merge commit |
+| A1 Build & static | ✅ full `bin/check` on `ec38aa0` (`main`), clean tree |
 | A2 Fresh install & upgrade | ✅ see §3 |
 | A3 Tests | ✅; the AI eval suite starts in Step 07 |
-| A4 Security & privacy | ✅ gitleaks; rate limit on the invitation lookup (429 test); logo sanitiser test set; per-response style nonce, no `unsafe-inline`; audit metadata allow-list; no new personal fields. ⏳ staging log sample after the deploy |
-| A5 Design & accessibility | ✅ design QA checklist; axe 0 on all stories and routes; keyboard E2E; visual baselines reviewed; Lighthouse budgets. ⏳ manual VoiceOver pass (S02-T08) |
+| A4 Security & privacy | ✅ gitleaks; rate limit on the invitation lookup (429 test); logo sanitiser test set; per-response style nonce, no `unsafe-inline`; audit metadata allow-list; no new personal fields; staging log sample clean |
+| A5 Design & accessibility | ✅ design QA checklist; axe 0 on all stories and routes; keyboard E2E; visual baselines reviewed; Lighthouse budgets. manual VoiceOver pass moved to S03-T08 (product-owner decision) |
 | A6 Performance | ✅ size and Lighthouse budgets; no new API endpoint on a hot path |
-| A7 Operations | ⏳ staging deploy of the gate commit with Storybook; cache headers check |
+| A7 Operations | ✅ staging deploy of `ec38aa0` with Storybook; cache headers; health; empty failed transport |
 | A8 Bugs & docs | ✅ no open S0–S2 defects; docs updated (design system, ADR-0012, guide, module map, glossary, runbook, CHANGELOG, OpenAPI) |
 
 ## 5. Commands that could not be run
 
 | Command / check | Reason | Follow-up |
 | --- | --- | --- |
-| Manual VoiceOver / NVDA pass | Needs a person with the screen reader; NVDA needs Windows | Product owner (VoiceOver); NVDA before the pilot (Step 10) |
-| Staging deploy, Storybook and cache headers | Deploys run from `main` only | After the merge |
+| Manual VoiceOver / NVDA pass | No time for the product owner at the gate; NVDA needs Windows | S03-T08 (VoiceOver); NVDA before the pilot (Step 10) |
 
 ## 6. Findings during the step
 
@@ -85,3 +95,4 @@ Proofs that the new checks fail when they should:
 - The accent algorithm exists in PHP and TypeScript; the shared vectors keep them equal only for the listed colours.
 - Invitations are a stub until Step 03; the accept endpoint answers 404 for every token on staging and live.
 - High-contrast mode uses fixed accent values, so a tenant accent has less effect there (by design).
+- Screen-reader behaviour is checked only by automated tests (axe, keyboard E2E, focus and announcement tests) until the manual pass in S03-T08.

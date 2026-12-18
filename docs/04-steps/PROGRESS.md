@@ -6,7 +6,7 @@
 
 ## Current step
 
-**Step 02 — Design system & app shell** · Status: 🟡 Gate pending (all build items done and `bin/check` green; open: staging deploy with Storybook and cache check, manual screen-reader pass, gate report) · Step 01 ✅ passed on 2026-12-17 ([gate report](./gate-reports/step-01.md))
+**Step 03 — Organisation administration** · Status: ⬜ Not started (next: kickoff) · Step 02 ✅ passed on 2026-12-18 ([gate report](./gate-reports/step-02.md))
 
 ## Steps
 
@@ -14,7 +14,7 @@
 | --- | --- | --- | --- | --- | --- | --- |
 | 00 | Project bootstrap & quality toolchain | ✅ | 2026-12-11 | 2026-12-15 | `step-00-done` | [report](./gate-reports/step-00.md) |
 | 01 | Platform kernel | ✅ | 2026-12-15 | 2026-12-17 | `step-01-done` | [report](./gate-reports/step-01.md) |
-| 02 | Design system & app shell | 🟡 | 2026-12-18 | | | |
+| 02 | Design system & app shell | ✅ | 2026-12-18 | 2026-12-18 | `step-02-done` | [report](./gate-reports/step-02.md) |
 | 03 | Organisation administration | ⬜ | | | | |
 | 04 | Workspace essentials | ⬜ | | | | |
 | 05 | Announcements | ⬜ | | | | |
@@ -74,6 +74,7 @@
 | 2026-12-17 | Manual VoiceOver pass moves to Step 02 with the styled screens, as in Step 00 | Engineering (Step 00 precedent; product owner may object) | [Step 01 gate report](gate-reports/step-01.md) |
 | 2026-12-18 | Step 02 kickoff: no display face; three theme presets (`calm-teal` default, `graphite-indigo`, `warm-sage`), tenant default + user choice, tenant accent replaces the preset accent; subtle module colours on sidebar icon and page-header rule only; in-house illustrations; self-hosted Playwright visual regression; placeholder terms checkbox on invite accept | Product owner | [Step 02](step-02-design-system-app-shell.md), [design system §2.1](../03-design/design-system.md#21-colour) |
 | 2026-12-18 | Passkeys stay in Step 28; Step 14 references corrected | Product owner | [Step 28](step-28-integrations-api-sso.md) |
+| 2026-12-18 | Manual VoiceOver pass for the Step 02 screens moves to S03-T08 (one pass with the Step 03 screens); NVDA before the pilot | Product owner | [Step 02 gate report](gate-reports/step-02.md) |
 | 2026-12-13 | Initial product focus is a frontline-first German SME workplace. The candidate pilot focuses on employee communication, knowledge and learning; service desk and customer portal remain later, separately validated expansions. This hypothesis does not change the step order. | Product owner | [Product Strategy](../00-product/product-strategy.md) |
 | 2026-12-13 | Ticketing terminology distinguishes organisational teams, service queues and external customer organisations. Internal memberships and customer portal identities have separate access boundaries. Final contracts belong to the Step 16/17 kickoffs. | Product owner | [Product spec §3.9](../00-product/WORKPLACE_PRODUCT_SPEC.md#39-service-desk-and-customer-ticket-portal-jira-like) |
 | 2026-12-13 | Quality decisions use risk classes, exact-commit evidence, explicit residual risk and a defect policy. No gate may claim bug-free software. | Product owner | [ADR-0008](../02-architecture/adr/0008-evidence-driven-quality-and-product-governance.md) |

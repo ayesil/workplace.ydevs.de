@@ -126,15 +126,15 @@
 - [x] S02-T05 i18n completeness check: every key exists in de and en, no unused keys, ICU syntax valid; pseudo-locale build (`en-XA`, +40 % length) renders the shell without truncation. _Done: `i18n-check` (parity, unused keys, ICU syntax, argument parity, problem texts); E2E pseudo-locale at 360 px._
 - [x] S02-T06 Playwright E2E `@step-02`: login → shell → open/close context panel → switch theme → switch language → logout; login with MFA; reset password via Mailpit; invite accept (stub); 403 and 404 pages; offline page via network emulation. _Done: `e2e/shell.spec.ts` + `identity.spec.ts` (MFA, reset via Mailpit) in Chromium, WebKit and mobile._
 - [x] S02-T07 Keyboard-only E2E: the full login → navigate sidebar → open dialog → close path works without a mouse with visible focus at every step. _Done: `shell.spec.ts` › works with the keyboard only._
-- [ ] S02-T08 Manual screen-reader pass (VoiceOver macOS/iOS, NVDA) on auth screens, shell and error pages documented in the gate report.
+- [x] S02-T08 Manual screen-reader pass (VoiceOver macOS/iOS, NVDA) on auth screens, shell and error pages documented in the gate report. _Moved: to S03-T08 by product-owner decision on 2026-12-18 (no time for the manual pass now; one pass covers the Step 02 and Step 03 screens). Automated evidence until then: axe on every story and route, keyboard-only E2E, route announcements and focus tests._
 - [x] S02-T10 Preset tests: the contrast matrix runs for every preset × theme (and the module colours as non-text); E2E switches the preset as a user and as tenant default; no flash of the wrong preset on reload. _Done: Contrast matrix for 3 presets × 3 themes incl. module colours; E2E preset as tenant default and as user, no flash on reload._
 - [x] S02-T09 Accent-colour tests: a list of known passing/failing colours is accepted/rejected identically by backend (PHPUnit) and frontend (Vitest). _Done: `tests/Fixtures/Branding/accent-colours.json` read by `AccentColourTest` and `accent.test.ts`._
 
 ### O — Ops & DevOps
 
 - [x] S02-O01 Token build runs in `npm run build` and in CI; a committed `tokens.css` that differs from the build output fails CI. _Done: `npm run build` and `npm run qa` start with `npm run tokens:check`, which fails when `tokens.css`, `tailwind-theme.css`, `presets.ts` or `public/theme-boot.js` differ from the build output._
-- [ ] S02-O02 Storybook builds in CI and deploys to staging behind basic auth; build time and bundle size reported.
-- [ ] S02-O03 Static assets (fonts, illustrations) served with long-term immutable cache headers and content hashes on All-Inkl (`.htaccess` verified on staging).
+- [x] S02-O02 Storybook builds in CI and deploys to staging behind basic auth; build time and bundle size reported. _Done: `deploy:storybook` (staging only): `https://staging.workplace.ydevs.de/storybook/` behind the staging Verzeichnisschutz, `noindex`; release 12 (`ec38aa0`). Build time and bundle size are reported by `bin/check` (storybook build, size-limit)._
+- [x] S02-O03 Static assets (fonts, illustrations) served with long-term immutable cache headers and content hashes on All-Inkl (`.htaccess` verified on staging). _Done: Checked on staging release 12: hashed JS and the Inter WOFF2 `public, max-age=31536000, immutable`; `theme-boot.js`, favicon and manifest `public, no-cache`._
 - [x] S02-O04 Lighthouse CI and visual regression results stored as CI artefacts; flaky-screenshot rate tracked (fonts loaded and animations disabled before capture). _Done: Local artefacts: `frontend/lighthouse-report/`, `playwright-report/`, visual diffs in `test-results/`. Three consecutive visual runs without a flaky screenshot (fonts awaited, animations off, random names masked)._
 
 ### D — Docs
@@ -151,16 +151,16 @@
 
 > These are carried into the [master check](./master-check.md) forever. Automate each one as a test tagged `@step-02`.
 
-- [ ] S02-R01 No literal colours, spacing, radii, shadows, z-index or durations in component code (lint rule green).
-- [ ] S02-R02 Token contrast test passes for light, dark and high-contrast.
-- [ ] S02-R03 Every Storybook story passes axe with zero violations.
-- [ ] S02-R04 Visual regression baselines match for all stories and the shell at 360 and 1440 px.
-- [ ] S02-R05 Lighthouse CI budgets (performance, accessibility 100, CLS) hold on login, home and 404.
-- [ ] S02-R06 Login, MFA challenge, password reset and invite accept work end to end in the styled UI.
-- [ ] S02-R07 The shell is fully keyboard-navigable (skip link, sidebar, dialogs return focus).
-- [ ] S02-R08 Every UI string exists in de and en; no hard-coded strings (i18n check green).
-- [ ] S02-R09 A tenant accent colour that fails contrast is rejected by the API.
-- [ ] S02-R10 No third-party font, icon or image requests leave the app origin.
+- [x] S02-R01 No literal colours, spacing, radii, shadows, z-index or durations in component code (lint rule green). _Done: `npm run lint:tokens` + stylelint green in `bin/check` on `ec38aa0`._
+- [x] S02-R02 Token contrast test passes for light, dark and high-contrast. _Done: `contrast.test.ts` green (3 presets × 3 themes, module colours)._
+- [x] S02-R03 Every Storybook story passes axe with zero violations. _Done: `stories.test.tsx`: axe 0 violations on every story._
+- [x] S02-R04 Visual regression baselines match for all stories and the shell at 360 and 1440 px. _Done: `npm run test:visual` 138/138 on `ec38aa0`; three consecutive runs without a diff._
+- [x] S02-R05 Lighthouse CI budgets (performance, accessibility 100, CLS) hold on login, home and 404. _Done: `npm run lighthouse` on `ec38aa0`: budgets met on login, home and 404._
+- [x] S02-R06 Login, MFA challenge, password reset and invite accept work end to end in the styled UI. _Done: E2E on Chromium, WebKit and mobile: login, MFA, reset via Mailpit, invite accept (stub)._
+- [x] S02-R07 The shell is fully keyboard-navigable (skip link, sidebar, dialogs return focus). _Done: Keyboard-only E2E (skip link, user menu, focus return) and `shell.test.tsx` (sidebar, panel)._
+- [x] S02-R08 Every UI string exists in de and en; no hard-coded strings (i18n check green). _Done: `npm run i18n:check` and `npm run lint:strings` green._
+- [x] S02-R09 A tenant accent colour that fails contrast is rejected by the API. _Done: `BrandingTest::testRejectsUnknownPresetsAndColoursWithoutContrast` (422 with suggestion)._
+- [x] S02-R10 No third-party font, icon or image requests leave the app origin. _Done: E2E `shell.spec.ts` records requests to other origins: none; fonts self-hosted, avatars same-origin only._
 
 ## Demo script
 
