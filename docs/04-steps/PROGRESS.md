@@ -6,7 +6,7 @@
 
 ## Current step
 
-**Step 02 — Design system & app shell** · Status: 🟡 In progress (kickoff 2026-12-18: decisions recorded; next: token pipeline with three presets) · Step 01 ✅ passed on 2026-12-17 ([gate report](./gate-reports/step-01.md))
+**Step 02 — Design system & app shell** · Status: 🟡 In progress (kickoff decisions; token pipeline with three presets and module colours done; next: Inter font and component library) · Step 01 ✅ passed on 2026-12-17 ([gate report](./gate-reports/step-01.md))
 
 ## Steps
 

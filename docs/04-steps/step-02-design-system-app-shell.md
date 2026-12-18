@@ -76,8 +76,8 @@
 
 ### F — Frontend & design
 
-- [ ] S02-F01 `tokens.json` in W3C Design Tokens format holds every colour, type, space, radius, elevation, z-index, duration and easing token from the design system §2; Style Dictionary builds `tokens.css` with `[data-theme="light|dark|high-contrast"]` and `prefers-color-scheme` defaults.
-- [ ] S02-F02 Tailwind preset maps only token variables; arbitrary values (`[#…]`, `[13px]`) and raw colour utilities are blocked by a lint rule (stylelint + Oxlint) and CI fails on a violation (G40).
+- [x] S02-F01 `tokens.json` in W3C Design Tokens format holds every colour, type, space, radius, elevation, z-index, duration and easing token from the design system §2; Style Dictionary builds `tokens.css` with `[data-theme="light|dark|high-contrast"]` and `prefers-color-scheme` defaults. _Done: `frontend/src/styles/tokens/tokens.json` (DTCG) holds palettes, colour roles per theme, module colours, type, space, radius, border, size, container, breakpoint, shadow, z-index, duration and easing tokens. `npm run tokens` (Style Dictionary 5) writes `tokens.css` with `[data-preset][data-theme]` blocks and `:root:not([data-theme])` defaults for `prefers-color-scheme` and `prefers-contrast`._
+- [x] S02-F02 Tailwind preset maps only token variables; arbitrary values (`[#…]`, `[13px]`) and raw colour utilities are blocked by a lint rule (stylelint + Oxlint) and CI fails on a violation (G40). _Done: `tailwind-theme.css` resets the Tailwind theme (`--*: initial`) and maps only token variables. `npm run lint:tokens` (part of `npm run qa`, so of `bin/check`) runs `scripts/token-lint.ts` (arbitrary values, raw palette utilities, inline styles, literal colours in TS/TSX) and stylelint (hex, named colours, colour functions, length and time units, raw z-index and shadows in CSS). Both were proven to fail on a probe file. Oxlint has no rule for class strings, so the token-lint script takes that part._
 - [ ] S02-F03 Tenant accent: `generateAccentScale(hex)` produces the accent scale for light, dark and high-contrast; the same contrast algorithm as S02-B02 runs client-side for the live preview; the accent never overrides `--color-ai` or semantic colours.
 - [ ] S02-F04 Inter variable font self-hosted (WOFF2, latin + latin-ext subsets for Turkish/Polish names), `font-display: swap`, preloaded; no request to any third-party font CDN (checked in CI).
 - [ ] S02-F05 Foundations built: `Icon` (Lucide, 16/20/24, decorative vs. labelled), `Text`, `Heading` (balanced wrap), `VisuallyHidden`, `Stack`, `Grid`, `Divider`.
@@ -97,11 +97,11 @@
 - [ ] S02-F19 Invite-accept screen: shows tenant name/logo, set display name and password, accept terms placeholder (to be reviewed), handles invalid/expired token with a generic message; works against the stubbed contract and the real endpoint once Step 03 ships.
 - [ ] S02-F20 Error pages: 403 (`PermissionNotice` + "Zur Startseite"), 404 (same for unknown and cross-tenant IDs), 500 (request ID shown for support, retry), offline (detected via `navigator.onLine` + failed fetch, auto-retry on reconnect); global React error boundary per route.
 - [ ] S02-F21 i18n: ICU MessageFormat with `de-DE` default and `en`; `Intl` helpers for dates, relative times (absolute in tooltip), numbers and currency; `lang` attribute follows the UI language; `hyphens: auto` for German; no hard-coded strings (lint rule).
-- [ ] S02-F22 Theme handling: system / light / dark / high-contrast, plus density comfortable/compact and reduced motion (`prefers-reduced-motion` → opacity fades only); applied before first paint (no flash of the wrong theme).
+- [ ] S02-F22 Theme handling: system / light / dark / high-contrast, plus density comfortable/compact and reduced motion (`prefers-reduced-motion` → opacity fades only); applied before first paint (no flash of the wrong theme). _Status: system/light/dark/high-contrast, density and reduced motion applied before the first paint by `public/theme-boot.js` (E2E `theme.spec.ts`: no CSP violation, stored choice survives reload). The switch in the avatar menu follows with the shell._
 - [ ] S02-F23 Every data view template (`ResourcePage` example in Storybook) demonstrates the five states — skeleton loading, helpful empty, recoverable error, success, permission-limited (G41).
 - [ ] S02-F24 Motion tokens used through a small `motion` helper; dialogs, drawers and toasts animate with `--duration-base`/`--ease-out`; no looping animation anywhere.
-- [ ] S02-F25 Theme presets: `tokens.json` defines `calm-teal`, `graphite-indigo` and `warm-sage` (neutral scale + accent per light/dark/high-contrast) applied with `[data-preset]`; `--color-ai` and semantic colours are shared by all presets. The active preset is the user's choice, else the tenant default, else `calm-teal`; the user's choice is stored locally until Step 04 persists preferences. Adding a preset needs only a token block (the contrast test and Storybook pick it up automatically).
-- [ ] S02-F26 Module colours: `--color-module-<key>` per preset and theme (low saturation, ≥ 3:1 as non-text against the sidebar surface), registered with the navigation item; used only for the sidebar icon and the page-header rule, never for buttons, links or status.
+- [ ] S02-F25 Theme presets: `tokens.json` defines `calm-teal`, `graphite-indigo` and `warm-sage` (neutral scale + accent per light/dark/high-contrast) applied with `[data-preset]`; `--color-ai` and semantic colours are shared by all presets. The active preset is the user's choice, else the tenant default, else `calm-teal`; the user's choice is stored locally until Step 04 persists preferences. Adding a preset needs only a token block (the contrast test and Storybook pick it up automatically). _Status: three presets in `tokens.json`, `[data-preset]` blocks, user choice in `lib/theme/theme.ts`, Storybook toolbar for preset and theme. The tenant default comes with S02-B07._
+- [ ] S02-F26 Module colours: `--color-module-<key>` per preset and theme (low saturation, ≥ 3:1 as non-text against the sidebar surface), registered with the navigation item; used only for the sidebar icon and the page-header rule, never for buttons, links or status. _Status: 18 module colour tokens per theme (`--color-module-<key>`, ≥ 3:1). Use in the sidebar and page header follows with the shell._
 
 ### A — AI
 
@@ -119,7 +119,7 @@
 
 ### T — Tests
 
-- [ ] S02-T01 Token contrast test: every text/background and non-text pair defined in the token matrix meets the design-system thresholds in light, dark and high-contrast; runs in CI.
+- [x] S02-T01 Token contrast test: every text/background and non-text pair defined in the token matrix meets the design-system thresholds in light, dark and high-contrast; runs in CI. _Done: `contrast.test.ts` checks 25 text pairs (≥ 4.5:1, high-contrast ≥ 7:1) and 44 non-text pairs including all 18 module colours (≥ 3:1, high-contrast ≥ 4.5:1) for every preset and theme; lowest light-theme text ratio 5.57:1._
 - [ ] S02-T02 Component unit tests (Vitest + Testing Library) for behaviour and keyboard interaction of every interactive component; axe (via Storybook test runner) passes with zero violations on every story.
 - [ ] S02-T03 Visual regression (Playwright screenshots or Chromatic-equivalent self-hosted) for every story in light, dark and high-contrast and for the shell at 360/768/1024/1440 px; baselines changed only intentionally in the PR.
 - [ ] S02-T04 Lighthouse CI on login, shell home and 404: Performance ≥ 90 (mobile profile), Accessibility 100, Best Practices ≥ 95; JS budget from [frontend rules](../01-rules/03-frontend-rules.md#performance-budgets) enforced; CLS < 0.05.
@@ -127,12 +127,12 @@
 - [ ] S02-T06 Playwright E2E `@step-02`: login → shell → open/close context panel → switch theme → switch language → logout; login with MFA; reset password via Mailpit; invite accept (stub); 403 and 404 pages; offline page via network emulation.
 - [ ] S02-T07 Keyboard-only E2E: the full login → navigate sidebar → open dialog → close path works without a mouse with visible focus at every step.
 - [ ] S02-T08 Manual screen-reader pass (VoiceOver macOS/iOS, NVDA) on auth screens, shell and error pages documented in the gate report.
-- [ ] S02-T10 Preset tests: the contrast matrix runs for every preset × theme (and the module colours as non-text); E2E switches the preset as a user and as tenant default; no flash of the wrong preset on reload.
+- [ ] S02-T10 Preset tests: the contrast matrix runs for every preset × theme (and the module colours as non-text); E2E switches the preset as a user and as tenant default; no flash of the wrong preset on reload. _Status: contrast matrix for every preset × theme and module colours done; user preset E2E done; tenant default E2E follows with S02-B07._
 - [ ] S02-T09 Accent-colour tests: a list of known passing/failing colours is accepted/rejected identically by backend (PHPUnit) and frontend (Vitest).
 
 ### O — Ops & DevOps
 
-- [ ] S02-O01 Token build runs in `npm run build` and in CI; a committed `tokens.css` that differs from the build output fails CI.
+- [x] S02-O01 Token build runs in `npm run build` and in CI; a committed `tokens.css` that differs from the build output fails CI. _Done: `npm run build` and `npm run qa` start with `npm run tokens:check`, which fails when `tokens.css`, `tailwind-theme.css`, `presets.ts` or `public/theme-boot.js` differ from the build output._
 - [ ] S02-O02 Storybook builds in CI and deploys to staging behind basic auth; build time and bundle size reported.
 - [ ] S02-O03 Static assets (fonts, illustrations) served with long-term immutable cache headers and content hashes on All-Inkl (`.htaccess` verified on staging).
 - [ ] S02-O04 Lighthouse CI and visual regression results stored as CI artefacts; flaky-screenshot rate tracked (fonts loaded and animations disabled before capture).
