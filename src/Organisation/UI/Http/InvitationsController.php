@@ -15,6 +15,7 @@ use App\Organisation\Domain\Invitation\Invitation;
 use App\Organisation\Domain\Invitation\InvitationChannel;
 use App\Organisation\Domain\Invitation\InvitationId;
 use App\Organisation\Domain\Invitation\InvitationRepository;
+use App\Organisation\Domain\Location\LocationId;
 use App\Organisation\Domain\Team\TeamId;
 use App\Organisation\UI\Http\Request\InvitationCardsRequest;
 use App\Organisation\UI\Http\Request\InvitationRequest;
@@ -52,7 +53,7 @@ final readonly class InvitationsController
     ]))]
     public function list(): JsonResponse
     {
-        return new JsonResponse(['items' => array_map($this->invitation(...), $this->invitations->all()), 'mailQueued' => $this->invitations->queuedMailCount()]);
+        return new JsonResponse(['items' => array_map($this->invitation(...), $this->manage->visible()), 'mailQueued' => $this->invitations->queuedMailCount()]);
     }
 
     #[Route('/api/v1/organisation/invitations', name: 'api_organisation_invitations_create', methods: ['POST'])]
@@ -73,6 +74,7 @@ final readonly class InvitationsController
             null === $payload->departmentId ? null : DepartmentId::fromString($payload->departmentId),
             null === $payload->teamId ? null : TeamId::fromString($payload->teamId),
             array_values(array_unique($payload->roleIds)),
+            null === $payload->locationId ? null : LocationId::fromString($payload->locationId),
         ));
 
         return new JsonResponse($this->issued($issued), Response::HTTP_CREATED, ['Cache-Control' => 'no-store']);
@@ -152,6 +154,7 @@ final readonly class InvitationsController
             'personnelNumber' => $invitation->personnelNumber(),
             'departmentId' => $invitation->departmentId()?->toString(),
             'teamId' => $invitation->teamId()?->toString(),
+            'locationId' => $invitation->locationId()?->toString(),
             'roleIds' => $invitation->roleIds(),
             'mailStatus' => $invitation->mailStatus()->value,
             'expiresAt' => $invitation->expiresAt()->format(\DATE_ATOM),

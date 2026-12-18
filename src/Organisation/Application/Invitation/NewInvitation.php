@@ -6,6 +6,7 @@ namespace App\Organisation\Application\Invitation;
 
 use App\Organisation\Domain\Department\DepartmentId;
 use App\Organisation\Domain\Invitation\InvitationChannel;
+use App\Organisation\Domain\Location\LocationId;
 use App\Organisation\Domain\Team\TeamId;
 
 final readonly class NewInvitation
@@ -21,6 +22,7 @@ final readonly class NewInvitation
         public ?DepartmentId $department = null,
         public ?TeamId $team = null,
         public array $roleIds = [],
+        public ?LocationId $location = null,
     ) {
     }
 }

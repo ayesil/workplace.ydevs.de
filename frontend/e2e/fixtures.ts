@@ -1,4 +1,5 @@
-import { expect, test as base } from '@playwright/test';
+import { AxeBuilder } from '@axe-core/playwright';
+import { expect, test as base, type Page } from '@playwright/test';
 
 declare global {
   interface Window {
@@ -34,5 +35,21 @@ export const test = base.extend<{ cspGuard: undefined }>({
   ],
 });
 
+/**
+ * axe on the current page after running animations have finished: a dialog
+ * in its fade-in has blended colours that fail the contrast rule.
+ */
+export async function expectNoAxeViolations(page: Page) {
+  await page.evaluate(async () => {
+    await Promise.all(
+      document.getAnimations().map(async (animation) => animation.finished.catch(() => undefined)),
+    );
+  });
+  const results = await new AxeBuilder({ page })
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+    .analyze();
+  expect(results.violations).toEqual([]);
+}
+
 export { expect };
-export type { Page } from '@playwright/test';
+export type { Page };

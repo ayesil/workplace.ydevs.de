@@ -44,6 +44,11 @@ final class OrganisationProblem extends RuntimeException implements ProblemAware
         return new self(422, 'unknown-unit', 'A location, department or team does not exist');
     }
 
+    public static function outOfScope(): self
+    {
+        return new self(403, 'out-of-scope', 'This is outside the part of the company you manage');
+    }
+
     public static function personnelNumberTaken(): self
     {
         return new self(409, 'personnel-number-taken', 'The personnel number is already used');

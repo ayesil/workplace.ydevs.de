@@ -545,6 +545,58 @@ export interface paths {
         patch: operations["patch_api_organisation_user_update"];
         trace?: never;
     };
+    "/api/v1/organisation/users/{id}/roles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Role assignments of a person, with scope */
+        get: operations["get_api_organisation_user_roles"];
+        /** Replace the role assignments of a person (S03-B11) */
+        put: operations["put_api_organisation_user_roles_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organisation/users/{id}/deactivate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Deactivate a person: sign-in blocked, sessions end, history kept */
+        post: operations["post_api_organisation_user_deactivate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organisation/users/{id}/reactivate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reactivate a deactivated person */
+        post: operations["post_api_organisation_user_reactivate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/break-glass": {
         parameters: {
             query?: never;
@@ -1013,6 +1065,27 @@ export interface components {
             teamId?: string | null;
             roleIds?: string[];
         };
+        RoleAssignment: {
+            /** Format: uuid */
+            roleId: string;
+            roleName: string;
+            template: string | null;
+            /** @enum {string|null} */
+            scopeType: "location" | "department" | "team" | null;
+            /** Format: uuid */
+            scopeId: string | null;
+        };
+        RoleAssignmentInput: {
+            /** Format: uuid */
+            roleId: string;
+            /**
+             * @description Leave out for the whole company.
+             * @enum {string}
+             */
+            scopeType?: "location" | "department" | "team";
+            /** Format: uuid */
+            scopeId?: string;
+        };
         Branding: {
             /** @enum {string} */
             preset: "calm-teal" | "graphite-indigo" | "warm-sage";
@@ -1109,6 +1182,8 @@ export interface components {
             departmentId: string | null;
             /** @default null */
             teamId: string | null;
+            /** @default null */
+            locationId: string | null;
             /** @default [] */
             roleIds: string[];
         };
@@ -1192,6 +1267,12 @@ export interface components {
             personnelNumber: string | null;
             /** @default null */
             startDate: string | null;
+        };
+        RoleAssignmentsRequest: {
+            /** @default [] */
+            assignments: {
+                [key: string]: unknown;
+            }[];
         };
         BrandingRequest: {
             /** @default  */
@@ -2779,6 +2860,170 @@ export interface operations {
             };
             /** @description Invalid field, `unknown-unit`, `unknown-member` or `manager-cycle`. */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    get_api_organisation_user_roles: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Assignments. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: components["schemas"]["RoleAssignment"][];
+                    };
+                };
+            };
+            /** @description Not a member of the current tenant, or outside the own scope. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    put_api_organisation_user_roles_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    assignments: components["schemas"]["RoleAssignmentInput"][];
+                };
+            };
+        };
+        responses: {
+            /** @description Replaced. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `permission-delegation-denied`: a role or scope beyond the own rights. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a member of the current tenant, or outside the own scope. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `last-role-manager`. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `unknown-role`, `unknown-scope` or `email-required-for-role`. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    post_api_organisation_user_deactivate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deactivated. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["User"];
+                };
+            };
+            /** @description `out-of-scope`. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a member of the current tenant, or outside the own scope. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `cannot-deactivate-self` or `last-role-manager`. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    post_api_organisation_user_reactivate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Active again. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["User"];
+                };
+            };
+            /** @description `out-of-scope`. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a member of the current tenant, or outside the own scope. */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

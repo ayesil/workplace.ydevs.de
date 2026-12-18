@@ -25,15 +25,21 @@ final readonly class OrganisationPermissions implements PermissionProvider
 
     public const string INVITATION_MANAGE = 'organisation.invitation.manage';
 
+    public const string USER_DEACTIVATE = 'organisation.user.deactivate';
+
+    public const string ROLE_ASSIGN_SCOPED = 'organisation.role.assign_scoped';
+
     public function permissions(): array
     {
         return [
             new PermissionDefinition(self::COMPANY_UPDATE, 'Change company data', [RoleTemplate::Owner, RoleTemplate::Admin], true),
             new PermissionDefinition(self::LOCATION_MANAGE, 'Create, change and archive locations', [RoleTemplate::Owner, RoleTemplate::Admin]),
             new PermissionDefinition(self::DEPARTMENT_MANAGE, 'Create, change, move and archive departments', [RoleTemplate::Owner, RoleTemplate::Admin]),
-            new PermissionDefinition(self::USER_READ, 'Read people and their profiles', [RoleTemplate::Owner, RoleTemplate::Admin, RoleTemplate::Hr, RoleTemplate::Auditor]),
-            new PermissionDefinition(self::USER_MANAGE, 'Change profiles of people', [RoleTemplate::Owner, RoleTemplate::Admin, RoleTemplate::Hr]),
-            new PermissionDefinition(self::INVITATION_MANAGE, 'Invite people, resend, revoke and print invitation cards', [RoleTemplate::Owner, RoleTemplate::Admin, RoleTemplate::Hr]),
+            new PermissionDefinition(self::USER_READ, 'Read people and their profiles', [RoleTemplate::Owner, RoleTemplate::Admin, RoleTemplate::Hr, RoleTemplate::Auditor], scopable: true),
+            new PermissionDefinition(self::USER_MANAGE, 'Change profiles of people', [RoleTemplate::Owner, RoleTemplate::Admin, RoleTemplate::Hr], scopable: true),
+            new PermissionDefinition(self::INVITATION_MANAGE, 'Invite people, resend, revoke and print invitation cards', [RoleTemplate::Owner, RoleTemplate::Admin, RoleTemplate::Hr], scopable: true),
+            new PermissionDefinition(self::USER_DEACTIVATE, 'Deactivate and reactivate people', [RoleTemplate::Owner, RoleTemplate::Admin, RoleTemplate::Hr], true, scopable: true),
+            new PermissionDefinition(self::ROLE_ASSIGN_SCOPED, 'Assign roles to people, limited to a location, department or team', [RoleTemplate::Owner, RoleTemplate::Admin], true, scopable: true),
             new PermissionDefinition(self::TEAM_MANAGE, 'Create and change teams and their members', [RoleTemplate::Owner, RoleTemplate::Admin, RoleTemplate::Hr]),
         ];
     }

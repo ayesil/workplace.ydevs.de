@@ -10,6 +10,7 @@ use App\Organisation\Domain\Department\DepartmentId;
 use App\Organisation\Domain\Invitation\Invitation;
 use App\Organisation\Domain\Invitation\InvitationRepository;
 use App\Organisation\Domain\Invitation\InvitationToken;
+use App\Organisation\Domain\Location\LocationId;
 use App\Organisation\Domain\Profile\OrgProfile;
 use App\Organisation\Domain\Profile\OrgProfileRepository;
 use App\Organisation\Domain\Profile\ProfileData;
@@ -180,9 +181,9 @@ final readonly class AcceptInvitations implements Invitations
             // Given to someone else after the invitation was created: the admin sets a new one.
             $personnelNumber = null;
         }
-        if ($invitation->departmentId() instanceof DepartmentId || null !== $personnelNumber) {
+        if ($invitation->departmentId() instanceof DepartmentId || $invitation->locationId() instanceof LocationId || null !== $personnelNumber) {
             $profile = new OrgProfile($this->ids->generate(), $this->tenantContext->tenantId(), $membership, $now);
-            $profile->change(new ProfileData(department: $invitation->departmentId(), personnelNumber: $personnelNumber), $now);
+            $profile->change(new ProfileData(department: $invitation->departmentId(), location: $invitation->locationId(), personnelNumber: $personnelNumber), $now);
             $this->profiles->add($profile);
         }
         $team = $invitation->teamId();

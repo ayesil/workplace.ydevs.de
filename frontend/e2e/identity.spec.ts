@@ -1,7 +1,6 @@
 import { execSync } from 'node:child_process';
 import { createHmac, randomBytes } from 'node:crypto';
-import { AxeBuilder } from '@axe-core/playwright';
-import { expect, test, type Page } from './fixtures.ts';
+import { expect, expectNoAxeViolations, test, type Page } from './fixtures.ts';
 
 interface Account {
   email: string;
@@ -51,13 +50,6 @@ async function signIn(page: Page, email: string, password: string, path = '/logi
   await page.getByLabel('E-Mail-Adresse oder Personalnummer').fill(email);
   await page.getByLabel('Passwort', { exact: true }).fill(password);
   await page.getByRole('button', { name: 'Anmelden' }).click();
-}
-
-async function expectNoAxeViolations(page: Page) {
-  const results = await new AxeBuilder({ page })
-    .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
-    .analyze();
-  expect(results.violations).toEqual([]);
 }
 
 /** Sends the queued e-mails, then reads the reset link from Mailpit. */

@@ -27,6 +27,8 @@ final readonly class InvitationRequest
         public ?string $departmentId = null,
         #[Assert\Uuid]
         public ?string $teamId = null,
+        #[Assert\Uuid]
+        public ?string $locationId = null,
         #[Assert\Count(max: 10)]
         #[Assert\All([new Assert\Uuid()])]
         public array $roleIds = [],

@@ -16,4 +16,7 @@ interface PermissionChecker
      * @return list<string> sorted
      */
     public function granted(): array;
+
+    /** Where the current member holds $permission: everywhere, in some scopes, or nowhere. */
+    public function grant(string $permission): PermissionGrant;
 }

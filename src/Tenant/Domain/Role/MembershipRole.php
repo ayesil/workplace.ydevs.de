@@ -13,15 +13,18 @@ use App\Tenant\Domain\Event\RoleAssigned;
 use App\Tenant\Domain\Event\RoleRevoked;
 use DateTimeImmutable;
 use Doctrine\ORM\Mapping as ORM;
+use InvalidArgumentException;
 use Symfony\Component\Uid\Uuid;
 
 /**
- * Assigns a role to a membership (S01-B25). The optional scope (for example a
- * department) arrives with Organisation in Step 03.
+ * Assigns a role to a membership (S01-B25), optionally limited to a scope
+ * (S03-B11): a location, a department with its subtree or a team. A scoped
+ * assignment grants only scopable permissions, and only inside the scope.
+ * `scopeKey` is `<type>:<id>`, or empty for the whole company.
  */
 #[ORM\Entity]
 #[ORM\Table(name: 'tenant_membership_role')]
-#[ORM\UniqueConstraint(name: 'uniq_tenant_membership_role', columns: ['tenant_id', 'membership_id', 'role_id'])]
+#[ORM\UniqueConstraint(name: 'uniq_tenant_membership_role_scope', columns: ['tenant_id', 'membership_id', 'role_id', 'scope_key'])]
 #[ORM\Index(name: 'idx_tenant_membership_role_role', columns: ['tenant_id', 'role_id'])]
 class MembershipRole implements TenantOwned, RecordsEvents
 {
@@ -36,6 +39,15 @@ class MembershipRole implements TenantOwned, RecordsEvents
     #[ORM\Column(type: 'uuid')]
     private Uuid $roleId;
 
+    #[ORM\Column(length: 12, nullable: true)]
+    private ?string $scopeType;
+
+    #[ORM\Column(type: 'uuid', nullable: true)]
+    private ?Uuid $scopeId;
+
+    #[ORM\Column(length: 60, options: ['default' => ''])]
+    private string $scopeKey;
+
     public function __construct(
         #[ORM\Id]
         #[ORM\Column(type: 'uuid')]
@@ -45,7 +57,15 @@ class MembershipRole implements TenantOwned, RecordsEvents
         RoleId $role,
         #[ORM\Column]
         private DateTimeImmutable $assignedAt,
+        ?string $scopeType = null,
+        ?Uuid $scopeId = null,
     ) {
+        if ((null === $scopeType) !== (!$scopeId instanceof Uuid)) {
+            throw new InvalidArgumentException('A scope needs a type and an ID.');
+        }
+        $this->scopeType = $scopeType;
+        $this->scopeId = $scopeId;
+        $this->scopeKey = null === $scopeType || !$scopeId instanceof Uuid ? '' : $scopeType.':'.$scopeId->toRfc4122();
         $this->tenantId = $tenant->uuid();
         $this->membershipId = $membership->uuid();
         $this->roleId = $role->uuid();
@@ -71,6 +91,21 @@ class MembershipRole implements TenantOwned, RecordsEvents
     public function roleId(): RoleId
     {
         return RoleId::fromUuid($this->roleId);
+    }
+
+    public function scopeType(): ?string
+    {
+        return $this->scopeType;
+    }
+
+    public function scopeId(): ?string
+    {
+        return $this->scopeId?->toRfc4122();
+    }
+
+    public function scopeKey(): string
+    {
+        return $this->scopeKey;
     }
 
     public function assignedAt(): DateTimeImmutable

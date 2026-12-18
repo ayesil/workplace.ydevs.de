@@ -6,6 +6,7 @@ namespace App\Organisation\Application\People;
 
 use App\Identity\Application\Api\AccountSummary;
 use App\Identity\Application\Api\IdentityFacade;
+use App\Organisation\Application\Scope\OrganisationScopes;
 use App\Organisation\Application\Structure\OrganisationProblem;
 use App\Organisation\Domain\Department\DepartmentId;
 use App\Organisation\Domain\Department\DepartmentRepository;
@@ -14,6 +15,7 @@ use App\Organisation\Domain\Profile\OrgProfileRepository;
 use App\Organisation\Domain\Profile\ProfileData;
 use App\Organisation\Domain\Team\TeamId;
 use App\Organisation\Domain\Team\TeamRepository;
+use App\Shared\Application\Permission\PermissionGrant;
 use App\Shared\Domain\Exception\ResourceNotFound;
 use App\Shared\Domain\Id\MembershipId;
 use App\Shared\Domain\Id\UserId;
@@ -35,15 +37,19 @@ final readonly class UserDirectory
         private OrgProfileRepository $profiles,
         private DepartmentRepository $departments,
         private TeamRepository $teams,
+        private OrganisationScopes $scopes,
     ) {
     }
 
     /**
+     * Only people inside $grant (S03-S02).
+     *
      * @return array{items: list<UserRow>, total: int}
      */
-    public function list(UserQuery $query): array
+    public function list(UserQuery $query, PermissionGrant $grant): array
     {
-        $rows = array_values(array_filter($this->rows(), $this->filter($query)));
+        $filter = $this->filter($query);
+        $rows = array_values(array_filter($this->rows(), fn (UserRow $row): bool => $this->scopes->coversRow($grant, $row) && $filter($row)));
         $collator = new Collator('de_DE');
         $field = ltrim($query->sort, '-');
         $direction = str_starts_with($query->sort, '-') ? -1 : 1;
@@ -62,12 +68,15 @@ final readonly class UserDirectory
     }
 
     /**
-     * @throws ResourceNotFound when the membership is not one of the current tenant
+     * @throws ResourceNotFound when the membership is not one of the current
+     *                          tenant or lies outside $grant (no hint that it exists)
      */
-    public function get(MembershipId $membership): UserRow
+    public function get(MembershipId $membership, PermissionGrant $grant): UserRow
     {
         foreach ($this->rows($membership) as $row) {
-            return $row;
+            if ($this->scopes->coversRow($grant, $row)) {
+                return $row;
+            }
         }
 
         throw ResourceNotFound::of('Membership');

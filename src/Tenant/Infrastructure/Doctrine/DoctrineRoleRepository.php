@@ -15,6 +15,7 @@ use App\Tenant\Domain\Role\RolePermission;
 use App\Tenant\Domain\Role\RoleRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\DependencyInjection\Attribute\AsAlias;
+use Symfony\Component\Uid\Uuid;
 
 #[AsAlias(RoleRepository::class)]
 final readonly class DoctrineRoleRepository implements RoleRepository
@@ -116,11 +117,31 @@ final readonly class DoctrineRoleRepository implements RoleRepository
             ->from(RolePermission::class, 'rp')
             ->innerJoin(MembershipRole::class, 'mr', 'ON', 'IDENTITY(rp.role) = mr.roleId')
             ->where('mr.membershipId = :membership')
+            ->andWhere("mr.scopeKey = ''")
             ->setParameter('membership', $membership->uuid(), 'uuid')
             ->getQuery()
             ->getArrayResult();
 
         return array_column($rows, 'permission');
+    }
+
+    public function scopedPermissionsOf(MembershipId $membership): array
+    {
+        $result = [];
+        $rows = $this->entityManager->createQueryBuilder()
+            ->select('DISTINCT rp.permission AS permission, mr.scopeType AS scopeType, mr.scopeId AS scopeId')
+            ->from(RolePermission::class, 'rp')
+            ->innerJoin(MembershipRole::class, 'mr', 'ON', 'IDENTITY(rp.role) = mr.roleId')
+            ->where('mr.membershipId = :membership')
+            ->andWhere("mr.scopeKey <> ''")
+            ->setParameter('membership', $membership->uuid(), 'uuid')
+            ->getQuery()
+            ->getResult();
+        foreach ($rows as $row) {
+            $result[] = ['permission' => (string) $row['permission'], 'scopeType' => (string) $row['scopeType'], 'scopeId' => $row['scopeId'] instanceof Uuid ? $row['scopeId']->toRfc4122() : (string) $row['scopeId']];
+        }
+
+        return $result;
     }
 
     public function deletePermissionEverywhere(string $permission): int

@@ -1882,6 +1882,188 @@
                 }
             }
         },
+        "/api/v1/organisation/users/{id}/roles": {
+            "get": {
+                "tags": [
+                    "Organisation"
+                ],
+                "summary": "Role assignments of a person, with scope",
+                "operationId": "get_api_organisation_user_roles",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "[0-9a-f]{8}-[0-9a-f]{4}-[13-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Assignments.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "required": [
+                                        "items"
+                                    ],
+                                    "properties": {
+                                        "items": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/RoleAssignment"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Not a member of the current tenant, or outside the own scope."
+                    }
+                }
+            },
+            "put": {
+                "tags": [
+                    "Organisation"
+                ],
+                "summary": "Replace the role assignments of a person (S03-B11)",
+                "operationId": "put_api_organisation_user_roles_update",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "[0-9a-f]{8}-[0-9a-f]{4}-[13-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "assignments"
+                                ],
+                                "properties": {
+                                    "assignments": {
+                                        "type": "array",
+                                        "items": {
+                                            "$ref": "#/components/schemas/RoleAssignmentInput"
+                                        },
+                                        "maxItems": 30
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "204": {
+                        "description": "Replaced."
+                    },
+                    "403": {
+                        "description": "`permission-delegation-denied`: a role or scope beyond the own rights."
+                    },
+                    "404": {
+                        "description": "Not a member of the current tenant, or outside the own scope."
+                    },
+                    "409": {
+                        "description": "`last-role-manager`."
+                    },
+                    "422": {
+                        "description": "`unknown-role`, `unknown-scope` or `email-required-for-role`."
+                    }
+                }
+            }
+        },
+        "/api/v1/organisation/users/{id}/deactivate": {
+            "post": {
+                "tags": [
+                    "Organisation"
+                ],
+                "summary": "Deactivate a person: sign-in blocked, sessions end, history kept",
+                "operationId": "post_api_organisation_user_deactivate",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "[0-9a-f]{8}-[0-9a-f]{4}-[13-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Deactivated.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/User"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "`out-of-scope`."
+                    },
+                    "404": {
+                        "description": "Not a member of the current tenant, or outside the own scope."
+                    },
+                    "409": {
+                        "description": "`cannot-deactivate-self` or `last-role-manager`."
+                    }
+                }
+            }
+        },
+        "/api/v1/organisation/users/{id}/reactivate": {
+            "post": {
+                "tags": [
+                    "Organisation"
+                ],
+                "summary": "Reactivate a deactivated person",
+                "operationId": "post_api_organisation_user_reactivate",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "[0-9a-f]{8}-[0-9a-f]{4}-[13-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Active again.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/User"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "`out-of-scope`."
+                    },
+                    "404": {
+                        "description": "Not a member of the current tenant, or outside the own scope."
+                    }
+                }
+            }
+        },
         "/api/v1/auth/break-glass": {
             "post": {
                 "tags": [
@@ -3676,6 +3858,75 @@
                 },
                 "type": "object"
             },
+            "RoleAssignment": {
+                "required": [
+                    "roleId",
+                    "roleName",
+                    "template",
+                    "scopeType",
+                    "scopeId"
+                ],
+                "properties": {
+                    "roleId": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "roleName": {
+                        "type": "string"
+                    },
+                    "template": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "scopeType": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "enum": [
+                            "location",
+                            "department",
+                            "team",
+                            null
+                        ]
+                    },
+                    "scopeId": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "uuid"
+                    }
+                },
+                "type": "object"
+            },
+            "RoleAssignmentInput": {
+                "required": [
+                    "roleId"
+                ],
+                "properties": {
+                    "roleId": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "scopeType": {
+                        "description": "Leave out for the whole company.",
+                        "type": "string",
+                        "enum": [
+                            "location",
+                            "department",
+                            "team"
+                        ]
+                    },
+                    "scopeId": {
+                        "type": "string",
+                        "format": "uuid"
+                    }
+                },
+                "type": "object"
+            },
             "Branding": {
                 "required": [
                     "preset",
@@ -3986,6 +4237,13 @@
                         ],
                         "default": null
                     },
+                    "locationId": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "default": null
+                    },
                     "roleIds": {
                         "type": "array",
                         "items": {
@@ -4263,6 +4521,20 @@
                             "null"
                         ],
                         "default": null
+                    }
+                },
+                "type": "object"
+            },
+            "RoleAssignmentsRequest": {
+                "properties": {
+                    "assignments": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "additionalProperties": {}
+                        },
+                        "default": [],
+                        "maxItems": 30
                     }
                 },
                 "type": "object"

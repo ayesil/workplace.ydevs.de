@@ -50,6 +50,8 @@ enum AuditAction: string
     case InvitationRevoked = 'invitation.revoked';
     case InvitationAccepted = 'invitation.accepted';
     case InvitationCardsPrinted = 'invitation.cards_printed';
+    case MembershipDeactivated = 'membership.deactivated';
+    case MembershipReactivated = 'membership.reactivated';
 
     /**
      * @return list<string>
@@ -64,7 +66,7 @@ enum AuditAction: string
             self::TenantSwitched => ['fromTenantId'],
             self::RoleCreated => ['name', 'permissions'],
             self::RoleChanged => ['name', 'permissionsAdded', 'permissionsRemoved'],
-            self::RoleAssigned, self::RoleRemoved => ['roleId', 'roleName'],
+            self::RoleAssigned, self::RoleRemoved => ['roleId', 'roleName', 'scopeType', 'scopeId'],
             self::EntitlementChanged => ['module', 'enabled'],
             self::SecurityPolicyChanged => ['sessionIdleMinutes', 'sessionAbsoluteMinutes', 'breachedPasswordCheck', 'mfaRequiredForAdmins'],
             self::BreakGlassStarted => ['grantId', 'reason', 'ticket', 'minutes'],

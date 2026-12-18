@@ -44,6 +44,21 @@ final class RoleProblem extends RuntimeException implements ProblemAware
         return new self(422, 'email-required-for-role', 'Administrative roles need an account with an e-mail address');
     }
 
+    public static function unknownScope(): self
+    {
+        return new self(422, 'unknown-scope', 'The location, department or team of a scope does not exist');
+    }
+
+    public static function cannotDeactivateSelf(): self
+    {
+        return new self(409, 'cannot-deactivate-self', 'You cannot deactivate yourself');
+    }
+
+    public static function membershipClosed(): self
+    {
+        return new self(409, 'membership-closed', 'The membership was removed');
+    }
+
     public static function alreadyMember(): self
     {
         return new self(409, 'already-member', 'The person is already a member of this company');

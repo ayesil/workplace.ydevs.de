@@ -61,4 +61,11 @@ interface RoleRepository
 
     /** Removes a permission that is no longer registered from every role (platform access). */
     public function deletePermissionEverywhere(string $permission): int;
+
+    /**
+     * Permissions of the scoped assignments of $membership.
+     *
+     * @return list<array{permission: string, scopeType: string, scopeId: string}>
+     */
+    public function scopedPermissionsOf(MembershipId $membership): array;
 }

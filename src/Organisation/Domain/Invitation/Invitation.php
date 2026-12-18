@@ -7,6 +7,7 @@ namespace App\Organisation\Domain\Invitation;
 use App\Organisation\Domain\Department\DepartmentId;
 use App\Organisation\Domain\Event\InvitationAccepted;
 use App\Organisation\Domain\Event\InvitationCreated;
+use App\Organisation\Domain\Location\LocationId;
 use App\Organisation\Domain\Team\TeamId;
 use App\Shared\Domain\Event\EventRecording;
 use App\Shared\Domain\Event\RecordsEvents;
@@ -49,6 +50,9 @@ class Invitation implements TenantOwned, RecordsEvents
 
     #[ORM\Column(type: 'uuid', nullable: true)]
     private ?Uuid $teamId;
+
+    #[ORM\Column(type: 'uuid', nullable: true)]
+    private ?Uuid $locationId = null;
 
     /** @var list<string> */
     #[ORM\Column(type: 'json')]
@@ -141,6 +145,17 @@ class Invitation implements TenantOwned, RecordsEvents
     public function departmentId(): ?DepartmentId
     {
         return $this->departmentId instanceof Uuid ? DepartmentId::fromUuid($this->departmentId) : null;
+    }
+
+    public function locationId(): ?LocationId
+    {
+        return $this->locationId instanceof Uuid ? LocationId::fromUuid($this->locationId) : null;
+    }
+
+    /** Set at creation only; a location preset keeps the person inside a location-scoped admin's scope. */
+    public function presetLocation(?LocationId $location): void
+    {
+        $this->locationId = $location?->uuid();
     }
 
     public function teamId(): ?TeamId

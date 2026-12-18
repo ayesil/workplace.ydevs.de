@@ -128,8 +128,11 @@ final readonly class ManageRoles
             }
 
             $current = [];
+            // Company-wide assignments only; scoped ones are managed through Organisation (S03-B11).
             foreach ($this->roles->assignmentsOf($membershipId) as $assignment) {
-                $current[$assignment->roleId()->toString()] = $assignment;
+                if ('' === $assignment->scopeKey()) {
+                    $current[$assignment->roleId()->toString()] = $assignment;
+                }
             }
 
             $changed = [];

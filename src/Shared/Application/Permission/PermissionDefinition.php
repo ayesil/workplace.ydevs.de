@@ -23,6 +23,8 @@ final readonly class PermissionDefinition
         public string $description,
         public array $templates,
         public bool $administrative = false,
+        /** A role with a scope (location, department, team) grants this permission inside the scope only (S03-B11). */
+        public bool $scopable = false,
     ) {
         if (1 !== preg_match(self::PATTERN, $name) || \strlen($name) > 120) {
             throw new InvalidArgumentException(\sprintf('Permission "%s" must be named <module>.<resource>.<action>.', $name));

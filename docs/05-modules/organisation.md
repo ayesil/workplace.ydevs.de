@@ -187,8 +187,10 @@ Membership lifecycle (Tenant) extended: `invited → active → suspended (= dea
 - A role assignment has an optional scope: **none** (whole tenant), **location**, **department** (the department and its subtree) or **team**.
 - A member's effective rights are the **union** of all assignments. A permission held with tenant scope covers everything.
 - "Subject in scope" means: the subject's profile location equals the scope location; or the subject's department is in the scope subtree; or the subject is a member of the scope team.
-- **Managers** read (not change) the profiles of their direct and indirect reports through the manager relation, independent of roles.
-- Delegation: an actor may assign a role with a scope only if the actor holds every permission of that role with a scope that contains the target scope.
+- **Managers** read (not change) the profiles of their direct and indirect reports through the manager relation, independent of roles. This read path comes with the directory and org chart in Step 04; the admin API of Step 03 checks roles only.
+- A scoped assignment grants only permissions marked `scopable` (`organisation.user.read/manage/deactivate`, `organisation.invitation.manage`, `organisation.role.assign_scoped`); other permissions of the role have no effect in it.
+- Delegation: a scoped assignment needs `organisation.role.assign_scoped` and every scopable permission of the role, each with a scope that contains the target scope (a department contains its sub-departments and the teams whose home department lies in it). A company-wide assignment needs `tenant.role.manage` and every permission of the role company-wide.
+- Scoped invitation managers see invitations with a preset unit inside their scope and their own invitations; new invitations must preset a unit inside the scope.
 
 ### 5.2 Accounts without e-mail (S03-P05, decided 2026-12-18)
 
@@ -219,7 +221,7 @@ Automatic anonymisation 6 months after deactivation (tenant setting, 1–36 mont
 | `organisation.user.manage` | Change profiles in scope, reset start passwords | Owner, Admin, HR | no |
 | `organisation.user.deactivate` | Deactivate and reactivate users in scope | Owner, Admin, HR | yes |
 | `organisation.invitation.manage` | Create, resend, revoke invitations and print cards in scope | Owner, Admin, HR | no |
-| `organisation.role.assign_scoped` | Assign and remove roles with a scope | Owner, Admin | yes |
+| `organisation.role.assign_scoped` | Assign and remove roles of people (scopable) | Owner, Admin | yes |
 | `organisation.setup.manage` | Run and apply the setup wizard | Owner | yes |
 | `organisation.works_council_sheet.generate` | Download works-council sheets | Owner, Admin, HR | no |
 | `tenant.entitlement.manage` | Enable or disable modules (Step 01) | Owner | yes |
@@ -254,7 +256,7 @@ Automatic anonymisation 6 months after deactivation (tenant setting, 1–36 mont
 | POST / DELETE | `/api/v1/organisation/invitations/{id}/resend`, `/{id}` | as above | |
 | POST | `/api/v1/organisation/invitations/cards` | as above | PDF, ≤ 200; POST because printing replaces the secrets of the printed invitations |
 | GET / POST | `/api/v1/auth/invitations/{token}`, `…/accept`, `/api/v1/auth/invitations/code` | public, rate-limited | contract from Step 02; the code endpoint returns a link token |
-| PUT | `/api/v1/memberships/{id}/roles` | `organisation.role.assign_scoped` | `{roleId, scopeType, scopeId}` |
+| GET / PUT | `/api/v1/organisation/users/{id}/roles` | `organisation.user.read` / `organisation.role.assign_scoped` | `{assignments: [{roleId, scopeType?, scopeId?}]}`; the Step 01 `PUT /api/v1/memberships/{id}/roles` changes only company-wide assignments |
 | GET / PUT | `/api/v1/tenant/modules`, `/api/v1/tenant/modules/{key}` | session / `tenant.entitlement.manage` | 422 on missing dependency |
 | GET / PUT / POST | `/api/v1/organisation/setup`, `…/apply` | `organisation.setup.manage` | resumable, idempotent |
 | GET | `/api/v1/organisation/holiday-calendars/{id}?year=` | session | |
@@ -293,6 +295,8 @@ All events go through the transactional outbox (Step 01).
 | `invitation.created` | `channel`, `roleCount` |
 | `invitation.resent`, `invitation.revoked`, `invitation.accepted` | `channel` |
 | `invitation.cards_printed` | `count` |
+| `role.assigned`, `role.removed` | `roleId`, `roleName`, `scopeType`, `scopeId` |
+| `membership.deactivated`, `membership.reactivated` | — |
 | `team.members_changed` | `added`, `removed` (counts) |
 
 Further actions (invitations, profiles, roles with scope, deactivation, privacy) are added with their endpoints.

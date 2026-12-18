@@ -159,6 +159,22 @@ nelmio_api_doc:
                         departmentId: { type: [string, 'null'], format: uuid }
                         teamId: { type: [string, 'null'], format: uuid }
                         roleIds: { type: array, maxItems: 10, items: { type: string, format: uuid } }
+                RoleAssignment:
+                    type: object
+                    required: [roleId, roleName, template, scopeType, scopeId]
+                    properties:
+                        roleId: { type: string, format: uuid }
+                        roleName: { type: string }
+                        template: { type: [string, 'null'] }
+                        scopeType: { type: [string, 'null'], enum: [location, department, team, null] }
+                        scopeId: { type: [string, 'null'], format: uuid }
+                RoleAssignmentInput:
+                    type: object
+                    required: [roleId]
+                    properties:
+                        roleId: { type: string, format: uuid }
+                        scopeType: { type: string, enum: [location, department, team], description: 'Leave out for the whole company.' }
+                        scopeId: { type: string, format: uuid }
                 Branding:
                     type: object
                     required: [preset, accentColour, logoUrl]

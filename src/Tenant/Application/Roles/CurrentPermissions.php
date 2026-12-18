@@ -9,7 +9,9 @@ use App\Identity\Application\Api\SessionPrincipal;
 use App\Identity\Application\IdentityPermissions;
 use App\Shared\Application\Module\Entitlements;
 use App\Shared\Application\Permission\PermissionChecker;
+use App\Shared\Application\Permission\PermissionGrant;
 use App\Shared\Application\Permission\PermissionRegistry;
+use App\Shared\Application\Permission\Scope;
 use App\Tenant\Domain\Role\RoleRepository;
 use LogicException;
 use Symfony\Component\DependencyInjection\Attribute\AsAlias;
@@ -23,7 +25,7 @@ use Symfony\Contracts\Service\ResetInterface;
 #[AsAlias(PermissionChecker::class)]
 final class CurrentPermissions implements PermissionChecker, ResetInterface
 {
-    /** @var array<string, list<string>> */
+    /** @var array<string, array{everywhere: list<string>, scoped: array<string, list<Scope>>}> */
     private array $cache = [];
 
     public function __construct(
@@ -43,17 +45,28 @@ final class CurrentPermissions implements PermissionChecker, ResetInterface
         return \in_array($permission, $this->granted(), true);
     }
 
+    /**
+     * Tenant-wide permissions plus scopable permissions held in at least one
+     * scope (the endpoint then filters by scope).
+     */
     public function granted(): array
     {
-        $principal = $this->currentSession->principal();
-        if (!$principal instanceof SessionPrincipal || $principal->mfaPending) {
-            return [];
+        $loaded = $this->loaded();
+
+        return array_values(array_unique([...$loaded['everywhere'], ...array_keys($loaded['scoped'])]));
+    }
+
+    public function grant(string $permission): PermissionGrant
+    {
+        if (!$this->registry->has($permission)) {
+            throw new LogicException(\sprintf('Permission "%s" is not registered.', $permission));
+        }
+        $loaded = $this->loaded();
+        if (\in_array($permission, $loaded['everywhere'], true)) {
+            return PermissionGrant::everywhere();
         }
 
-        $granted = $this->cache[$principal->membershipId->toString()] ??= $this->load($principal);
-
-        // An admin who must enrol MFA first may only manage their own MFA (S01-B21).
-        return $principal->mfaEnrolmentRequired ? array_values(array_intersect($granted, [IdentityPermissions::MFA_MANAGE_OWN])) : $granted;
+        return PermissionGrant::in($loaded['scoped'][$permission] ?? []);
     }
 
     public function reset(): void
@@ -62,17 +75,45 @@ final class CurrentPermissions implements PermissionChecker, ResetInterface
     }
 
     /**
-     * @return list<string>
+     * @return array{everywhere: list<string>, scoped: array<string, list<Scope>>}
+     */
+    private function loaded(): array
+    {
+        $principal = $this->currentSession->principal();
+        if (!$principal instanceof SessionPrincipal || $principal->mfaPending) {
+            return ['everywhere' => [], 'scoped' => []];
+        }
+
+        $loaded = $this->cache[$principal->membershipId->toString()] ??= $this->load($principal);
+        // An admin who must enrol MFA first may only manage their own MFA (S01-B21).
+        if ($principal->mfaEnrolmentRequired) {
+            return ['everywhere' => array_values(array_intersect($loaded['everywhere'], [IdentityPermissions::MFA_MANAGE_OWN])), 'scoped' => []];
+        }
+
+        return $loaded;
+    }
+
+    /**
+     * Unregistered permissions and permissions of switched-off modules grant
+     * nothing; a scoped role grants only scopable permissions.
+     *
+     * @return array{everywhere: list<string>, scoped: array<string, list<Scope>>}
      */
     private function load(SessionPrincipal $principal): array
     {
-        // Unregistered permissions and permissions of switched-off modules grant nothing.
-        $names = array_values(array_filter(
-            $this->roles->permissionsOf($principal->membershipId),
-            fn (string $name): bool => $this->registry->has($name) && $this->entitlements->isEnabled($this->registry->get($name)->module()),
-        ));
-        sort($names);
+        $usable = fn (string $name): bool => $this->registry->has($name) && $this->entitlements->isEnabled($this->registry->get($name)->module());
+        $everywhere = array_values(array_filter($this->roles->permissionsOf($principal->membershipId), $usable));
+        sort($everywhere);
 
-        return $names;
+        $scoped = [];
+        foreach ($this->roles->scopedPermissionsOf($principal->membershipId) as $row) {
+            if (!$usable($row['permission']) || !$this->registry->get($row['permission'])->scopable || \in_array($row['permission'], $everywhere, true)) {
+                continue;
+            }
+            $scoped[$row['permission']][] = new Scope($row['scopeType'], $row['scopeId']);
+        }
+        ksort($scoped);
+
+        return ['everywhere' => $everywhere, 'scoped' => $scoped];
     }
 }

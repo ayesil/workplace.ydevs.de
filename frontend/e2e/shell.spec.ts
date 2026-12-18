@@ -1,6 +1,5 @@
 import { execSync } from 'node:child_process';
-import { AxeBuilder } from '@axe-core/playwright';
-import { expect, test, type Page } from './fixtures.ts';
+import { expect, expectNoAxeViolations, test, type Page } from './fixtures.ts';
 
 interface Account {
   email: string;
@@ -23,13 +22,6 @@ async function signIn(page: Page, user: Account) {
   await expect(
     page.getByRole('heading', { level: 1, name: 'Willkommen, E2E Nutzer' }),
   ).toBeVisible();
-}
-
-async function expectNoAxeViolations(page: Page) {
-  const results = await new AxeBuilder({ page })
-    .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
-    .analyze();
-  expect(results.violations).toEqual([]);
 }
 
 /** CSP violations (console errors) and requests to other origins (S02-R10). */
