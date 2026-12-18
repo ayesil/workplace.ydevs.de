@@ -40,9 +40,7 @@
   },
   "security": {
     "title": "Sicherheit",
-    "loading": "Lädt …",
     "loadError": "Die Daten konnten nicht geladen werden.",
-    "retry": "Erneut versuchen",
     "cancel": "Abbrechen",
     "sessions": {
       "title": "Angemeldete Geräte",
@@ -55,7 +53,8 @@
       "revokeOthersConfirm": "Alle anderen Geräte wirklich abmelden?",
       "revokedOthers": "Beendete Sitzungen: {count}",
       "revoked": "Das Gerät ist abgemeldet.",
-      "empty": "Sie sind nur auf diesem Gerät angemeldet."
+      "empty": "Sie sind nur auf diesem Gerät angemeldet.",
+      "revokeHint": "Das Gerät muss sich danach neu anmelden. Nicht gespeicherte Eingaben dort gehen verloren."
     },
     "password": {
       "title": "Passwort ändern",

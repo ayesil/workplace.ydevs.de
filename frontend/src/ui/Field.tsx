@@ -37,12 +37,12 @@ export function FieldShell({ label, hint, error, required = false, children }: S
     .join(' ');
 
   return (
-    <div className="ui-field field">
+    <div className="ui-field">
       <label htmlFor={id} className="ui-field__label" data-required={required ? '' : undefined}>
         {label}
       </label>
       {hint === undefined ? null : (
-        <p id={hintId} className="ui-field__description field__hint">
+        <p id={hintId} className="ui-field__description">
           {hint}
         </p>
       )}
@@ -52,7 +52,7 @@ export function FieldShell({ label, hint, error, required = false, children }: S
         invalid: error !== undefined,
       })}
       {error === undefined ? null : (
-        <p id={errorId} className="ui-field__error field__error">
+        <p id={errorId} className="ui-field__error">
           <Icon icon={CircleAlert} size="s" />
           {error}
         </p>

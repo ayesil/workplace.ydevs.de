@@ -1,8 +1,12 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { formatDateTime } from '@/lib/format';
 import { Button } from '@/ui/Button';
-import { Alert } from '@/ui/Feedback';
-import { Dialog } from '@/ui/Dialog';
+import { Badge, List } from '@/ui/Data';
+import { ConfirmDialog } from '@/ui/Dialog';
+import { ErrorState, InlineAlert, Skeleton, SkeletonGroup } from '@/ui/Feedback';
+import { Stack } from '@/ui/Layout';
+import { Heading, Text } from '@/ui/Typography';
 import {
   useOwnSessions,
   useRevokeOtherSessions,
@@ -13,28 +17,30 @@ import { useProblemText } from './problemText';
 
 /** Own sessions, current one marked; sign out one or all others (S01-F04). */
 export function SessionsSection() {
-  const { t, i18n } = useTranslation('identity');
+  const { t } = useTranslation('identity');
   const problemText = useProblemText();
   const sessions = useOwnSessions();
   const revoke = useRevokeSession();
   const revokeOthers = useRevokeOtherSessions();
   const [confirming, setConfirming] = useState<OwnSession | 'others' | null>(null);
-  const time = new Intl.DateTimeFormat(i18n.resolvedLanguage, {
-    dateStyle: 'medium',
-    timeStyle: 'short',
-  });
 
   const content = () => {
     if (sessions.isPending) {
-      return <p aria-busy="true">{t('security.loading')}</p>;
+      return (
+        <SkeletonGroup>
+          <Skeleton />
+          <Skeleton />
+        </SkeletonGroup>
+      );
     }
 
     if (sessions.isError) {
       return (
-        <Alert tone="error">
-          {t('security.loadError')}{' '}
-          <Button onClick={() => void sessions.refetch()}>{t('security.retry')}</Button>
-        </Alert>
+        <ErrorState
+          headingLevel={3}
+          text={t('security.loadError')}
+          onRetry={() => void sessions.refetch()}
+        />
       );
     }
 
@@ -42,45 +48,54 @@ export function SessionsSection() {
 
     return (
       <>
-        <ul className="session-list">
+        <List>
           {sessions.data.map((session) => (
             <li key={session.id}>
-              <p>
-                <strong>{session.device}</strong>
-                {session.current ? (
-                  <span className="badge"> ({t('security.sessions.current')})</span>
-                ) : null}
-              </p>
-              <p>
-                {t('security.sessions.lastSeen', {
-                  time: time.format(new Date(session.lastSeenAt)),
-                })}
-              </p>
-              {session.network === null ? null : (
-                <p>{t('security.sessions.network', { network: session.network })}</p>
-              )}
+              <Stack gap="1">
+                <Stack direction="row" gap="2" align="center">
+                  <Text as="strong">{session.device}</Text>
+                  {session.current ? (
+                    <Badge tone="accent">{t('security.sessions.current')}</Badge>
+                  ) : null}
+                </Stack>
+                <Text tone="muted" size="sm">
+                  {t('security.sessions.lastSeen', {
+                    time: formatDateTime(new Date(session.lastSeenAt)),
+                  })}
+                </Text>
+                {session.network === null ? null : (
+                  <Text tone="muted" size="sm">
+                    {t('security.sessions.network', { network: session.network })}
+                  </Text>
+                )}
+              </Stack>
               {session.current ? null : (
-                <Button
-                  onClick={() => {
-                    setConfirming(session);
-                  }}
-                >
-                  {t('security.sessions.revoke')}
-                </Button>
+                <div className="ui-list__end">
+                  <Button
+                    size="s"
+                    onClick={() => {
+                      setConfirming(session);
+                    }}
+                  >
+                    {t('security.sessions.revoke')}
+                  </Button>
+                </div>
               )}
             </li>
           ))}
-        </ul>
+        </List>
         {others.length === 0 ? (
-          <p>{t('security.sessions.empty')}</p>
+          <Text tone="muted">{t('security.sessions.empty')}</Text>
         ) : (
-          <Button
-            onClick={() => {
-              setConfirming('others');
-            }}
-          >
-            {t('security.sessions.revokeOthers')}
-          </Button>
+          <div>
+            <Button
+              onClick={() => {
+                setConfirming('others');
+              }}
+            >
+              {t('security.sessions.revokeOthers')}
+            </Button>
+          </div>
         )}
       </>
     );
@@ -92,47 +107,45 @@ export function SessionsSection() {
       : t('security.sessions.revokeConfirm', { device: confirming?.device ?? '' });
 
   return (
-    <section aria-labelledby="sessions-title">
-      <h2 id="sessions-title">{t('security.sessions.title')}</h2>
-      {revoke.isSuccess ? <Alert tone="success">{t('security.sessions.revoked')}</Alert> : null}
+    <section aria-labelledby="sessions-title" className="ui-stack" data-gap="4">
+      <Heading level={2} size="lg" id="sessions-title">
+        {t('security.sessions.title')}
+      </Heading>
+      {revoke.isSuccess ? (
+        <InlineAlert tone="success">{t('security.sessions.revoked')}</InlineAlert>
+      ) : null}
       {revokeOthers.isSuccess ? (
-        <Alert tone="success">
+        <InlineAlert tone="success">
           {t('security.sessions.revokedOthers', { count: revokeOthers.data })}
-        </Alert>
+        </InlineAlert>
       ) : null}
       {revoke.error === null && revokeOthers.error === null ? null : (
-        <Alert tone="error">{problemText(revoke.error ?? revokeOthers.error)}</Alert>
+        <InlineAlert tone="danger">{problemText(revoke.error ?? revokeOthers.error)}</InlineAlert>
       )}
       {content()}
-      <Dialog
+      <ConfirmDialog
         open={confirming !== null}
+        tone="danger"
         title={confirmTitle}
-        onClose={() => {
+        description={t('security.sessions.revokeHint')}
+        confirmLabel={
+          confirming === 'others'
+            ? t('security.sessions.revokeOthers')
+            : t('security.sessions.revoke')
+        }
+        cancelLabel={t('security.cancel')}
+        onConfirm={() => {
+          if (confirming === 'others') {
+            revokeOthers.mutate();
+          } else if (confirming !== null) {
+            revoke.mutate(confirming.id);
+          }
           setConfirming(null);
         }}
-      >
-        <Button
-          onClick={() => {
-            if (confirming === 'others') {
-              revokeOthers.mutate();
-            } else if (confirming !== null) {
-              revoke.mutate(confirming.id);
-            }
-            setConfirming(null);
-          }}
-        >
-          {confirming === 'others'
-            ? t('security.sessions.revokeOthers')
-            : t('security.sessions.revoke')}
-        </Button>
-        <Button
-          onClick={() => {
-            setConfirming(null);
-          }}
-        >
-          {t('security.cancel')}
-        </Button>
-      </Dialog>
+        onCancel={() => {
+          setConfirming(null);
+        }}
+      />
     </section>
   );
 }

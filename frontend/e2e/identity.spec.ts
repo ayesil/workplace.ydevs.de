@@ -216,7 +216,7 @@ test.describe('@step-01 identity', () => {
     await signIn(page, user.email, user.password, '/login?returnTo=%2Fme%2Fsecurity');
     const sessions = page.getByRole('list');
     await sessions.getByRole('button', { name: 'Abmelden' }).click();
-    const dialog = page.getByRole('dialog');
+    const dialog = page.getByRole('alertdialog');
     await expect(dialog).toBeVisible();
     await expectNoAxeViolations(page);
     await dialog.getByRole('button', { name: 'Abmelden' }).click();

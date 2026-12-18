@@ -40,9 +40,7 @@
   },
   "security": {
     "title": "Security",
-    "loading": "Loading …",
     "loadError": "The data could not be loaded.",
-    "retry": "Try again",
     "cancel": "Cancel",
     "sessions": {
       "title": "Signed-in devices",
@@ -55,7 +53,8 @@
       "revokeOthersConfirm": "Sign out all other devices?",
       "revokedOthers": "Sessions ended: {count}",
       "revoked": "The device is signed out.",
-      "empty": "You are signed in on this device only."
+      "empty": "You are signed in on this device only.",
+      "revokeHint": "The device has to sign in again. Unsaved input on it is lost."
     },
     "password": {
       "title": "Change password",

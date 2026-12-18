@@ -1060,6 +1060,10 @@ textarea.ui-input {
   border-block-end: var(--border-width) solid var(--color-border);
 }
 
+.ui-list__end {
+  margin-inline-start: auto;
+}
+
 .ui-list > li:last-child {
   border-block-end: 0;
 }
@@ -1149,6 +1153,10 @@ textarea.ui-input {
   padding: var(--space-6) var(--space-4);
 }
 
+.auth-layout__column {
+  inline-size: min(100%, var(--container-form));
+}
+
 .auth-card:focus {
   outline: none;
 }
@@ -1157,7 +1165,6 @@ textarea.ui-input {
   display: flex;
   flex-direction: column;
   gap: var(--space-5);
-  inline-size: min(100%, var(--container-form));
   padding: var(--space-8);
   border: var(--border-width) solid var(--color-border);
   border-radius: var(--radius-xl);
@@ -1174,10 +1181,7 @@ textarea.ui-input {
 
 .auth-footer {
   display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-3);
-  justify-content: space-between;
-  inline-size: min(100%, var(--container-form));
+  justify-content: center;
   margin-block-start: var(--space-4);
 }
 
@@ -1210,4 +1214,46 @@ textarea.ui-input {
 
 .ui-skip-link:focus {
   transform: none;
+}
+
+/* Language switch before sign-in */
+.language-switch {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.language-switch button {
+  min-block-size: var(--size-control-m);
+  padding-inline: var(--space-4);
+  border: var(--border-width) solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.language-switch button[aria-pressed='true'] {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+.recovery-codes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(calc(var(--size-control-l) * 4), 1fr));
+  gap: var(--space-2) var(--space-4);
+  margin: 0;
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-sunken);
+  font-family: var(--font-family-mono);
+  list-style-position: inside;
+}
+
+.mfa-qr {
+  max-inline-size: 100%;
+  block-size: auto;
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
 }

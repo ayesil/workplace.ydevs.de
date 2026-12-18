@@ -10,7 +10,7 @@ export function PublicLayout() {
   return (
     <div className="auth-layout">
       <SkipLink />
-      <div>
+      <div className="auth-layout__column">
         <main id="main-content" className="auth-card" tabIndex={-1}>
           <p className="auth-card__brand" translate="no">
             Workplace

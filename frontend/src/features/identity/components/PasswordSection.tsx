@@ -3,8 +3,9 @@ import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/ui/Button';
 import { z } from 'zod';
-import { Alert } from '@/ui/Feedback';
+import { InlineAlert } from '@/ui/Feedback';
 import { PasswordField } from '@/ui/Field';
+import { Heading } from '@/ui/Typography';
 import { useChangePassword } from '../api/identity';
 import { useProblemText, useViolationText } from './problemText';
 import { needsReauth, useReauthGuard } from './useReauthGuard';
@@ -38,13 +39,17 @@ export function PasswordSection() {
   });
 
   return (
-    <section aria-labelledby="password-title">
-      <h2 id="password-title">{t('security.password.title')}</h2>
-      {change.isSuccess ? <Alert tone="success">{t('security.password.done')}</Alert> : null}
-      {change.error !== null && serverError === undefined && !needsReauth(change.error) ? (
-        <Alert tone="error">{problemText(change.error)}</Alert>
+    <section aria-labelledby="password-title" className="ui-stack" data-gap="4">
+      <Heading level={2} size="lg" id="password-title">
+        {t('security.password.title')}
+      </Heading>
+      {change.isSuccess ? (
+        <InlineAlert tone="success">{t('security.password.done')}</InlineAlert>
       ) : null}
-      <form noValidate onSubmit={(event) => void submit(event)}>
+      {change.error !== null && serverError === undefined && !needsReauth(change.error) ? (
+        <InlineAlert tone="danger">{problemText(change.error)}</InlineAlert>
+      ) : null}
+      <form className="ui-stack" data-gap="4" noValidate onSubmit={(event) => void submit(event)}>
         <PasswordField
           label={t('security.password.new')}
           hint={t('reset.hint')}
@@ -58,9 +63,11 @@ export function PasswordSection() {
           error={errors.confirm === undefined ? undefined : t('reset.mismatch')}
           {...form.register('confirm')}
         />
-        <Button type="submit" variant="primary" disabled={change.isPending}>
-          {t('security.password.submit')}
-        </Button>
+        <div>
+          <Button type="submit" variant="primary" loading={change.isPending}>
+            {t('security.password.submit')}
+          </Button>
+        </div>
       </form>
       {dialog}
     </section>

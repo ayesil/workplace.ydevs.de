@@ -78,9 +78,8 @@ export function MfaChallengeForm({ onVerified, onRestart }: MfaChallengeFormProp
       >
         {t('mfa.submit')}
       </Button>
-      <button
-        type="button"
-        className="link-button"
+      <Button
+        variant="ghost"
         onClick={() => {
           setRecovery(!recovery);
           setCode('');
@@ -88,7 +87,7 @@ export function MfaChallengeForm({ onVerified, onRestart }: MfaChallengeFormProp
         }}
       >
         {recovery ? t('mfa.useApp') : t('mfa.useRecovery')}
-      </button>
+      </Button>
     </form>
   );
 }
