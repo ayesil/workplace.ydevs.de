@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert } from '@/ui/Alert';
+import { Button } from '@/ui/Button';
+import { Alert } from '@/ui/Feedback';
 import { useDisableTotp, useMfaStatus, useRegenerateRecoveryCodes } from '../api/identity';
 import { MfaEnrolment } from './MfaEnrolment';
 import { useProblemText } from './problemText';
@@ -51,8 +52,7 @@ export function MfaSection() {
       <>
         <p>{t('security.mfa.on')}</p>
         <p>{t('security.mfa.codesLeft', { count: status.data.recoveryCodesLeft })}</p>
-        <button
-          type="button"
+        <Button
           onClick={() => {
             run(async () => {
               setCodes(await regenerate.mutateAsync());
@@ -60,9 +60,8 @@ export function MfaSection() {
           }}
         >
           {t('security.mfa.regenerate')}
-        </button>
-        <button
-          type="button"
+        </Button>
+        <Button
           onClick={() => {
             run(async () => {
               await disable.mutateAsync();
@@ -70,7 +69,7 @@ export function MfaSection() {
           }}
         >
           {t('security.mfa.disable')}
-        </button>
+        </Button>
       </>
     );
   };

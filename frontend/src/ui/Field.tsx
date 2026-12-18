@@ -1,19 +1,34 @@
-import { forwardRef, useId, type InputHTMLAttributes } from 'react';
+import { CircleAlert, Eye, EyeOff } from 'lucide-react';
+import {
+  forwardRef,
+  useId,
+  useRef,
+  useState,
+  type ClipboardEvent,
+  type InputHTMLAttributes,
+  type KeyboardEvent,
+  type ReactElement,
+  type TextareaHTMLAttributes,
+} from 'react';
+import { useTranslation } from 'react-i18next';
+import { cx } from './cx';
+import { Icon } from './Icon';
 
-interface FieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'id'> {
+interface ShellProps {
   label: string;
-  error?: string | undefined;
   hint?: string | undefined;
+  error?: string | undefined;
+  required?: boolean | undefined;
+  /** Renders the control with the ids for label, hint and error. */
+  children: (control: {
+    id: string;
+    describedBy: string | undefined;
+    invalid: boolean;
+  }) => ReactElement;
 }
 
-/**
- * A labelled input with hint and error text linked by `aria-describedby`
- * (Step 01 unstyled form field; the design-system version follows in Step 02).
- */
-export const Field = forwardRef<HTMLInputElement, FieldProps>(function Field(
-  { label, error, hint, ...input },
-  ref,
-) {
+/** Label, description, error and required marker, linked by `aria-describedby` (S02-F07). */
+export function FieldShell({ label, hint, error, required = false, children }: ShellProps) {
   const id = useId();
   const hintId = `${id}-hint`;
   const errorId = `${id}-error`;
@@ -22,25 +37,229 @@ export const Field = forwardRef<HTMLInputElement, FieldProps>(function Field(
     .join(' ');
 
   return (
-    <div className="field">
-      <label htmlFor={id}>{label}</label>
+    <div className="ui-field field">
+      <label htmlFor={id} className="ui-field__label" data-required={required ? '' : undefined}>
+        {label}
+      </label>
       {hint === undefined ? null : (
-        <p id={hintId} className="field__hint">
+        <p id={hintId} className="ui-field__description field__hint">
           {hint}
         </p>
       )}
-      <input
-        {...input}
-        ref={ref}
-        id={id}
-        aria-invalid={error === undefined ? undefined : true}
-        aria-describedby={describedBy === '' ? undefined : describedBy}
-      />
+      {children({
+        id,
+        describedBy: describedBy === '' ? undefined : describedBy,
+        invalid: error !== undefined,
+      })}
       {error === undefined ? null : (
-        <p id={errorId} className="field__error">
+        <p id={errorId} className="ui-field__error field__error">
+          <Icon icon={CircleAlert} size="s" />
           {error}
         </p>
       )}
     </div>
   );
+}
+
+export interface TextFieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'id'> {
+  label: string;
+  error?: string | undefined;
+  hint?: string | undefined;
+}
+
+export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(function TextField(
+  { label, error, hint, required, className, ...input },
+  ref,
+) {
+  return (
+    <FieldShell label={label} hint={hint} error={error} required={required}>
+      {({ id, describedBy, invalid }) => (
+        <input
+          {...input}
+          ref={ref}
+          id={id}
+          required={required}
+          className={cx('ui-input', className)}
+          aria-invalid={invalid || undefined}
+          aria-describedby={describedBy}
+        />
+      )}
+    </FieldShell>
+  );
 });
+
+/** Step 01 name; kept for the identity screens. */
+export const Field = TextField;
+
+interface TextAreaProps extends Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, 'id'> {
+  label: string;
+  error?: string | undefined;
+  hint?: string | undefined;
+}
+
+export const TextArea = forwardRef<HTMLTextAreaElement, TextAreaProps>(function TextArea(
+  { label, error, hint, required, className, ...input },
+  ref,
+) {
+  return (
+    <FieldShell label={label} hint={hint} error={error} required={required}>
+      {({ id, describedBy, invalid }) => (
+        <textarea
+          {...input}
+          ref={ref}
+          id={id}
+          required={required}
+          className={cx('ui-input', className)}
+          aria-invalid={invalid || undefined}
+          aria-describedby={describedBy}
+        />
+      )}
+    </FieldShell>
+  );
+});
+
+/**
+ * Password with show/hide. No composition rules (NIST 800-63B); the hint
+ * explains length instead.
+ */
+export const PasswordField = forwardRef<HTMLInputElement, Omit<TextFieldProps, 'type'>>(
+  function PasswordField({ label, error, hint, required, className, ...input }, ref) {
+    const { t } = useTranslation('ui');
+    const [visible, setVisible] = useState(false);
+
+    return (
+      <FieldShell label={label} hint={hint} error={error} required={required}>
+        {({ id, describedBy, invalid }) => (
+          <div className="ui-input-group">
+            <input
+              {...input}
+              ref={ref}
+              id={id}
+              type={visible ? 'text' : 'password'}
+              required={required}
+              spellCheck={false}
+              autoCapitalize="none"
+              className={cx('ui-input', className)}
+              aria-invalid={invalid || undefined}
+              aria-describedby={describedBy}
+            />
+            <button
+              type="button"
+              className="ui-button"
+              data-variant="ghost"
+              data-size="s"
+              data-icon-only=""
+              aria-pressed={visible}
+              aria-label={visible ? t('password.hide') : t('password.show')}
+              aria-controls={id}
+              onClick={() => {
+                setVisible(!visible);
+              }}
+            >
+              <Icon icon={visible ? EyeOff : Eye} size="s" />
+            </button>
+          </div>
+        )}
+      </FieldShell>
+    );
+  },
+);
+
+interface OtpFieldProps {
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  error?: string | undefined;
+  hint?: string | undefined;
+  length?: number;
+  disabled?: boolean;
+  /** Called when all digits are filled. */
+  onComplete?: (value: string) => void;
+}
+
+/**
+ * One box per digit, paste fills all boxes, Backspace moves back.
+ * `autocomplete="one-time-code"` lets phones offer the code.
+ */
+export function OtpField({
+  label,
+  value,
+  onChange,
+  error,
+  hint,
+  length = 6,
+  disabled = false,
+  onComplete,
+}: OtpFieldProps) {
+  const { t } = useTranslation('ui');
+  const groupId = useId();
+  const inputs = useRef<(HTMLInputElement | null)[]>([]);
+  const digits = Array.from({ length }, (_, index) => value[index] ?? '');
+  const slots = Array.from({ length }, (_, index) => `${groupId}-digit-${String(index)}`);
+
+  const update = (next: string, focusIndex: number) => {
+    const clean = next.replace(/\D/g, '').slice(0, length);
+    onChange(clean);
+    inputs.current[Math.min(focusIndex, length - 1)]?.focus();
+    if (clean.length === length) {
+      onComplete?.(clean);
+    }
+  };
+
+  const onKeyDown = (index: number) => (event: KeyboardEvent<HTMLInputElement>) => {
+    if (event.key === 'Backspace' && digits[index] === '' && index > 0) {
+      event.preventDefault();
+      update(value.slice(0, index - 1), index - 1);
+    } else if (event.key === 'ArrowLeft' && index > 0) {
+      inputs.current[index - 1]?.focus();
+    } else if (event.key === 'ArrowRight' && index < length - 1) {
+      inputs.current[index + 1]?.focus();
+    }
+  };
+
+  const onPaste = (event: ClipboardEvent<HTMLInputElement>) => {
+    event.preventDefault();
+    update(event.clipboardData.getData('text'), length - 1);
+  };
+
+  return (
+    <FieldShell label={label} hint={hint} error={error}>
+      {({ id, describedBy, invalid }) => (
+        <fieldset className="ui-otp" aria-describedby={describedBy}>
+          <legend className="ui-visually-hidden">{label}</legend>
+          {slots.map((slot, index) => (
+            <input
+              key={slot}
+              ref={(element) => {
+                inputs.current[index] = element;
+              }}
+              id={index === 0 ? id : undefined}
+              className="ui-input"
+              inputMode="numeric"
+              pattern="[0-9]*"
+              autoComplete={index === 0 ? 'one-time-code' : 'off'}
+              maxLength={length}
+              disabled={disabled}
+              value={digits[index] ?? ''}
+              aria-label={t('otp.digit', { index: index + 1, count: length })}
+              aria-invalid={invalid || undefined}
+              onPaste={onPaste}
+              onKeyDown={onKeyDown(index)}
+              onChange={(event) => {
+                const typed = event.target.value.replace(/\D/g, '');
+                if (typed.length > 1) {
+                  update(value.slice(0, index) + typed, index + typed.length);
+                } else {
+                  update(
+                    value.slice(0, index) + typed + value.slice(index + 1),
+                    typed === '' ? index : index + 1,
+                  );
+                }
+              }}
+            />
+          ))}
+        </fieldset>
+      )}
+    </FieldShell>
+  );
+}

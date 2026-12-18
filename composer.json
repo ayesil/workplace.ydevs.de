@@ -141,7 +141,8 @@
             "@php bin/console lint:yaml config --parse-tags",
             "vendor/bin/phpstan analyse --no-progress --memory-limit=1G",
             "vendor/bin/deptrac analyse --no-progress",
-            "@api:check"
+            "@api:check",
+            "@php bin/console app:problems:dump --check"
         ],
         "fix": [
             "vendor/bin/rector process --no-progress-bar",
@@ -157,7 +158,8 @@
             "vendor/bin/infection --threads=max --show-mutations=0"
         ],
         "api:dump": [
-            "SHELL_VERBOSITY=0 php bin/console nelmio:apidoc:dump --format=json > openapi.json"
+            "SHELL_VERBOSITY=0 php bin/console nelmio:apidoc:dump --format=json > openapi.json",
+            "@php bin/console app:problems:dump"
         ],
         "api:check": [
             "SHELL_VERBOSITY=0 php bin/console nelmio:apidoc:dump --format=json | diff -q openapi.json - || (echo 'openapi.json is stale. Run: composer api:dump' && exit 1)"

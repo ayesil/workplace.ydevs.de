@@ -1,26 +1,61 @@
 import { composeStories, setProjectAnnotations } from '@storybook/react-vite';
+import type { Meta } from '@storybook/react-vite';
+import { cleanup, render } from '@testing-library/react';
+import axe from 'axe-core';
 import preview from '../../.storybook/preview';
-import * as notFound from '../app/NotFoundPage.stories';
-import * as home from '../features/home/routes/HomePage.stories';
-import * as languageSwitch from '../ui/LanguageSwitch.stories';
 
-// Runs every story and its play function (interaction test) in Vitest.
+// Runs every story with its play function (interaction test) and checks it
+// with axe (S02-T02, S02-R03). Colour contrast cannot be measured in jsdom;
+// the token contrast test covers it. Page-level landmark rules apply to whole
+// pages, which Playwright checks with axe; stories are fragments. New story
+// files are picked up here without a change.
 setProjectAnnotations(preview);
+
+type StoryModule = { default: Meta } & Record<string, unknown>;
+
+const modules = import.meta.glob<StoryModule>(['../**/*.stories.tsx', '!./**'], { eager: true });
 
 interface RunnableStory {
   run: () => Promise<void>;
+  (): React.ReactElement;
 }
 
-const runnable = (stories: Record<string, RunnableStory>) => Object.entries(stories);
+const runnable = (module: StoryModule): [string, RunnableStory][] =>
+  Object.entries(composeStories(module)) as unknown as [string, RunnableStory][];
 
-const modules = {
-  home: runnable(composeStories(home)),
-  notFound: runnable(composeStories(notFound)),
-  languageSwitch: runnable(composeStories(languageSwitch)),
-};
+const stories = Object.entries(modules).flatMap(([path, module]) =>
+  runnable(module).map(([name, Story]) => [`${path.replace('../', '')} › ${name}`, Story] as const),
+);
 
-describe.each(Object.entries(modules))('%s stories', (_name, stories) => {
-  it.each(stories)('%s renders and passes its play function', async (_story, Story) => {
-    await expect(Story.run()).resolves.toBeUndefined();
+describe('stories', () => {
+  afterEach(() => {
+    // Story.run() mounts outside Testing Library; remove it so landmarks do not repeat.
+    cleanup();
+    document.body.innerHTML = '';
   });
+
+  it('finds the story files', () => {
+    expect(stories.length).toBeGreaterThan(20);
+  });
+
+  it.each(stories)(
+    '%s renders, passes its play function and has no axe violations',
+    async (_name, Story) => {
+      await Story.run();
+      cleanup();
+      const { container } = render(<Story />);
+      const results = await axe.run(container, {
+        rules: {
+          'color-contrast': { enabled: false },
+          region: { enabled: false },
+          'landmark-no-duplicate-main': { enabled: false },
+          'landmark-no-duplicate-banner': { enabled: false },
+          'landmark-unique': { enabled: false },
+        },
+      });
+      expect(results.violations.map((violation) => `${violation.id}: ${violation.help}`)).toEqual(
+        [],
+      );
+    },
+  );
 });

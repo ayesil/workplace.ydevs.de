@@ -1,6 +1,7 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from '@/app/App';
+import { applyCspNonce } from '@/lib/csp';
 import { applyAppearance, watchSystemTheme } from '@/lib/theme/theme';
 import '@/styles/globals.css';
 
@@ -9,6 +10,7 @@ if (container === null) {
   throw new Error('Root element #root is missing in index.html.');
 }
 
+applyCspNonce();
 applyAppearance();
 watchSystemTheme();
 

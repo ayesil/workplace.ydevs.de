@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert } from '@/ui/Alert';
+import { Button } from '@/ui/Button';
+import { Alert } from '@/ui/Feedback';
 import { Dialog } from '@/ui/Dialog';
 import {
   useOwnSessions,
@@ -32,9 +33,7 @@ export function SessionsSection() {
       return (
         <Alert tone="error">
           {t('security.loadError')}{' '}
-          <button type="button" onClick={() => void sessions.refetch()}>
-            {t('security.retry')}
-          </button>
+          <Button onClick={() => void sessions.refetch()}>{t('security.retry')}</Button>
         </Alert>
       );
     }
@@ -61,14 +60,13 @@ export function SessionsSection() {
                 <p>{t('security.sessions.network', { network: session.network })}</p>
               )}
               {session.current ? null : (
-                <button
-                  type="button"
+                <Button
                   onClick={() => {
                     setConfirming(session);
                   }}
                 >
                   {t('security.sessions.revoke')}
-                </button>
+                </Button>
               )}
             </li>
           ))}
@@ -76,14 +74,13 @@ export function SessionsSection() {
         {others.length === 0 ? (
           <p>{t('security.sessions.empty')}</p>
         ) : (
-          <button
-            type="button"
+          <Button
             onClick={() => {
               setConfirming('others');
             }}
           >
             {t('security.sessions.revokeOthers')}
-          </button>
+          </Button>
         )}
       </>
     );
@@ -114,8 +111,7 @@ export function SessionsSection() {
           setConfirming(null);
         }}
       >
-        <button
-          type="button"
+        <Button
           onClick={() => {
             if (confirming === 'others') {
               revokeOthers.mutate();
@@ -128,15 +124,14 @@ export function SessionsSection() {
           {confirming === 'others'
             ? t('security.sessions.revokeOthers')
             : t('security.sessions.revoke')}
-        </button>
-        <button
-          type="button"
+        </Button>
+        <Button
           onClick={() => {
             setConfirming(null);
           }}
         >
           {t('security.cancel')}
-        </button>
+        </Button>
       </Dialog>
     </section>
   );

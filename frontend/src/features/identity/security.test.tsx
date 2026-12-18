@@ -51,7 +51,9 @@ describe('security page', () => {
     expect(screen.getByText('(Dieses Gerät)')).toBeInTheDocument();
     expect(screen.getByText('Netzwerk: 192.0.2.0/24')).toBeInTheDocument();
 
-    const list = screen.getByRole('list');
+    const list = within(screen.getByRole('region', { name: 'Angemeldete Geräte' })).getByRole(
+      'list',
+    );
     await userEvent.click(within(list).getByRole('button', { name: 'Abmelden' }));
     const dialog = await screen.findByRole('dialog', { name: 'Safari auf iOS wirklich abmelden?' });
     await userEvent.click(within(dialog).getByRole('button', { name: 'Abbrechen' }));

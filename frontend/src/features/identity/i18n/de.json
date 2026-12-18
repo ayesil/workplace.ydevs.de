@@ -1,13 +1,14 @@
 {
   "login": {
     "title": "Anmelden",
-    "tenantTitle": "Anmelden bei {{tenant}}",
+    "tenantTitle": "Anmelden bei {tenant}",
     "identifier": "E-Mail-Adresse oder Personalnummer",
     "password": "Passwort",
     "submit": "Anmelden",
     "submitting": "Anmeldung läuft …",
     "forgot": "Passwort vergessen?",
-    "required": "Bitte füllen Sie dieses Feld aus."
+    "required": "Bitte füllen Sie dieses Feld aus.",
+    "logoAlt": "Logo von {tenant}"
   },
   "mfa": {
     "title": "Anmeldung bestätigen",
@@ -46,13 +47,13 @@
     "sessions": {
       "title": "Angemeldete Geräte",
       "current": "Dieses Gerät",
-      "lastSeen": "Zuletzt aktiv: {{time}}",
-      "network": "Netzwerk: {{network}}",
+      "lastSeen": "Zuletzt aktiv: {time}",
+      "network": "Netzwerk: {network}",
       "revoke": "Abmelden",
-      "revokeConfirm": "{{device}} wirklich abmelden?",
+      "revokeConfirm": "{device} wirklich abmelden?",
       "revokeOthers": "Alle anderen Geräte abmelden",
       "revokeOthersConfirm": "Alle anderen Geräte wirklich abmelden?",
-      "revokedOthers": "Beendete Sitzungen: {{count}}",
+      "revokedOthers": "Beendete Sitzungen: {count}",
       "revoked": "Das Gerät ist abgemeldet.",
       "empty": "Sie sind nur auf diesem Gerät angemeldet."
     },
@@ -67,7 +68,7 @@
       "title": "Zwei-Faktor-Anmeldung",
       "on": "Aktiv: Bei jeder Anmeldung wird ein Code aus Ihrer Authenticator-App abgefragt.",
       "off": "Nicht aktiv. Mit einem zweiten Faktor ist Ihr Konto deutlich besser geschützt.",
-      "codesLeft": "Verbleibende Wiederherstellungscodes: {{count}}",
+      "codesLeft": "Verbleibende Wiederherstellungscodes: {count}",
       "enable": "Zwei-Faktor-Anmeldung einrichten",
       "disable": "Zwei-Faktor-Anmeldung deaktivieren",
       "disabled": "Die Zwei-Faktor-Anmeldung ist deaktiviert.",
@@ -95,13 +96,8 @@
     }
   },
   "shell": {
-    "nav": "Hauptnavigation",
-    "home": "Start",
-    "security": "Sicherheit",
-    "logout": "Abmelden",
     "tenant": "Unternehmen",
-    "switch": "Unternehmen wechseln",
-    "breakGlass": "Support-Zugriff (nur lesen)"
+    "switch": "Unternehmen wechseln"
   },
   "expired": {
     "title": "Sitzung abgelaufen",
@@ -110,7 +106,7 @@
   },
   "problem": {
     "invalid-credentials": "Die Anmeldedaten sind nicht korrekt.",
-    "too-many-requests": "Zu viele Versuche. Bitte warten Sie {{seconds}} Sekunden.",
+    "too-many-requests": "Zu viele Versuche. Bitte warten Sie {seconds} Sekunden.",
     "mfa-invalid-code": "Der Code ist nicht gültig.",
     "mfa-attempts-exceeded": "Zu viele falsche Codes. Bitte melden Sie sich erneut an.",
     "mfa-already-enabled": "Die Zwei-Faktor-Anmeldung ist bereits aktiv.",
@@ -129,5 +125,19 @@
     "reset_token": {
       "invalid": "Der Link ist ungültig oder abgelaufen."
     }
+  },
+  "invite": {
+    "title": "Einladung annehmen",
+    "intro": "{inviter} lädt Sie zu {tenant} ein. Legen Sie Ihren Namen und ein Passwort fest.",
+    "displayName": "Ihr Name",
+    "password": "Passwort",
+    "terms": "Ich akzeptiere die Nutzungsbedingungen und habe die Datenschutzhinweise gelesen.",
+    "termsDetails": "Nutzungsbedingungen und Datenschutzhinweise lesen",
+    "termsPlaceholder": "Die endgültigen Texte werden vor dem Pilotbetrieb veröffentlicht. Bis dahin gilt die Vereinbarung mit Ihrem Unternehmen.",
+    "termsRequired": "Bitte stimmen Sie den Nutzungsbedingungen zu.",
+    "submit": "Konto anlegen",
+    "invalid": "Diese Einladung ist ungültig oder abgelaufen. Bitten Sie die einladende Person um eine neue Einladung.",
+    "done": "Ihr Konto ist angelegt. Melden Sie sich jetzt an.",
+    "toLogin": "Zur Anmeldung"
   }
 }

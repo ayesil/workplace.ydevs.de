@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert } from '@/ui/Alert';
+import { Button } from '@/ui/Button';
+import { Alert } from '@/ui/Feedback';
 
 interface RecoveryCodesProps {
   codes: readonly string[];
@@ -35,8 +36,7 @@ export function RecoveryCodes({ codes, onDone }: RecoveryCodesProps) {
           </li>
         ))}
       </ol>
-      <button
-        type="button"
+      <Button
         onClick={() => {
           void navigator.clipboard.writeText(text).then(() => {
             setCopied(true);
@@ -44,14 +44,12 @@ export function RecoveryCodes({ codes, onDone }: RecoveryCodesProps) {
         }}
       >
         {t('security.recovery.copy')}
-      </button>
+      </Button>
       <a href={url} download="workplace-recovery-codes.txt">
         {t('security.recovery.download')}
       </a>
       {copied ? <Alert tone="success">{t('security.recovery.copied')}</Alert> : null}
-      <button type="button" onClick={onDone}>
-        {t('security.recovery.done')}
-      </button>
+      <Button onClick={onDone}>{t('security.recovery.done')}</Button>
     </section>
   );
 }

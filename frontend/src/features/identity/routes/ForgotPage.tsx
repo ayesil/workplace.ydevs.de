@@ -2,8 +2,9 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { Link } from '@tanstack/react-router';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
+import { Button } from '@/ui/Button';
 import { z } from 'zod';
-import { Alert } from '@/ui/Alert';
+import { Alert } from '@/ui/Feedback';
 import { Field } from '@/ui/Field';
 import { useForgotPassword } from '../api/identity';
 import { useProblemText } from '../components/problemText';
@@ -29,8 +30,10 @@ export function ForgotPage() {
   });
 
   return (
-    <main className="auth-page">
-      <h1>{t('forgot.title')}</h1>
+    <div className="ui-stack" data-gap="5">
+      <h1 className="ui-heading" data-size="2xl">
+        {t('forgot.title')}
+      </h1>
       {forgot.isSuccess ? (
         <Alert tone="success">{t('forgot.sent')}</Alert>
       ) : (
@@ -45,9 +48,9 @@ export function ForgotPage() {
             error={errors.email === undefined ? undefined : t('problem.validation-failed')}
             {...form.register('email')}
           />
-          <button type="submit" disabled={forgot.isPending}>
+          <Button type="submit" variant="primary" disabled={forgot.isPending}>
             {t('forgot.submit')}
-          </button>
+          </Button>
         </form>
       )}
       <p>
@@ -55,6 +58,6 @@ export function ForgotPage() {
           {t('forgot.back')}
         </Link>
       </p>
-    </main>
+    </div>
   );
 }

@@ -1,12 +1,16 @@
 /* Base styles. Values come only from tokens (G40); scripts/token-lint.ts and stylelint check it. */
 @import 'tailwindcss';
+@import './fonts.css';
 @import './tokens/tokens.css';
 @import './tokens/tailwind-theme.css';
+@import '../ui/ui.css';
 
 @layer base {
   html {
     color-scheme: light;
     font-family: var(--font-family-sans);
+    font-optical-sizing: auto;
+    font-feature-settings: 'cv11', 'ss01';
     line-height: var(--font-leading-body);
   }
 

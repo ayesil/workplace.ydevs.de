@@ -1,18 +1,18 @@
 import type { QueryClient } from '@tanstack/react-query';
-import { createRoute, notFound, redirect, type AnyRoute } from '@tanstack/react-router';
+import {
+  createRoute,
+  notFound,
+  redirect,
+  type AnyRoute,
+  type RouteComponent,
+} from '@tanstack/react-router';
 import { safeReturnTo } from '@/lib/permissions';
 import { ApiProblem } from '@/lib/api/problem';
 import { sessionStateQuery, type SessionState } from '../api/identity';
-import { AppShell } from '../components/AppShell';
 import { PublicLayout } from '../components/PublicLayout';
-import { ForgotPage } from './ForgotPage';
-import { LoginPage } from './LoginPage';
-import { MfaPage } from './MfaPage';
-import { MfaSetupPage } from './MfaSetupPage';
-import { ResetPage } from './ResetPage';
-import { SecurityPage } from './SecurityPage';
 import { returnToOf } from './routeValues';
 import { tenantNameQuery } from './tenantNameQuery';
+import { lazyPage } from '@/lib/router/lazyPage';
 
 const returnToSearch = (search: Record<string, unknown>): { returnTo: string | undefined } => ({
   returnTo: safeReturnTo(search['returnTo']),
@@ -25,7 +25,16 @@ const signedIn = (state: SessionState) => state === 'active' || state === 'break
  * (S01-F02, S01-F03). The route guard is for navigation only; the API checks
  * every request again.
  */
-export function identityRoutes(parent: AnyRoute, queryClient: QueryClient) {
+const LoginPage = lazyPage(async () => import('./LoginPage'), 'LoginPage');
+const MfaPage = lazyPage(async () => import('./MfaPage'), 'MfaPage');
+const MfaSetupPage = lazyPage(async () => import('./MfaSetupPage'), 'MfaSetupPage');
+const ForgotPage = lazyPage(async () => import('./ForgotPage'), 'ForgotPage');
+const ResetPage = lazyPage(async () => import('./ResetPage'), 'ResetPage');
+const SecurityPage = lazyPage(async () => import('./SecurityPage'), 'SecurityPage');
+const InvitePage = lazyPage(async () => import('./InvitePage'), 'InvitePage');
+
+/** `shell` frames every signed-in page; it comes from the app layer. */
+export function identityRoutes(parent: AnyRoute, queryClient: QueryClient, shell: RouteComponent) {
   const sessionState = async () => queryClient.fetchQuery(sessionStateQuery);
 
   const publicPages = createRoute({
@@ -98,6 +107,12 @@ export function identityRoutes(parent: AnyRoute, queryClient: QueryClient) {
     component: ResetPage,
   });
 
+  const invite = createRoute({
+    getParentRoute: () => publicPages,
+    path: 'invite',
+    component: InvitePage,
+  });
+
   const app = createRoute({
     getParentRoute: () => parent,
     id: 'app',
@@ -113,7 +128,7 @@ export function identityRoutes(parent: AnyRoute, queryClient: QueryClient) {
         throw redirect({ to: '/mfa/setup' });
       }
     },
-    component: AppShell,
+    component: shell,
   });
 
   const security = createRoute({
@@ -123,7 +138,7 @@ export function identityRoutes(parent: AnyRoute, queryClient: QueryClient) {
   });
 
   return {
-    public: publicPages.addChildren([login, tenantLogin, mfa, mfaSetup, forgot, reset]),
+    public: publicPages.addChildren([login, tenantLogin, mfa, mfaSetup, forgot, reset, invite]),
     app,
     appChildren: [security],
   };

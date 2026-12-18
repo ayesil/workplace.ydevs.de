@@ -1,4 +1,6 @@
 import { useTranslation } from 'react-i18next';
+import { Card } from '@/ui/Data';
+import { PageLayout } from '@/ui/PageLayout';
 import { MfaSection } from '../components/MfaSection';
 import { PasswordSection } from '../components/PasswordSection';
 import { SessionsSection } from '../components/SessionsSection';
@@ -8,11 +10,16 @@ export function SecurityPage() {
   const { t } = useTranslation('identity');
 
   return (
-    <main className="page">
-      <h1>{t('security.title')}</h1>
-      <SessionsSection />
-      <PasswordSection />
-      <MfaSection />
-    </main>
+    <PageLayout title={t('security.title')} width="form">
+      <Card>
+        <SessionsSection />
+      </Card>
+      <Card>
+        <PasswordSection />
+      </Card>
+      <Card>
+        <MfaSection />
+      </Card>
+    </PageLayout>
   );
 }

@@ -53,6 +53,7 @@
   --color-module-voice: var(--color-module-voice);
   --color-module-finance: var(--color-module-finance);
   --color-module-admin: var(--color-module-admin);
+  --color-scrim: var(--color-scrim);
   --spacing-0: var(--space-0);
   --spacing-1: var(--space-1);
   --spacing-2: var(--space-2);

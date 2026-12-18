@@ -27,6 +27,8 @@ export class ApiProblem extends Error {
   readonly violations: readonly ProblemViolation[];
   /** Seconds from the `Retry-After` header of a 429 answer. */
   readonly retryAfter: number | undefined;
+  /** RFC 9457 extension members, for example `suggestion`. */
+  private readonly extensions: Record<string, unknown>;
 
   constructor(problem: ProblemDocument, retryAfter?: number) {
     super(problem.title);
@@ -37,6 +39,14 @@ export class ApiProblem extends Error {
     this.requestId = problem.requestId;
     this.violations = problem.violations ?? [];
     this.retryAfter = retryAfter;
+    this.extensions = { ...problem };
+  }
+
+  /** A string extension member of the problem, if present. */
+  extension(name: string): string | undefined {
+    const value = this.extensions[name];
+
+    return typeof value === 'string' ? value : undefined;
   }
 
   static isDocument(value: unknown): value is ProblemDocument {

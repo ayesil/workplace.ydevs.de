@@ -8,7 +8,14 @@ import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../src/', import.meta.url));
-const SKIP = [/\.test\.tsx?$/, /^storybook\//, /^lib\/api\/schema\.d\.ts$/, /^styles\/tokens\//];
+// lib/theme/accent.ts holds the constants of the contrast algorithm; they mirror AccentColour.php.
+const SKIP = [
+  /\.test\.tsx?$/,
+  /^storybook\//,
+  /^lib\/api\/schema\.d\.ts$/,
+  /^styles\/tokens\//,
+  /^lib\/theme\/accent\.ts$/,
+];
 
 const RULES: [RegExp, string][] = [
   [/\b[\w:-]+-\[[^\]\s]+\]/g, 'arbitrary Tailwind value; add or use a token'],

@@ -16,6 +16,13 @@ nelmio_api_doc:
                         template: { type: [string, 'null'], enum: [owner, admin, employee, auditor, null] }
                         permissions: { type: array, items: { type: string } }
                         memberCount: { type: integer }
+                Branding:
+                    type: object
+                    required: [preset, accentColour, logoUrl]
+                    properties:
+                        preset: { type: string, enum: [calm-teal, graphite-indigo, warm-sage] }
+                        accentColour: { type: [string, 'null'], example: '#0F6E8C' }
+                        logoUrl: { type: [string, 'null'] }
                 Entitlements:
                     type: object
                     required: [items]

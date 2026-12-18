@@ -80,6 +80,8 @@ export const meBody = {
 /** Replies for a signed-in member with one membership. */
 export const signedIn = {
   'GET /api/v1/auth/session': () => json({ state: 'active' }),
+  'GET /api/v1/tenant/branding': () =>
+    json({ preset: 'calm-teal', accentColour: null, logoUrl: null }),
   'GET /api/v1/me': () => json(meBody),
   'GET /api/v1/me/memberships': () =>
     json({

@@ -10,11 +10,14 @@ use Symfony\Component\HttpKernel\KernelEvents;
 
 /**
  * Security headers for every response (docs/01-rules/04-security-privacy-rules.md §3).
- * The SPA build has no inline scripts, so the HTML policy needs no nonces.
+ * The SPA build has no inline scripts. Styles injected at runtime need the
+ * per-response nonce that SpaController sets (S02-S03).
  */
 final class SecurityHeadersSubscriber
 {
     public const string CSP_HTML = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'";
+
+    public const string STYLE_NONCE_ATTRIBUTE = '_csp_style_nonce';
 
     public const string CSP_API = "default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'";
 
@@ -35,6 +38,10 @@ final class SecurityHeadersSubscriber
         $isHtml = str_contains((string) $headers->get('Content-Type', ''), 'text/html');
 
         $csp = $isHtml ? self::CSP_HTML : self::CSP_API;
+        $nonce = $request->attributes->get(self::STYLE_NONCE_ATTRIBUTE);
+        if ($isHtml && \is_string($nonce)) {
+            $csp = str_replace("style-src 'self';", "style-src 'self' 'nonce-".$nonce."';", $csp);
+        }
         if ($isHtml && $request->isSecure()) {
             $csp .= '; upgrade-insecure-requests';
         }

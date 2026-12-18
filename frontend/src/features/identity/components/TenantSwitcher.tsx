@@ -1,7 +1,8 @@
 import { useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Button } from '@/ui/Button';
 import { reloadTo } from '@/lib/navigation';
-import { Alert } from '@/ui/Alert';
+import { Alert } from '@/ui/Feedback';
 import { useMemberships, useSwitchTenant } from '../api/identity';
 import { useProblemText } from './problemText';
 
@@ -34,9 +35,12 @@ export function TenantSwitcher() {
 
   return (
     <form className="tenant-switcher" onSubmit={submit}>
-      <label htmlFor="tenant-switcher">{t('shell.tenant')}</label>
+      <label htmlFor="tenant-switcher" className="ui-visually-hidden">
+        {t('shell.tenant')}
+      </label>
       <select
         id="tenant-switcher"
+        className="ui-input"
         value={target}
         onChange={(event) => {
           setSelected(event.target.value);
@@ -48,9 +52,13 @@ export function TenantSwitcher() {
           </option>
         ))}
       </select>
-      <button type="submit" disabled={switchTenant.isPending || target === current?.tenantId}>
+      <Button
+        type="submit"
+        variant="primary"
+        disabled={switchTenant.isPending || target === current?.tenantId}
+      >
         {t('shell.switch')}
-      </button>
+      </Button>
       {switchTenant.error === null ? null : (
         <Alert tone="error">{problemText(switchTenant.error)}</Alert>
       )}

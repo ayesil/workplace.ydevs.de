@@ -17,7 +17,8 @@ const KNOWN_PROBLEMS = new Set([
 export function useProblemText() {
   const { t } = useTranslation('identity');
 
-  return (error: unknown): string => {
+  /** `seconds` overrides the Retry-After value, for a live countdown. */
+  return (error: unknown, seconds?: number): string => {
     if (!(error instanceof ApiProblem)) {
       return t('problem.error');
     }
@@ -28,7 +29,7 @@ export function useProblemText() {
         ? 'forbidden'
         : 'error';
 
-    return t(`problem.${slug}`, { seconds: error.retryAfter ?? 60 });
+    return t(`problem.${slug}`, { seconds: seconds ?? error.retryAfter ?? 60 });
   };
 }
 

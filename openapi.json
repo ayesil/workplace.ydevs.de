@@ -823,6 +823,156 @@
                 }
             }
         },
+        "/api/v1/tenant/branding": {
+            "get": {
+                "tags": [
+                    "Tenant"
+                ],
+                "summary": "Branding of the active tenant",
+                "operationId": "get_api_tenant_branding",
+                "responses": {
+                    "200": {
+                        "description": "Default preset, accent colour and logo URL.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Branding"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "put": {
+                "tags": [
+                    "Tenant"
+                ],
+                "summary": "Change default preset and accent colour",
+                "operationId": "put_api_tenant_branding_change",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "preset"
+                                ],
+                                "properties": {
+                                    "preset": {
+                                        "type": "string",
+                                        "enum": [
+                                            "calm-teal",
+                                            "graphite-indigo",
+                                            "warm-sage"
+                                        ]
+                                    },
+                                    "accentColour": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "example": "#0F6E8C"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "The new branding.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Branding"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "`unknown-preset`, or `accent-contrast-insufficient` with `suggestion`."
+                    }
+                }
+            }
+        },
+        "/api/v1/tenant/branding/logo": {
+            "get": {
+                "tags": [
+                    "Tenant"
+                ],
+                "summary": "Logo of the active tenant",
+                "operationId": "get_api_tenant_branding_logo",
+                "responses": {
+                    "200": {
+                        "description": "PNG or sanitised SVG."
+                    },
+                    "404": {
+                        "description": "No logo."
+                    }
+                }
+            },
+            "post": {
+                "tags": [
+                    "Tenant"
+                ],
+                "summary": "Upload a new logo (multipart field `logo`)",
+                "operationId": "post_api_tenant_branding_logo_change",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "multipart/form-data": {
+                            "schema": {
+                                "required": [
+                                    "logo"
+                                ],
+                                "properties": {
+                                    "logo": {
+                                        "type": "string",
+                                        "format": "binary"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "The new branding.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Branding"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "`logo-invalid` or `logo-too-large`."
+                    }
+                }
+            },
+            "delete": {
+                "tags": [
+                    "Tenant"
+                ],
+                "summary": "Remove the logo",
+                "operationId": "delete_api_tenant_branding_logo_remove",
+                "responses": {
+                    "200": {
+                        "description": "The new branding.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Branding"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/api/v1/tenant/entitlements": {
             "get": {
                 "tags": [
@@ -890,6 +1040,125 @@
                 }
             }
         },
+        "/api/v1/auth/invitations/{token}": {
+            "get": {
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "Who invites to which company",
+                "operationId": "get_api_auth_invitation",
+                "parameters": [
+                    {
+                        "name": "token",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "[A-Za-z0-9_-]{16,128}"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "A valid invitation.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "required": [
+                                        "tenantSlug",
+                                        "tenantName",
+                                        "inviterName",
+                                        "email"
+                                    ],
+                                    "properties": {
+                                        "tenantSlug": {
+                                            "type": "string"
+                                        },
+                                        "tenantName": {
+                                            "type": "string"
+                                        },
+                                        "inviterName": {
+                                            "type": "string"
+                                        },
+                                        "email": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Unknown, used or expired invitation (one answer for all)."
+                    },
+                    "429": {
+                        "description": "Too many lookups from this address."
+                    }
+                }
+            }
+        },
+        "/api/v1/auth/invitations/{token}/accept": {
+            "post": {
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "Accept an invitation: display name, password, terms",
+                "operationId": "post_api_auth_invitation_accept",
+                "parameters": [
+                    {
+                        "name": "token",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "[A-Za-z0-9_-]{16,128}"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "displayName",
+                                    "password",
+                                    "acceptTerms"
+                                ],
+                                "properties": {
+                                    "displayName": {
+                                        "type": "string"
+                                    },
+                                    "password": {
+                                        "type": "string",
+                                        "format": "password"
+                                    },
+                                    "acceptTerms": {
+                                        "type": "boolean"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "204": {
+                        "description": "Account created; sign in next."
+                    },
+                    "404": {
+                        "description": "Unknown, used or expired invitation."
+                    },
+                    "422": {
+                        "description": "Validation failed (password policy, terms)."
+                    }
+                }
+            }
+        },
         "/api/v1/auth/tenants/{slug}": {
             "get": {
                 "tags": [
@@ -916,7 +1185,10 @@
                                 "schema": {
                                     "required": [
                                         "slug",
-                                        "name"
+                                        "name",
+                                        "preset",
+                                        "accentColour",
+                                        "logoUrl"
                                     ],
                                     "properties": {
                                         "slug": {
@@ -924,6 +1196,21 @@
                                         },
                                         "name": {
                                             "type": "string"
+                                        },
+                                        "preset": {
+                                            "type": "string"
+                                        },
+                                        "accentColour": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        },
+                                        "logoUrl": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
                                         }
                                     },
                                     "type": "object"
@@ -933,6 +1220,34 @@
                     },
                     "404": {
                         "description": "Unknown or suspended tenant."
+                    }
+                }
+            }
+        },
+        "/api/v1/auth/tenants/{slug}/logo": {
+            "get": {
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "Public logo of an active tenant",
+                "operationId": "get_api_auth_tenant_logo",
+                "parameters": [
+                    {
+                        "name": "slug",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "[a-z0-9-]{3,40}"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "PNG or sanitised SVG."
+                    },
+                    "404": {
+                        "description": "Unknown or suspended tenant, or no logo."
                     }
                 }
             }
@@ -1432,6 +1747,37 @@
                 },
                 "type": "object"
             },
+            "Branding": {
+                "required": [
+                    "preset",
+                    "accentColour",
+                    "logoUrl"
+                ],
+                "properties": {
+                    "preset": {
+                        "type": "string",
+                        "enum": [
+                            "calm-teal",
+                            "graphite-indigo",
+                            "warm-sage"
+                        ]
+                    },
+                    "accentColour": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "example": "#0F6E8C"
+                    },
+                    "logoUrl": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                },
+                "type": "object"
+            },
             "Entitlements": {
                 "required": [
                     "items"
@@ -1516,6 +1862,23 @@
                 },
                 "type": "object"
             },
+            "BrandingRequest": {
+                "properties": {
+                    "preset": {
+                        "type": "string",
+                        "default": ""
+                    },
+                    "accentColour": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "pattern": "#[0-9a-fA-F]{6}",
+                        "default": null
+                    }
+                },
+                "type": "object"
+            },
             "EntitlementsRequest": {
                 "properties": {
                     "modules": {
@@ -1526,6 +1889,24 @@
                         "additionalProperties": {
                             "type": "boolean"
                         }
+                    }
+                },
+                "type": "object"
+            },
+            "AcceptInvitationRequest": {
+                "properties": {
+                    "displayName": {
+                        "type": "string",
+                        "default": "",
+                        "maxLength": 120
+                    },
+                    "password": {
+                        "type": "string",
+                        "default": ""
+                    },
+                    "acceptTerms": {
+                        "type": "boolean",
+                        "default": false
                     }
                 },
                 "type": "object"

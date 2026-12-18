@@ -137,6 +137,7 @@
   --color-module-voice: #98636F;
   --color-module-finance: #5E7F57;
   --color-module-admin: #5C759E;
+  --color-scrim: #14161A73;
 }
 
 [data-preset='calm-teal'][data-theme='dark'] {
@@ -192,6 +193,7 @@
   --color-module-voice: #D299A5;
   --color-module-finance: #94B68C;
   --color-module-admin: #91ACD8;
+  --color-scrim: #000000A6;
 }
 
 [data-preset='calm-teal'][data-theme='high-contrast'] {
@@ -247,6 +249,7 @@
   --color-module-voice: #6B3442;
   --color-module-finance: #2F5227;
   --color-module-admin: #2D4772;
+  --color-scrim: #000000B3;
 }
 
 [data-preset='graphite-indigo'][data-theme='light'] {
@@ -302,6 +305,7 @@
   --color-module-voice: #98636F;
   --color-module-finance: #5E7F57;
   --color-module-admin: #5C759E;
+  --color-scrim: #14161A73;
 }
 
 [data-preset='graphite-indigo'][data-theme='dark'] {
@@ -357,6 +361,7 @@
   --color-module-voice: #D299A5;
   --color-module-finance: #94B68C;
   --color-module-admin: #91ACD8;
+  --color-scrim: #000000A6;
 }
 
 [data-preset='graphite-indigo'][data-theme='high-contrast'] {
@@ -412,6 +417,7 @@
   --color-module-voice: #6B3442;
   --color-module-finance: #2F5227;
   --color-module-admin: #2D4772;
+  --color-scrim: #000000B3;
 }
 
 [data-preset='warm-sage'][data-theme='light'] {
@@ -467,6 +473,7 @@
   --color-module-voice: #98636F;
   --color-module-finance: #5E7F57;
   --color-module-admin: #5C759E;
+  --color-scrim: #14161A73;
 }
 
 [data-preset='warm-sage'][data-theme='dark'] {
@@ -522,6 +529,7 @@
   --color-module-voice: #D299A5;
   --color-module-finance: #94B68C;
   --color-module-admin: #91ACD8;
+  --color-scrim: #000000A6;
 }
 
 [data-preset='warm-sage'][data-theme='high-contrast'] {
@@ -577,6 +585,7 @@
   --color-module-voice: #6B3442;
   --color-module-finance: #2F5227;
   --color-module-admin: #2D4772;
+  --color-scrim: #000000B3;
 }
 
 :root:not([data-theme]) {
@@ -632,6 +641,7 @@
   --color-module-voice: #98636F;
   --color-module-finance: #5E7F57;
   --color-module-admin: #5C759E;
+  --color-scrim: #14161A73;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -688,6 +698,7 @@
     --color-module-voice: #D299A5;
     --color-module-finance: #94B68C;
     --color-module-admin: #91ACD8;
+    --color-scrim: #000000A6;
   }
 }
 
@@ -745,5 +756,78 @@
     --color-module-voice: #6B3442;
     --color-module-finance: #2F5227;
     --color-module-admin: #2D4772;
+    --color-scrim: #000000B3;
   }
+}
+
+[data-module='home'] {
+  --ui-module-colour: var(--color-module-home);
+}
+
+[data-module='announcements'] {
+  --ui-module-colour: var(--color-module-announcements);
+}
+
+[data-module='documents'] {
+  --ui-module-colour: var(--color-module-documents);
+}
+
+[data-module='learning'] {
+  --ui-module-colour: var(--color-module-learning);
+}
+
+[data-module='exams'] {
+  --ui-module-colour: var(--color-module-exams);
+}
+
+[data-module='messaging'] {
+  --ui-module-colour: var(--color-module-messaging);
+}
+
+[data-module='tasks'] {
+  --ui-module-colour: var(--color-module-tasks);
+}
+
+[data-module='calendar'] {
+  --ui-module-colour: var(--color-module-calendar);
+}
+
+[data-module='service-desk'] {
+  --ui-module-colour: var(--color-module-service-desk);
+}
+
+[data-module='time'] {
+  --ui-module-colour: var(--color-module-time);
+}
+
+[data-module='absence'] {
+  --ui-module-colour: var(--color-module-absence);
+}
+
+[data-module='resources'] {
+  --ui-module-colour: var(--color-module-resources);
+}
+
+[data-module='shifts'] {
+  --ui-module-colour: var(--color-module-shifts);
+}
+
+[data-module='people'] {
+  --ui-module-colour: var(--color-module-people);
+}
+
+[data-module='careers'] {
+  --ui-module-colour: var(--color-module-careers);
+}
+
+[data-module='voice'] {
+  --ui-module-colour: var(--color-module-voice);
+}
+
+[data-module='finance'] {
+  --ui-module-colour: var(--color-module-finance);
+}
+
+[data-module='admin'] {
+  --ui-module-colour: var(--color-module-admin);
 }

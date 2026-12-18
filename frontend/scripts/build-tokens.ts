@@ -161,6 +161,12 @@ const tokensCss = `${[
   fallbackLight,
   `@media (prefers-color-scheme: dark) {\n${indent(fallbackDark ?? '')}\n}`,
   `@media (prefers-contrast: more) {\n${indent(fallbackContrast ?? '')}\n}`,
+  // `data-module` on a page or nav item picks its module colour (S02-F26).
+  moduleNames
+    .map(
+      (name) => `[data-module='${name}'] {\n  --ui-module-colour: var(--color-module-${name});\n}`,
+    )
+    .join('\n\n'),
 ].join('\n\n')}\n`;
 
 const names = (block: string): string[] =>

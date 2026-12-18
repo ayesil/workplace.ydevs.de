@@ -311,7 +311,8 @@ describe('signed-in shell', () => {
     expect(screen.getByText(/Sie arbeiten in Muster GmbH/)).toBeInTheDocument();
     expect(screen.queryByLabelText('Unternehmen')).not.toBeInTheDocument();
 
-    await userEvent.click(screen.getByRole('button', { name: 'Abmelden' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Benutzermenü von Anna Schmidt' }));
+    await userEvent.click(await screen.findByRole('menuitem', { name: 'Abmelden' }));
     await waitFor(() => {
       expect(reloadTo).toHaveBeenCalledWith('/login');
     });
@@ -322,7 +323,7 @@ describe('signed-in shell', () => {
     mockApi({ ...signedIn, 'GET /api/v1/auth/session': json({ state: 'break_glass' }) });
     renderApp('/');
 
-    expect(await screen.findByText('Support-Zugriff (nur lesen)')).toBeInTheDocument();
+    expect(await screen.findByText('Support-Zugriff aktiv: nur lesen.')).toBeInTheDocument();
   });
 
   it('switches the tenant, clears the cache and loads the app again', async () => {
@@ -375,7 +376,8 @@ describe('signed-in shell', () => {
     });
     renderApp('/');
     await screen.findByRole('heading', { level: 1, name: 'Willkommen, Anna Schmidt' });
-    await userEvent.click(screen.getByRole('link', { name: 'Sicherheit' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Benutzermenü von Anna Schmidt' }));
+    await userEvent.click(await screen.findByRole('menuitem', { name: 'Sicherheit' }));
 
     const dialog = await screen.findByRole('dialog', { name: 'Sitzung abgelaufen' });
     expect(within(dialog).getByRole('link', { name: 'Zur Anmeldeseite' })).toHaveAttribute(
@@ -383,7 +385,7 @@ describe('signed-in shell', () => {
       '/login?returnTo=%2Fme%2Fsecurity',
     );
     await userEvent.type(
-      within(dialog).getByLabelText('E-Mail-Adresse oder Personalnummer'),
+      await within(dialog).findByLabelText('E-Mail-Adresse oder Personalnummer'),
       'anna@example.test',
     );
     await userEvent.type(within(dialog).getByLabelText('Passwort'), 'secret-password');

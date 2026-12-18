@@ -1,0 +1,39 @@
+{
+  "branding": {
+    "title": "Branding",
+    "description": "Default design, accent colour and logo for all members. Everybody can choose another design under “Appearance”.",
+    "preset": "Default design",
+    "accent": {
+      "label": "Accent colour",
+      "hint": "For buttons, links and highlights. White text on it must be easy to read.",
+      "custom": "Use an own accent colour",
+      "picker": "Choose a colour",
+      "ok": "Easy to read: contrast {ratio} : 1.",
+      "low": "Too light: contrast only {ratio} : 1, at least 4.5 : 1 is needed.",
+      "suggestion": "Suggestion: {colour}",
+      "useSuggestion": "Use the suggestion"
+    },
+    "preview": {
+      "title": "Preview",
+      "button": "Main action",
+      "link": "A link"
+    },
+    "save": "Save branding",
+    "saved": "Branding saved.",
+    "logo": {
+      "title": "Logo",
+      "hint": "PNG or SVG, at most 200 KB and 1024 × 1024 pixels. SVG files are cleaned of scripts and external references.",
+      "file": "Logo file",
+      "upload": "Upload logo",
+      "remove": "Remove logo",
+      "alt": "Logo of {name}",
+      "uploaded": "Logo saved.",
+      "removed": "Logo removed."
+    },
+    "presets": {
+      "calm-teal": "Calm teal",
+      "graphite-indigo": "Graphite indigo",
+      "warm-sage": "Warm sage"
+    }
+  }
+}

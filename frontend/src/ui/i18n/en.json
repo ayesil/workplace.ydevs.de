@@ -1,0 +1,53 @@
+{
+  "busy": "Please wait …",
+  "externalLink": "(opens in a new tab)",
+  "password": {
+    "show": "Show password",
+    "hide": "Hide password"
+  },
+  "otp": {
+    "digit": "Digit {index} of {count}"
+  },
+  "close": "Close",
+  "dismiss": "Dismiss",
+  "retry": "Try again",
+  "moreActions": "More actions",
+  "select": {
+    "placeholder": "Please choose"
+  },
+  "combobox": {
+    "empty": "No matches",
+    "remove": "Remove {label}",
+    "selected": "{count, plural, one {# selected} other {# selected}}"
+  },
+  "confirm": {
+    "typeToConfirm": "Type “{text}” to confirm"
+  },
+  "toast": {
+    "region": "Notifications ({hotkey})"
+  },
+  "breadcrumbs": "Breadcrumb",
+  "pagination": {
+    "label": "Pagination",
+    "previous": "Previous page",
+    "next": "Next page",
+    "page": "Page {page}"
+  },
+  "stepper": {
+    "label": "Progress",
+    "step": "Step {index} of {count}: {label}",
+    "done": "done",
+    "current": "current"
+  },
+  "permission": {
+    "title": "No permission",
+    "text": "You do not have permission for this area. Ask your administrators if you need it."
+  },
+  "error": {
+    "title": "That did not work",
+    "text": "The data could not be loaded. Please try again.",
+    "requestId": "Reference for support: {id}"
+  },
+  "loading": "Loading …",
+  "skipLink": "Skip to content"
+}

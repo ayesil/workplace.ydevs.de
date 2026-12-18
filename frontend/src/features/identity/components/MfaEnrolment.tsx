@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert } from '@/ui/Alert';
+import { Button } from '@/ui/Button';
+import { Alert } from '@/ui/Feedback';
 import { Field } from '@/ui/Field';
 import { useConfirmTotp, useStartTotp } from '../api/identity';
 import { useProblemText } from './problemText';
@@ -22,15 +23,14 @@ export function MfaEnrolment({ onConfirmed }: MfaEnrolmentProps) {
     return (
       <div>
         {start.error === null ? null : <Alert tone="error">{problemText(start.error)}</Alert>}
-        <button
-          type="button"
+        <Button
           disabled={start.isPending}
           onClick={() => {
             start.mutate();
           }}
         >
           {t('security.mfa.enable')}
-        </button>
+        </Button>
       </div>
     );
   }
@@ -65,9 +65,13 @@ export function MfaEnrolment({ onConfirmed }: MfaEnrolmentProps) {
         maxLength={6}
         required
       />
-      <button type="submit" disabled={confirm.isPending || code.trim().length !== 6}>
+      <Button
+        type="submit"
+        variant="primary"
+        disabled={confirm.isPending || code.trim().length !== 6}
+      >
         {t('security.mfa.confirm')}
-      </button>
+      </Button>
     </form>
   );
 }

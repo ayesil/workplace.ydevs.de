@@ -1,9 +1,10 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
+import { Button } from '@/ui/Button';
 import { z } from 'zod';
-import { Alert } from '@/ui/Alert';
-import { Field } from '@/ui/Field';
+import { Alert } from '@/ui/Feedback';
+import { PasswordField } from '@/ui/Field';
 import { useChangePassword } from '../api/identity';
 import { useProblemText, useViolationText } from './problemText';
 import { needsReauth, useReauthGuard } from './useReauthGuard';
@@ -44,24 +45,22 @@ export function PasswordSection() {
         <Alert tone="error">{problemText(change.error)}</Alert>
       ) : null}
       <form noValidate onSubmit={(event) => void submit(event)}>
-        <Field
+        <PasswordField
           label={t('security.password.new')}
           hint={t('reset.hint')}
-          type="password"
           autoComplete="new-password"
           error={errors.password === undefined ? serverError : t('validation.password.too_short')}
           {...form.register('password')}
         />
-        <Field
+        <PasswordField
           label={t('security.password.confirm')}
-          type="password"
           autoComplete="new-password"
           error={errors.confirm === undefined ? undefined : t('reset.mismatch')}
           {...form.register('confirm')}
         />
-        <button type="submit" disabled={change.isPending}>
+        <Button type="submit" variant="primary" disabled={change.isPending}>
           {t('security.password.submit')}
-        </button>
+        </Button>
       </form>
       {dialog}
     </section>

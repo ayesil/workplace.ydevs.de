@@ -5,6 +5,19 @@ import { resetCsrfToken } from '@/lib/api/client';
 URL.createObjectURL = () => 'blob:test';
 URL.revokeObjectURL = () => undefined;
 
+// Browser APIs the UI primitives (Radix) use and jsdom lacks.
+class ResizeObserverStub {
+  observe(): void {}
+  unobserve(): void {}
+  disconnect(): void {}
+}
+globalThis.ResizeObserver ??= ResizeObserverStub;
+Object.assign(Element.prototype, {
+  hasPointerCapture: () => false,
+  releasePointerCapture: () => undefined,
+  scrollIntoView: () => undefined,
+});
+
 // jsdom does not scroll; the router calls scrollTo on navigation.
 window.scrollTo = () => undefined;
 
