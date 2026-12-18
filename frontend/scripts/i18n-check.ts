@@ -35,7 +35,10 @@ function namespaceForResource(path: string): string {
   if (first === undefined || second === undefined) {
     throw new Error(`Invalid translation path: ${relative(root, path)}`);
   }
-  return first === 'lib' ? 'translation' : second === 'i18n' ? basename(first) : basename(second);
+  if (first === 'lib') {
+    return second === 'i18n' ? 'translation' : basename(second);
+  }
+  return second === 'i18n' ? basename(first) : basename(second);
 }
 
 const resources = new Map<string, Set<string>>();
@@ -111,13 +114,35 @@ for (const [id, message] of messages) {
   }
 }
 
+// Every server problem slug has a text, and no text exists without a slug (S02-B05).
+const slugList: unknown = JSON.parse(readFileSync(join(root, 'lib/api/problems.json'), 'utf8'));
+const slugs = new Set(
+  Array.isArray(slugList)
+    ? slugList.filter((slug): slug is string => typeof slug === 'string')
+    : [],
+);
+const problemErrors: string[] = [];
+for (const locale of ['de', 'en']) {
+  const texts = resources.get(`problems:${locale}`) ?? new Set<string>();
+  for (const slug of slugs) {
+    if (!texts.has(slug)) {
+      problemErrors.push(`problems: missing ${locale} text for server problem ${slug}.`);
+    }
+  }
+  for (const key of texts) {
+    if (!slugs.has(key)) {
+      problemErrors.push(`problems: ${locale} text ${key} has no server problem (problems.json).`);
+    }
+  }
+}
+
 const namespaces = new Set<string>();
 for (const resource of resources.keys()) {
   namespaces.add(resource.slice(0, resource.indexOf(':')));
 }
 
-let errors = icuErrors.length;
-for (const message of icuErrors) {
+let errors = icuErrors.length + problemErrors.length;
+for (const message of [...icuErrors, ...problemErrors]) {
   process.stderr.write(`${message}\n`);
 }
 for (const namespace of namespaces) {

@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures.ts';
 
 test.describe('@step-02 theme', () => {
   test('applies the system theme before the first paint without CSP violations', async ({

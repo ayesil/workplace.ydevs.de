@@ -4,7 +4,7 @@ import { Link, useRouterState } from '@tanstack/react-router';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { z } from 'zod';
+import { z } from '@/lib/validation';
 import { Button } from '@/ui/Button';
 import { Checkbox } from '@/ui/Choice';
 import { InlineAlert, Skeleton, SkeletonGroup } from '@/ui/Feedback';

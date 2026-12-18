@@ -14,6 +14,8 @@ import uiDe from '@/ui/i18n/de.json';
 import uiEn from '@/ui/i18n/en.json';
 import commonDe from './de.json';
 import commonEn from './en.json';
+import problemsDe from '@/lib/problems/i18n/de.json';
+import problemsEn from '@/lib/problems/i18n/en.json';
 import { pseudoLocalise } from './pseudo';
 
 export const supportedLanguages = ['de', 'en'] as const;
@@ -23,6 +25,7 @@ export type SupportedLanguage = (typeof supportedLanguages)[number];
 export const LOCALE_TAGS: Record<SupportedLanguage, string> = { de: 'de-DE', en: 'en' };
 
 const en = {
+  problems: problemsEn,
   translation: commonEn,
   home: homeEn,
   identity: identityEn,
@@ -33,6 +36,7 @@ const en = {
 
 export const resources = {
   de: {
+    problems: problemsDe,
     translation: commonDe,
     home: homeDe,
     identity: identityDe,

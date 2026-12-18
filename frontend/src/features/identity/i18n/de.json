@@ -26,7 +26,8 @@
     "email": "E-Mail-Adresse",
     "submit": "Link senden",
     "sent": "Wenn zu dieser Adresse ein Konto existiert, ist eine E-Mail unterwegs. Der Link gilt 30 Minuten.",
-    "back": "Zur Anmeldung"
+    "back": "Zur Anmeldung",
+    "invalidEmail": "Bitte geben Sie eine gültige E-Mail-Adresse ein."
   },
   "reset": {
     "title": "Neues Passwort festlegen",
@@ -102,18 +103,6 @@
     "title": "Sitzung abgelaufen",
     "intro": "Ihre Sitzung ist abgelaufen. Melden Sie sich erneut an. Ihre Eingaben auf dieser Seite bleiben erhalten.",
     "toLogin": "Zur Anmeldeseite"
-  },
-  "problem": {
-    "invalid-credentials": "Die Anmeldedaten sind nicht korrekt.",
-    "too-many-requests": "Zu viele Versuche. Bitte warten Sie {seconds} Sekunden.",
-    "mfa-invalid-code": "Der Code ist nicht gültig.",
-    "mfa-attempts-exceeded": "Zu viele falsche Codes. Bitte melden Sie sich erneut an.",
-    "mfa-already-enabled": "Die Zwei-Faktor-Anmeldung ist bereits aktiv.",
-    "reauthentication-required": "Bitte bestätigen Sie zuerst Ihr Passwort.",
-    "forbidden": "Dafür fehlt Ihnen die Berechtigung.",
-    "not-found": "Nicht gefunden.",
-    "validation-failed": "Bitte prüfen Sie Ihre Eingaben.",
-    "error": "Etwas ist schiefgelaufen. Bitte versuchen Sie es erneut."
   },
   "validation": {
     "password": {

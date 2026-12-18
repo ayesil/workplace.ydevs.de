@@ -245,7 +245,9 @@ describe('password reset', () => {
     await userEvent.click(await screen.findByRole('link', { name: 'Passwort vergessen?' }));
     await userEvent.type(await screen.findByLabelText('E-Mail-Adresse'), 'not-an-email');
     await userEvent.click(screen.getByRole('button', { name: 'Link senden' }));
-    expect(await screen.findByText('Bitte prüfen Sie Ihre Eingaben.')).toBeInTheDocument();
+    expect(
+      await screen.findByText('Bitte geben Sie eine gültige E-Mail-Adresse ein.'),
+    ).toBeInTheDocument();
 
     await userEvent.clear(screen.getByLabelText('E-Mail-Adresse'));
     await userEvent.type(screen.getByLabelText('E-Mail-Adresse'), 'anna@example.test');

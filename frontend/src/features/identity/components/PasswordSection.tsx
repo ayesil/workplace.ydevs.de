@@ -2,7 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/ui/Button';
-import { z } from 'zod';
+import { z } from '@/lib/validation';
 import { InlineAlert } from '@/ui/Feedback';
 import { PasswordField } from '@/ui/Field';
 import { Heading } from '@/ui/Typography';

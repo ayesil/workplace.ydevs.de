@@ -49,5 +49,9 @@
     "requestId": "Reference for support: {id}"
   },
   "loading": "Loading …",
-  "skipLink": "Skip to content"
+  "skipLink": "Skip to content",
+  "file": {
+    "choose": "Choose file",
+    "none": "No file chosen"
+  }
 }

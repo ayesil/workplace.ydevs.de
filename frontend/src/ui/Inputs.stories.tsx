@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { DEPARTMENTS } from '@/storybook/fixtures';
 import { Checkbox, RadioGroup, Switch } from './Choice';
 import { Combobox, MultiSelect } from './Combobox';
-import { OtpField, PasswordField, TextArea, TextField } from './Field';
+import { FileField, OtpField, PasswordField, TextArea, TextField } from './Field';
 import { Stack } from './Layout';
 import { Select } from './Select';
 
@@ -15,6 +15,7 @@ const meta = {
       description: {
         component: [
           'Every input sits in the shared field anatomy: label, optional hint, error with icon, required marker; hint and error are linked with `aria-describedby`.',
+          '**FileField:** the button and the chosen file name are in the UI language; the native input stays keyboard-focusable.',
           '**PasswordField:** show/hide toggle, no composition rules. **OtpField:** six boxes, paste fills all, Backspace goes back, `autocomplete="one-time-code"`.',
           '**Select** for short lists, **Combobox** to search long lists, **MultiSelect** for several values (chips can be removed).',
           '**Checkbox** in forms that are saved later; **Switch** for settings that apply at once.',
@@ -41,6 +42,7 @@ export const TextFields: Story = {
       />
       <TextField label="Personalnummer" error="Bitte geben Sie Ihre Personalnummer ein." />
       <TextArea label="Nachricht" />
+      <FileField label="Anhang" hint="PDF oder Bild, höchstens 25 MB." />
       <TextField label="Deaktiviert" disabled defaultValue="Nicht änderbar" />
     </Stack>
   ),

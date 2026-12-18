@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { formatNumber } from '@/lib/format';
+import { useProblemText } from '@/lib/problems/useProblemText';
 import {
   accentScale,
   contrast,
@@ -16,7 +17,7 @@ import { Button } from '@/ui/Button';
 import { RadioGroup, Switch } from '@/ui/Choice';
 import { Card } from '@/ui/Data';
 import { InlineAlert } from '@/ui/Feedback';
-import { TextField } from '@/ui/Field';
+import { FileField, TextField } from '@/ui/Field';
 import { PageLayout } from '@/ui/PageLayout';
 import { Heading, Text } from '@/ui/Typography';
 import { toast } from '@/ui/toastStore';
@@ -75,6 +76,7 @@ function Preview({ colour }: { colour: string | null }) {
 function BrandingForm({ initial }: { initial: Branding }) {
   const { t } = useTranslation('tenant');
   const update = useUpdateBranding();
+  const problemText = useProblemText();
   const [preset, setPreset] = useState(initial.preset);
   const [custom, setCustom] = useState(initial.accentColour !== null);
   const [colour, setColour] = useState(initial.accentColour ?? DEFAULT_ACCENT);
@@ -98,6 +100,9 @@ function BrandingForm({ initial }: { initial: Branding }) {
 
   return (
     <form className="ui-stack" data-gap="6" noValidate onSubmit={submit}>
+      {update.error === null || suggestedColour(update.error) !== undefined ? null : (
+        <InlineAlert tone="danger">{problemText(update.error)}</InlineAlert>
+      )}
       <Card>
         <RadioGroup
           legend={t('branding.preset')}
@@ -187,6 +192,7 @@ function BrandingForm({ initial }: { initial: Branding }) {
 function LogoCard({ branding, tenantName }: { branding: Branding; tenantName: string }) {
   const { t } = useTranslation('tenant');
   const { upload, remove } = useLogo();
+  const problemText = useProblemText();
   const input = useRef<HTMLInputElement>(null);
   const error = upload.error ?? remove.error;
 
@@ -205,15 +211,11 @@ function LogoCard({ branding, tenantName }: { branding: Branding; tenantName: st
           alt={t('branding.logo.alt', { name: tenantName })}
         />
       )}
-      {error === null ? null : <InlineAlert tone="danger">{error.message}</InlineAlert>}
-      <div className="ui-stack" data-direction="row" data-align="end">
-        <TextField
-          ref={input}
-          type="file"
-          accept="image/png,image/svg+xml"
-          label={t('branding.logo.file')}
-        />
+      {error === null ? null : <InlineAlert tone="danger">{problemText(error)}</InlineAlert>}
+      <FileField ref={input} accept="image/png,image/svg+xml" label={t('branding.logo.file')} />
+      <div className="ui-stack" data-direction="row" data-gap="2">
         <Button
+          variant="primary"
           loading={upload.isPending}
           onClick={() => {
             const file = input.current?.files?.[0];

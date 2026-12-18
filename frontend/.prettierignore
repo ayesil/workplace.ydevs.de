@@ -10,3 +10,5 @@ src/styles/tokens/tailwind-theme.css
 src/styles/tokens/presets.ts
 public/theme-boot.js
 src/lib/api/problems.json
+lighthouse-report
+.lighthouseci

@@ -6,7 +6,7 @@
 
 ## Current step
 
-**Step 02 — Design system & app shell** · Status: 🟡 In progress (kickoff decisions; token pipeline with three presets and module colours done; next: Inter font and component library) · Step 01 ✅ passed on 2026-12-17 ([gate report](./gate-reports/step-01.md))
+**Step 02 — Design system & app shell** · Status: 🟡 Gate pending (all build items done and `bin/check` green; open: staging deploy with Storybook and cache check, manual screen-reader pass, gate report) · Step 01 ✅ passed on 2026-12-17 ([gate report](./gate-reports/step-01.md))
 
 ## Steps
 

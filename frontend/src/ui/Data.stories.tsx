@@ -3,6 +3,7 @@ import { Sparkles } from 'lucide-react';
 import { PEOPLE } from '@/storybook/fixtures';
 import { Avatar, AvatarGroup, Badge, Card, List, StatusBadge } from './Data';
 import { Illustration } from './Illustration';
+import { RelativeTime } from './RelativeTime';
 import { Stack } from './Layout';
 import { Heading, Text } from './Typography';
 
@@ -87,6 +88,21 @@ export const Illustrations: Story = {
       <Illustration name="error" />
       <Illustration name="offline" />
       <Illustration name="success" />
+    </Stack>
+  ),
+};
+
+const NOW = new Date('2027-03-04T10:00:00Z');
+
+export const Times: Story = {
+  render: () => (
+    <Stack>
+      <Text>
+        Veröffentlicht <RelativeTime value="2027-03-04T09:55:00Z" now={NOW} />
+      </Text>
+      <Text>
+        Fällig <RelativeTime value="2027-03-06T10:00:00Z" now={NOW} />
+      </Text>
     </Stack>
   ),
 };

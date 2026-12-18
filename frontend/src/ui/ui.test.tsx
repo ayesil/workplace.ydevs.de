@@ -12,6 +12,7 @@ import { ConfirmDialog, Dialog } from './Dialog';
 import { ErrorState, InlineAlert } from './Feedback';
 import { OtpField, PasswordField, TextField } from './Field';
 import { initials } from './initials';
+import { RelativeTime } from './RelativeTime';
 import { DropdownMenu } from './Menu';
 import { Pagination, SegmentedControl, Stepper, Tabs } from './Navigation';
 import { ToastProvider } from './Toast';
@@ -332,5 +333,14 @@ describe('ui components', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Erneut versuchen' }));
     expect(onRetry).toHaveBeenCalled();
     expect(screen.getByRole('status')).toHaveTextContent('Gespeichert');
+  });
+  it('shows relative time with the exact time for keyboard and screen readers', async () => {
+    renderUi(<RelativeTime value="2027-03-04T09:55:00Z" now={new Date('2027-03-04T10:00:00Z')} />);
+    const time = screen.getByText('vor 5 Minuten');
+    expect(time).toHaveAttribute('datetime', '2027-03-04T09:55:00.000Z');
+    expect(time.getAttribute('aria-label')).toMatch(/^vor 5 Minuten \(04\.03\.2027/);
+    await userEvent.tab();
+    expect(time).toHaveFocus();
+    expect((await screen.findAllByText(/04\.03\.2027/)).length).toBeGreaterThan(0);
   });
 });

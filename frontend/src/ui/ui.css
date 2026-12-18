@@ -1257,3 +1257,22 @@ textarea.ui-input {
   border: var(--border-width) solid var(--color-border);
   border-radius: var(--radius-md);
 }
+
+/* File picker */
+.ui-file {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  align-items: center;
+}
+
+.ui-file input:focus-visible + .ui-button {
+  outline: var(--border-width-strong) solid var(--color-focus);
+  outline-offset: var(--space-0-5);
+}
+
+.ui-time {
+  text-decoration: underline dotted;
+  text-underline-offset: var(--space-0-5);
+  cursor: help;
+}

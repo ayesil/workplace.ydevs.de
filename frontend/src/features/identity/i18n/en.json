@@ -26,7 +26,8 @@
     "email": "E-mail address",
     "submit": "Send link",
     "sent": "If an account exists for this address, an e-mail is on its way. The link works for 30 minutes.",
-    "back": "Back to sign-in"
+    "back": "Back to sign-in",
+    "invalidEmail": "Please enter a valid e-mail address."
   },
   "reset": {
     "title": "Set a new password",
@@ -102,18 +103,6 @@
     "title": "Session expired",
     "intro": "Your session has expired. Please sign in again. Your input on this page stays.",
     "toLogin": "Go to the sign-in page"
-  },
-  "problem": {
-    "invalid-credentials": "The sign-in details are not correct.",
-    "too-many-requests": "Too many attempts. Please wait {seconds} seconds.",
-    "mfa-invalid-code": "The code is not valid.",
-    "mfa-attempts-exceeded": "Too many wrong codes. Please sign in again.",
-    "mfa-already-enabled": "Two-factor sign-in is already on.",
-    "reauthentication-required": "Please confirm your password first.",
-    "forbidden": "You do not have permission for this.",
-    "not-found": "Not found.",
-    "validation-failed": "Please check your input.",
-    "error": "Something went wrong. Please try again."
   },
   "validation": {
     "password": {

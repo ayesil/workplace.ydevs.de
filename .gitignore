@@ -41,3 +41,5 @@ node_modules/
 /phpunit.xml
 /.phpunit.cache/
 ###< phpunit/phpunit ###
+/frontend/.lighthouseci/
+/frontend/lighthouse-report/

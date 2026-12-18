@@ -3,7 +3,7 @@ import { Link } from '@tanstack/react-router';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/ui/Button';
-import { z } from 'zod';
+import { z } from '@/lib/validation';
 import { Alert } from '@/ui/Feedback';
 import { Field } from '@/ui/Field';
 import { useForgotPassword } from '../api/identity';
@@ -45,7 +45,7 @@ export function ForgotPage() {
             type="email"
             autoComplete="email"
             required
-            error={errors.email === undefined ? undefined : t('problem.validation-failed')}
+            error={errors.email === undefined ? undefined : t('forgot.invalidEmail')}
             {...form.register('email')}
           />
           <Button type="submit" variant="primary" disabled={forgot.isPending}>

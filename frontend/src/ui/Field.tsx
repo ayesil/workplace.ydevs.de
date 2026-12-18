@@ -1,4 +1,4 @@
-import { CircleAlert, Eye, EyeOff } from 'lucide-react';
+import { CircleAlert, Eye, EyeOff, Upload } from 'lucide-react';
 import {
   forwardRef,
   useId,
@@ -263,3 +263,52 @@ export function OtpField({
     </FieldShell>
   );
 }
+
+interface FileFieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'id' | 'type'> {
+  label: string;
+  error?: string | undefined;
+  hint?: string | undefined;
+}
+
+/**
+ * File picker in the UI language. The native input stays in the tab order
+ * (visually hidden); its second label is the visible button, and the chosen
+ * file name is announced through `aria-describedby`.
+ */
+export const FileField = forwardRef<HTMLInputElement, FileFieldProps>(function FileField(
+  { label, error, hint, required, onChange, ...input },
+  ref,
+) {
+  const { t } = useTranslation('ui');
+  const [fileName, setFileName] = useState<string | undefined>(undefined);
+
+  return (
+    <FieldShell label={label} hint={hint} error={error} required={required}>
+      {({ id, describedBy, invalid }) => (
+        <div className="ui-file">
+          <input
+            {...input}
+            ref={ref}
+            id={id}
+            type="file"
+            required={required}
+            className="ui-visually-hidden"
+            aria-invalid={invalid || undefined}
+            aria-describedby={[describedBy, `${id}-name`].filter(Boolean).join(' ')}
+            onChange={(event) => {
+              setFileName(event.target.files?.[0]?.name);
+              onChange?.(event);
+            }}
+          />
+          <label htmlFor={id} className="ui-button" data-variant="secondary">
+            <Icon icon={Upload} size="s" />
+            {t('file.choose')}
+          </label>
+          <span id={`${id}-name`} className="ui-text" data-size="sm" data-tone="muted">
+            {fileName ?? t('file.none')}
+          </span>
+        </div>
+      )}
+    </FieldShell>
+  );
+});

@@ -92,6 +92,33 @@ task('deploy:assets', static function (): void {
     run('chmod -R u=rwX,go=rX {{release_path}}/public/app');
 });
 
+desc('Build Storybook for staging');
+task('build:storybook', static function (): void {
+    $npm = false !== getenv('CI') ? 'npm --prefix frontend' : 'ddev exec -d /var/www/html/frontend npm';
+    runLocally("{$npm} run storybook:build", timeout: 600);
+})->once()->select('stage=staging');
+
+/*
+ * Storybook on staging (S02-O02). The whole staging folder is behind the KAS
+ * Verzeichnisschutz (runbook §2), so /storybook/ needs no own password.
+ */
+desc('Upload Storybook to /storybook/ on staging');
+task('deploy:storybook', static function (): void {
+    upload(__DIR__.'/frontend/storybook-static/', '{{release_path}}/public/storybook/');
+    $htaccess = implode("\n", [
+        'DirectoryIndex index.html',
+        // The root rules would send /storybook/ (a directory, not a file) to Symfony.
+        '<IfModule mod_rewrite.c>',
+        '    RewriteEngine Off',
+        '</IfModule>',
+        '<IfModule mod_headers.c>',
+        '    Header always set X-Robots-Tag "noindex, nofollow"',
+        '</IfModule>',
+    ]);
+    run('printf %s '.escapeshellarg($htaccess."\n").' > {{release_path}}/public/storybook/.htaccess');
+    run('chmod -R u=rwX,go=rX {{release_path}}/public/storybook');
+})->select('stage=staging');
+
 desc('Refuse to deploy when the shared .env.local is missing or unsafe');
 task('deploy:check_env', static function (): void {
     $file = '{{deploy_path}}/shared/.env.local';
@@ -139,6 +166,7 @@ task('deploy', [
     'deploy:check_env',
     'deploy:vendors',
     'deploy:assets',
+    'deploy:storybook',
     'deploy:cache:clear',
     'database:migrate',
     'deploy:permissions',
@@ -148,4 +176,5 @@ task('deploy', [
 ]);
 
 before('deploy', 'build:assets');
+before('deploy', 'build:storybook');
 after('deploy:failed', 'deploy:unlock');

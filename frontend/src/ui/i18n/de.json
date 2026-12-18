@@ -49,5 +49,9 @@
     "requestId": "Vorgangsnummer für den Support: {id}"
   },
   "loading": "Lädt …",
-  "skipLink": "Zum Inhalt springen"
+  "skipLink": "Zum Inhalt springen",
+  "file": {
+    "choose": "Datei auswählen",
+    "none": "Keine Datei ausgewählt"
+  }
 }

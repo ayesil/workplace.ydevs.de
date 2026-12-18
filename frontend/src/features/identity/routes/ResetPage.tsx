@@ -3,7 +3,7 @@ import { Link, useRouterState } from '@tanstack/react-router';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/ui/Button';
-import { z } from 'zod';
+import { z } from '@/lib/validation';
 import { Alert } from '@/ui/Feedback';
 import { PasswordField } from '@/ui/Field';
 import { useResetPassword } from '../api/identity';

@@ -72,3 +72,9 @@
 | Hash chain | — | — | Hash zinciri | Audit entries linked by hashes per tenant, so a change is detectable (`app:audit:verify`) |
 | Step gate | — | — | Adım kapısı (geçiş kontrolü) | Checkpoint before the next step |
 | Master check | — | — | Ana kontrol | Cumulative regression check of all steps |
+| Theme | Farbschema | Colour scheme | Renk şeması | Light, dark or high contrast, or the same as the device; set per device |
+| Theme preset | Design | Design | Tasarım ön ayarı | A named set of neutral and accent colours (`calm-teal`, `graphite-indigo`, `warm-sage`); the tenant sets the default, each member may choose another |
+| Tenant accent | Akzentfarbe | Accent colour | Şirket vurgu rengi | The tenant's brand colour for buttons, links and focus; accepted only when it meets the contrast rules |
+| Density | Dichte | Density | Yoğunluk | Comfortable or compact spacing; a member preference |
+| Context panel | Seitenbereich | Side panel | Bağlam paneli | The right panel of the shell for details, shortcuts and later the AI assistant; opened through the URL |
+| Branding | Erscheinungsbild | Branding | Marka görünümü | Default design, accent colour and logo of a tenant |
