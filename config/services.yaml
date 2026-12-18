@@ -48,3 +48,7 @@ when@test:
             resource: '../tests/Fixtures/OpenApi/'
         App\Tests\Fixtures\Messenger\:
             resource: '../tests/Fixtures/Messenger/'
+
+        # No consumer before Step 05; without one the container drops the service.
+        App\Organisation\Application\Api\OrganisationFacade:
+            public: true

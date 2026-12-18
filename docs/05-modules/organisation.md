@@ -282,7 +282,7 @@ Automatic anonymisation 6 months after deactivation (tenant setting, 1–36 mont
 | `DepartmentChanged` | created, renamed, moved, archived | audience caches (Step 05) |
 | `TeamMembershipChanged` | members of a team changed | audience caches |
 | `InvitationCreated`, `InvitationAccepted` | invitation lifecycle | Notification (Step 04) |
-| `MembershipDeactivated`, `MembershipReactivated`, `MembershipAnonymised` | lifecycle | every module with personal data |
+| `MembershipSuspended` (deactivated), `MembershipActivated` (reactivated), `MembershipAnonymised` | lifecycle; the first two keep their Step 01 names in Tenant | every module with personal data |
 | `HolidayCalendarChanged` | company day added or removed | Absence (Step 19), Calendar (Step 18) |
 | `TenantSetupCompleted` | wizard applied | Dashboard (Step 04) onboarding card |
 
@@ -326,6 +326,15 @@ Works-council relevance: **yes**. The Organisation sheet states that the module 
 ### 9.1 Works-council sheet content model (S03-P07)
 
 Each module provides a `WorksCouncilSheetProvider` with: module name and purpose; data categories (from the `#[PersonalData]` registry); purposes; roles with access (from permission definitions); retention (from the registry); AI usage (from the AI skill registry, "keine" until Step 07); a monitoring statement (`none` / `technically possible, not used` / `used for …`); contact for questions. The output starts with „Vorlage – keine Rechtsberatung“; a labour-law reviewer checks the template before the pilot (Step 10).
+
+### Facade for other modules (S03-B23)
+
+`App\Organisation\Application\Api\OrganisationFacade` works in the current tenant and counts only active members:
+
+- `resolveAudience(AudienceSpec)`: union of everyone, locations, departments (with sub-departments), teams and single members; sorted membership IDs.
+- `isInScope(MembershipId, Scope)`, `managerOf(MembershipId)`, `unitsOf(MembershipId)` (location, department path, teams, manager) as `MemberUnits`.
+
+Each call runs a fixed number of queries, independent of the member count.
 
 ## 10. AI skills
 
